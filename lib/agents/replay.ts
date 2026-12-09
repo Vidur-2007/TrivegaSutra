@@ -7,6 +7,7 @@
 import { makeFixtureRun, PlanSchema, type EmittedEvent, type Plan, type RunContext } from "@/lib/contracts";
 import hero from "./recordings/hero.json";
 import workshop from "./recordings/workshop.json";
+import { omit } from "./util";
 
 export type Recording = { name: string; recordedAt: string; events: { t: number; event: EmittedEvent }[]; plan: unknown };
 export const RECORDINGS: Record<"hero" | "workshop", Recording> = {
@@ -57,9 +58,7 @@ export async function replayFixture(ctx: RunContext, mode: "plan" | "replan" | "
   for (const e of events) {
     if (e.type === "run.completed" || e.type === "run.failed") continue; // route-owned
     await sleep(150 + Math.floor(Math.random() * 351), ctx.signal);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { seq, ts, ...rest } = e;
-    ctx.emit(withMode(rest as EmittedEvent, mode));
+    ctx.emit(withMode(omit(e, "seq", "ts") as EmittedEvent, mode));
   }
   return plan;
 }

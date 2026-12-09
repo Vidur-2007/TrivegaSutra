@@ -24,6 +24,7 @@ import { AgentRunError } from "./errors";
 import { runPlanGraph, runReplanGraph } from "./graph";
 import { checkInput } from "./nodes/guard";
 import { keepsNumbers, translateFields } from "./translate";
+import { omit } from "./util";
 
 vi.mock("@/lib/engine", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/engine")>();
@@ -91,7 +92,7 @@ function defaultResponders(): Record<string, Responder> {
     Risks: () => ({ risks: [{ id: "r1", title: "Rain", category: "weather", severity: 4, likelihood: 3, mitigation: "Tent" }], fixes: [], message: "Risks listed." }),
     BudgetDraft: () => ({ lines: BUDGET_LINES, contingency: 18000, fixes: [], message: "Budget split." }),
     BudgetRevision: () => ({
-      lines: BUDGET_LINES.map(({ amount: _a, ...l }) => ({ ...l, minAmount: 0, maxAmount: 0 })),
+      lines: BUDGET_LINES.map((l) => ({ ...omit(l, "amount"), minAmount: 0, maxAmount: 0 })),
       contingencyPct: 0.05,
       fixes: [],
       message: "Budget re-allocated.",

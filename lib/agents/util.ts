@@ -39,3 +39,10 @@ export function uniqueIds<T extends { id: string }>(items: T[], prefix: string):
 }
 
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30) || "issue";
+
+/** A shallow copy of `obj` without `keys` (typed replacement for rest-destructuring unused fields). */
+export function omit<T extends object, K extends keyof T>(obj: T, ...keys: K[]): Omit<T, K> {
+  const out = { ...obj };
+  for (const k of keys) delete out[k];
+  return out;
+}

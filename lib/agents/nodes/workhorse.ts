@@ -26,7 +26,7 @@ import { ctxOf, llmOpts, runTool, say, started, throwIfAborted, type AgentCtx } 
 import { renderPrompt } from "../prompts";
 import { BudgetDraftOut, BudgetRevisionOut, ChecklistOut, RisksOut, ScheduleOut } from "../schemas";
 import type { Draft, FixRecord, GraphState, GraphUpdate, Infeasible } from "../state";
-import { budgetFrom, clampInt, HHMM, inr, toMin, uniqueIds } from "../util";
+import { budgetFrom, clampInt, HHMM, inr, omit, toMin, uniqueIds } from "../util";
 
 type Mode = "draft" | "revision";
 type Fixes = { objectionId: string; what: string }[];
@@ -251,7 +251,7 @@ async function writeChecklist(ctx: AgentCtx, s: GraphState, mode: Mode, schedule
     schedule: schedule.map((i) => ({ id: i.id, title: i.title, kind: i.kind, space: i.space })),
     budget: { categories },
     ...(mode === "revision"
-      ? { current: s.draft.checklist.map(({ dueDate: _d, status: _s, ...t }) => t), objections: objections.map(compactObjection) }
+      ? { current: s.draft.checklist.map((t) => omit(t, "dueDate", "status")), objections: objections.map(compactObjection) }
       : {}),
   };
   const { data } = await structured("workhorse", ChecklistOut, messages("workhorse-checklist", mode, payload), llmOpts(ctx, "workhorse", "Checklist", {
@@ -271,7 +271,7 @@ async function writeChecklist(ctx: AgentCtx, s: GraphState, mode: Mode, schedule
 
 /** Replan after a date change: the tasks stay, only the engine recomputes the due dates (no model call). */
 function redateChecklist(ctx: AgentCtx, s: GraphState) {
-  const tasks: Task[] = s.draft.checklist.map(({ dueDate: _d, ...t }) => t);
+  const tasks: Task[] = s.draft.checklist.map((t) => omit(t, "dueDate"));
   const due = runTool(
     ctx,
     "workhorse",
