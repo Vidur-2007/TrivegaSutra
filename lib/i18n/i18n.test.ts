@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { en } from "./en";
+import { hi } from "./hi";
+import { te } from "./te";
+import { translate } from "./index";
+
+const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+describe("i18n dictionaries", () => {
+  const keys = Object.keys(en).sort();
+
+  it.each([
+    ["hi", hi],
+    ["te", te],
+  ])("%s has exactly the English keys", (_, dict) => {
+    expect(Object.keys(dict).sort()).toEqual(keys);
+  });
+
+  it.each([
+    ["hi", hi],
+    ["te", te],
+  ])("%s has no empty strings and keeps every placeholder", (_, dict) => {
+    for (const k of keys) {
+      const v = (dict as Record<string, string>)[k];
+      expect(v.trim(), k).not.toBe("");
+      expect(placeholders(v), k).toEqual(placeholders((en as Record<string, string>)[k]));
+    }
+  });
+
+  it("interpolates params", () => {
+    expect(translate("en", "room.round", { n: 2 })).toBe("Round 2 of 3");
+    expect(translate("hi", "room.round", { n: 2 })).toBe("दौर 2 / 3");
+  });
+});
