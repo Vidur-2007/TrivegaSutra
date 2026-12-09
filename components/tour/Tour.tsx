@@ -19,7 +19,9 @@ export function Tour() {
   const pathname = usePathname();
   const { active, index, paused, next, back, stop, togglePause, fire } = useTour();
   const step = TOUR_STEPS[index];
-  const [elapsed, setElapsed] = useState(0);
+  // Elapsed time belongs to one step, so a new step never inherits the last step's time.
+  const [clock, setClock] = useState({ index: -1, ms: 0 });
+  const elapsed = clock.index === index ? clock.ms : 0;
   const firedFor = useRef(-1);
 
   // Go to the step's page.
@@ -55,17 +57,12 @@ export function Tour() {
   }, [active, step, index, pathname, fire]);
 
   // Timer: restart for each step; runs only once the step's page is showing, and holds while paused.
-  useEffect(() => {
-    if (!active) return;
-    const reset = setTimeout(() => setElapsed(0), 0);
-    return () => clearTimeout(reset);
-  }, [active, index]);
   const onPage = !!step && pathname === step.path;
   useEffect(() => {
     if (!active || paused || !onPage) return;
-    const tick = setInterval(() => setElapsed((e) => e + 100), 100);
+    const tick = setInterval(() => setClock((c) => ({ index, ms: (c.index === index ? c.ms : 0) + 100 })), 100);
     return () => clearInterval(tick);
-  }, [active, paused, onPage]);
+  }, [active, paused, onPage, index]);
   useEffect(() => {
     if (active && step && elapsed >= step.ms) next();
   }, [active, step, elapsed, next]);
