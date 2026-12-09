@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccessibilityPanel } from "@/components/a11y/AccessibilityPanel";
-import { useT } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 
+// The Operations Desk label lives here so the shared dictionaries stay untouched.
+const OPS_LABEL = { en: "Ops Desk", hi: "ऑप्स डेस्क", te: "ఆప్స్ డెస్క్" } as const;
+
 export function SiteHeader() {
   const t = useT();
+  const [lang] = useLang();
   const path = usePathname();
   const links = [
     { href: "/plan", label: t("nav.plan") },
@@ -16,6 +20,7 @@ export function SiteHeader() {
     { href: "/insights", label: t("nav.insights") },
     { href: "/live", label: t("nav.live") },
     { href: "/suite", label: t("nav.suite") },
+    { href: "/ops", label: OPS_LABEL[lang] },
     { href: "/lab", label: t("nav.lab") },
     { href: "/how-it-works", label: t("nav.how") },
   ] as const;
