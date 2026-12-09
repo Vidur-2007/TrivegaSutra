@@ -16,7 +16,7 @@
 ![Models](https://img.shields.io/badge/Models-Gemini_%2B_Groq-6E7BFF)
 ![Engine](https://img.shields.io/badge/Engine-LP_solver_%C2%B7_critical_path-F2A33A)
 ![Analytics](https://img.shields.io/badge/Analytics-Monte_Carlo_%C2%B7_sensitivity-B07CF2)
-![Tests](https://img.shields.io/badge/Tests-334_passing-2FB67C)
+![Tests](https://img.shields.io/badge/Tests-341_passing-2FB67C)
 ![Data Lab](https://img.shields.io/badge/Data_Lab-32_models-B07CF2)
 ![Ops Desk](https://img.shields.io/badge/Ops_Desk-13_tools-F2A33A)
 ![Security](https://img.shields.io/badge/Security-CSP_%C2%B7_HSTS_%C2%B7_server--only_keys-1C3C43)
@@ -838,7 +838,7 @@ Typical latencies:
 
 ### Tests
 
-**334 tests in 40 files, all passing** (`npm run test`, Vitest; models mocked, no network; counted on 9 Dec 2026 at 15:30 IST):
+**341 tests in 42 files, all passing** (`npm run test`, Vitest; models mocked, no network; counted on 9 Dec 2026 at 10:12 IST):
 
 | Area | Tests | Covers |
 |---|---:|---|
