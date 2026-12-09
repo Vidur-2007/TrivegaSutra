@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import type { Playbook } from "@/lib/contracts";
 import { fixtureRun } from "@/lib/contracts/fixtures";
@@ -9,7 +8,6 @@ import { formatINR, formatNumber } from "@/lib/client/format";
 import { useRunStore } from "@/lib/client/runStore";
 import { useLang } from "@/lib/i18n";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DataSourceBar, type DataSource } from "@/components/site/DataSourceBar";
@@ -73,7 +71,6 @@ export function Insights({ playbooks }: { playbooks: Partial<Record<string, Play
       ps: planStats(source.plan, pb),
       rs: runStats(source.plan, source.events, source.metrics),
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source.plan, source.events, source.metrics, playbooks]);
 
 

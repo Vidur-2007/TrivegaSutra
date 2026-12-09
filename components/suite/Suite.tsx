@@ -239,7 +239,7 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
         </F>
 
         <F n={13} title="Personalised event companion">
-          <p>Each attendee's day, by space. Share a space's slots as their personal schedule:</p>
+          <p>Each attendee&apos;s day, by space. Share a space&apos;s slots as their personal schedule:</p>
           <ul>{[...new Set(plan.schedule.map((s) => s.space))].map((sp) => <li key={sp}><b>{sp}</b>: {plan.schedule.filter((s) => s.space === sp && s.kind !== "setup" && s.kind !== "teardown").map((s) => `${s.start} ${s.title}`).join(" · ")}</li>)}</ul>
           <p className="text-xs text-muted-ink">Navigation inside the venue and reminders are future work; the calendar export on /plan gives reminders today.</p>
         </F>
@@ -309,7 +309,7 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
 
         <F n={22} title="Carbon and sustainability">
           <ul>{memo.green.map((g) => <li key={g.label}><b>{g.label}:</b> {g.value}. {g.tip}</li>)}</ul>
-          <p className="text-xs text-muted-ink">From the plan's quantities. CO₂ figures need emission factors we have not sourced, so none are shown.</p>
+          <p className="text-xs text-muted-ink">From the plan&apos;s quantities. CO₂ figures need emission factors we have not sourced, so none are shown.</p>
         </F>
 
         <F n={23} title="Event replay" tag="see Agent Room">

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import type { Plan, Playbook } from "@/lib/contracts";
 import { fixtureRun } from "@/lib/contracts/fixtures";
