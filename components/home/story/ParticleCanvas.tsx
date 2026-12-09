@@ -53,7 +53,7 @@ type World = {
 
 /** Where the visual sits: right half on wide screens, lower half on phones. */
 function visualBox(w: number, h: number) {
-  return w >= 900 ? { x: w * 0.52, y: h * 0.18, w: w * 0.4, h: h * 0.66 } : { x: w * 0.08, y: h * 0.52, w: w * 0.84, h: h * 0.38 };
+  return w >= 900 ? { x: w * 0.52, y: h * 0.18, w: w * 0.4, h: h * 0.66 } : { x: w * 0.06, y: h * 0.54, w: w * 0.74, h: h * 0.36 };
 }
 
 function build(w: number, h: number, n: number): World {

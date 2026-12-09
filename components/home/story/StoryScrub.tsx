@@ -24,9 +24,9 @@ const CHIPS: { key: DictKey; x: string; y: string }[] = [
 ];
 
 /** The visual area: right half on wide screens, lower half on phones (mirrors the canvas). */
-const BOX = "absolute left-[8%] top-[52%] h-[38%] w-[84%] min-[900px]:left-[52%] min-[900px]:top-[18%] min-[900px]:h-[66%] min-[900px]:w-[40%]";
+const BOX = "absolute left-[6%] top-[54%] h-[36%] w-[74%] min-[900px]:left-[52%] min-[900px]:top-[18%] min-[900px]:h-[66%] min-[900px]:w-[40%]";
 /** The text column: top on phones, left on wide screens. */
-const TEXT = "absolute inset-x-0 top-0 px-5 pr-16 pt-24 min-[900px]:top-1/2 min-[900px]:max-w-[46%] min-[900px]:-translate-y-1/2 min-[900px]:pl-[6vw] min-[900px]:pt-0";
+const TEXT = "absolute inset-x-0 top-0 px-5 pr-16 pt-[8.25rem] sm:pt-24 min-[900px]:top-1/2 min-[900px]:max-w-[46%] min-[900px]:-translate-y-1/2 min-[900px]:pl-[6vw] min-[900px]:pt-0";
 
 /** A chapter layer: fades with its range; hidden (and out of the tab order) when not showing. */
 function Layer({ k, p, children, interactive = false }: { k: number; p: MotionValue<number>; children: ReactNode; interactive?: boolean }) {
@@ -223,7 +223,7 @@ export function StoryScrub() {
         </nav>
 
         {/* skip, hint, progress */}
-        <button type="button" onClick={skip} className="tap absolute top-20 right-3 z-10 inline-flex items-center gap-1 rounded-full px-3 text-sm text-mist hover:text-ivory sm:right-5">
+        <button type="button" onClick={skip} className="tap absolute right-3 bottom-5 z-10 inline-flex items-center gap-1 rounded-full px-3 text-sm text-mist hover:text-ivory sm:top-20 sm:right-5 sm:bottom-auto">
           {t("story.skip")} <ArrowDown aria-hidden className="size-4" />
         </button>
         <motion.p aria-hidden style={{ opacity: hint }} className="micro absolute bottom-8 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 text-mist">
