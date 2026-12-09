@@ -91,11 +91,11 @@ export function Simulator({ playbooks }: { playbooks: Partial<Record<string, Pla
   const label = "mb-1 block text-sm font-medium text-ink";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="font-serif text-3xl text-ink sm:text-4xl">{t("title")}</h1>
-      <p className="mt-2 max-w-2xl text-muted-ink">{t("intro")}</p>
+    <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-6">
+      <h1 className="font-serif text-3xl text-ivory sm:text-4xl">{t("title")}</h1>
+      <p className="mt-2 max-w-2xl text-ivory/90">{t("intro")}</p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
         {/* Controls */}
         <Card>
           <CardContent className="space-y-5 pt-6">
@@ -189,7 +189,7 @@ export function Simulator({ playbooks }: { playbooks: Partial<Record<string, Pla
         <div className="min-w-0 space-y-6">
           <p className="sr-only" aria-live="polite">{summary}</p>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-3">
             <Card className={fits ? "border-[#2FB67C]" : "border-[#E5484D]"}>
               <CardContent className="pt-6">
                 <p className="text-sm text-muted-ink">{fits ? "✓" : "⚠"} {summary}</p>
@@ -221,8 +221,8 @@ export function Simulator({ playbooks }: { playbooks: Partial<Record<string, Pla
 
           <Card>
             <CardHeader><CardTitle>{t("budgetSplit")}</CardTitle></CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-[240px_minmax(0,1fr)]">
-              <div className="mx-auto aspect-square w-full max-w-[240px]" aria-hidden>
+            <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[240px_minmax(0,1fr)]">
+              <div className="mx-auto h-60 w-full max-w-[240px]" aria-hidden>
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie data={donut} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="96%" paddingAngle={1.5} stroke="#FFFDF8" strokeWidth={2} isAnimationActive={!reduced} />
@@ -258,10 +258,10 @@ export function Simulator({ playbooks }: { playbooks: Partial<Record<string, Pla
           </Card>
 
           <section aria-labelledby={`${ids}-q`}>
-            <h2 id={`${ids}-q`} className="mb-3 text-lg font-semibold text-ink">{t("quantities")}</h2>
+            <h2 id={`${ids}-q`} className="mb-3 text-lg font-semibold text-ivory">{t("quantities")}</h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {quantityCards.map(([k, v]) => (
-                <li key={k} className="rounded-lg border border-border p-3">
+                <li key={k} className="rounded-lg border border-border bg-card p-3">
                   <p className="text-sm text-muted-ink">{t(k)}</p>
                   <p className="font-mono text-xl text-ink">{formatNumber(v)}</p>
                   <p className="text-xs text-muted-ink">{t("estimate")}</p>
@@ -315,13 +315,13 @@ export function Simulator({ playbooks }: { playbooks: Partial<Record<string, Pla
           </Card>
 
           <section aria-labelledby={`${ids}-s`}>
-            <h2 id={`${ids}-s`} className="mb-3 text-lg font-semibold text-ink">{t("savings")}</h2>
+            <h2 id={`${ids}-s`} className="mb-3 text-lg font-semibold text-ivory">{t("savings")}</h2>
             {savings.length === 0 ? (
-              <p className="text-sm text-muted-ink">{t("noSavings")}</p>
+              <p className="text-sm text-mist">{t("noSavings")}</p>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {savings.map((s) => (
-                  <li key={s.id} className="rounded-lg border border-border p-4">
+                  <li key={s.id} className="rounded-lg border border-border bg-card p-4">
                     <p className="font-medium text-ink">{s.category}</p>
                     <p className="font-mono text-lg text-[#1F7A52]">{t("save", { amount: formatINR(s.amount) })}</p>
                     <p className="mt-1 text-sm text-muted-ink">{s.reason}</p>
