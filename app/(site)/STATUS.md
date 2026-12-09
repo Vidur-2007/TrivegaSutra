@@ -13,10 +13,24 @@ Owner: session A. Paths: `app/layout.tsx`, `app/globals.css`, `app/(site)/**`, `
 - **Tests**: NDJSON parser (chunk splits, mid-character), run-store reducer (objection → fixed, health, ordering, failure), i18n key and placeholder parity, ₹ formatting, a11y attributes, form validation, and component smoke tests (Agent Room, plan view, form plus sample chip).
 - **Verified against the real `/api/plan`** (B's route, C's stub at the time): 63 NDJSON events, all valid; the reducer ends `completed`, approved, health 40 → 97.
 
-## In progress / next (phase 2)
-- Tabs: Risks, Quantities, Accessibility, Changes (diff); "What-if" replanning; exports (PDF, CSV, .ics); "Describe it instead" free text plus voice.
-- Landing story (5 chapters, particle canvas); full How it works page.
-- Infeasible options are listed as text; turning them into replan buttons needs `/api/replan`.
+## Done (phase 2, against the real API)
+1. **Plan tabs**: Risks (5×5 severity × likelihood matrix as a table, plus a list with rule / AI review / weather source badges), Quantities (8 cards and "How these were counted" rule notes), Accessibility (stated needs, accessible seats, matching tasks and budget lines, a11y checks from the last review), Changes (before → after, reason, linked objection title and check id). "Why?" popovers on schedule blocks, budget lines and tasks. The status banner covers approved, caveats and infeasible; options that carry a `change` are buttons that start a replan.
+2. **What-if panel**: guests, budget, date, or a vendor cancels (category picker), with validation. Calls `/api/replan` and shows a compact Agent Room (avatars, narration, health trail) while it runs, then the new diff. If `/api/replan` is unreachable, the previous plan is restored and a toast explains why. Recorded runs are not replayed for a replan, because that would show the wrong event.
+3. **Exports**: Save as PDF (a print-only layout with every section; app chrome hidden), checklist CSV and calendar .ics (pure `toCsv`/`toIcs` from `lib/engine/export`, so the solver isn't bundled), copy a plain-text summary, read the current tab aloud in the current language.
+4. **Describe it instead**: free text, or voice through Web Speech with `lang` from the current language (en-IN, hi-IN, te-IN), → `/api/parse`. Fills the form, outlines filled fields in green (cleared when you edit them), lists missing fields by their labels, and moves focus to the result.
+5. **Language switch after a run**: if the plan has no `translations[lang]`, calls `/api/translate` once per plan version and language, merges the result into the stored plan, and shows a "Translating…" badge (then "English" if nothing came back). Fixed `planText`: plan text is always English, with other languages in `translations[lang]`, even when `plan.language` is hi or te. The brief summary now appears under the plan title.
+6. **Landing story**: a 500vh track with a sticky stage. One canvas particle system (DPR ≤ 2, ≤ 1.5 on phones, 40 % of the particles under 640 px, paused off screen or when the tab is hidden) morphs through five shapes: scattered tasks → three counter bars → timeline with red overlap and budget spill → three orbiting agent clusters (red caught by the Devil's Advocate, returned green) → a halo around the phone. Counters count up; there's a chapter index 01–05 with the active label (buttons jump to a chapter), progress line and percentage, skip intro (focuses the outro), a scroll hint, and the phone lock-screen chapter with three notifications. A screen-reader copy of all chapters is included. Static stacked chapters with still illustrations for reduced motion and simple view, chosen in CSS from the boot-script attributes (no layout shift). An outro with the 5 % "TRIVEGA" watermark.
+7. **How it works**: an xyflow pipeline on a scripted demo loop (pause button; the finished state when motion is reduced) with a text alternative, three agent cards, all 24 rule checks grouped with severity (a test keeps them in step with `CHECK_DEFS`), the model-role table and why the reviewer uses a different family, free data sources, honest notes, and links to the repo and prompt log.
+8. **Accessibility pass**: completed high contrast. Ivory and ink both map to white, so ivory sheets and buttons now go black, and ink, saffron, active tab, checked radio and `aria-pressed` fills go yellow with black text. Tinted fills go black with a white border, the canvas is hidden, and focus is a 3 px yellow outline. Simple view: single column, no sticky panes, the Agent Room graph and budget donut replaced by their text versions. Narration moved to a page-level `aria-live` region, because on phones the Agent Room tab is `display:none` and was silent. Focus moves to the Agent Room heading on submit. Added a tab keyboard test (arrows and End) and a live-region test. The budget donut animation respects reduced motion.
+9. **Mobile pass (360 and 375 px)**, checked in headless Chrome: landing (six scroll points), /plan (idle, then after a real run on every tab and the what-if panel), /how-it-works, and high contrast and simple view. Fixed: single-column grids now use `grid-cols-1`, because the implicit `auto` track let long content widen the page to 1009 px after a run; plan tabs are 44 px tall; story text clears the two-row phone header; the story's visual area clears the chapter index; skip intro moves bottom-right on phones. Final result: no horizontal overflow, and every touch target is ≥ 44 px except the 24 px checklist checkbox, which has its title as a clickable label (meets WCAG 2.2 target size).
+- **Live hero flow checked end to end in headless Chrome** (real `/api/plan`, college-fest sample, 360/375 px): completed in 25–47 s, approved or approved with caveats, health 65–100 depending on the run.
+- Tests: 38 web tests (components, lib/client, lib/i18n, lib/a11y) pass; whole-repo typecheck and lint on my paths are clean at 11:19.
+
+## Not done / next
+- Lighthouse not measured. The landing page renders both story variants in the HTML (CSS picks one), which costs some DOM size.
+- Recent plans list (P2) not built.
+- Hindi and Telugu `/api/parse` and voice dictation not tried on a real device (headless Chrome has no microphone).
+- Dev-only note: `next dev` refuses its dev resources to `127.0.0.1` (the page never hydrates there); use `http://localhost:3000` for browser checks.
 
 ## API mismatches seen (phase 2, real API, handled in the UI)
 - **/api/replan ignores the change (10:22).** Request: `POST /api/replan` with `{ plan: <fixture plan v2, guests 500>, change: { kind: "guests", value: 650 } }`. Response: 200, 60 valid NDJSON events, `run.started.data = { runId: "run_fixture_college_fest", mode: "replan" }`, `run.completed.data.plan.input.guests = 500`, `plan.version = 2`. Expected `guests = 650` and `version = 3`. `/api/health` says `mode: "live"` at the same time, so the replan looks like it is replaying the fixture. The UI shows whatever the stream returns, so the plan and diff render, just not for the new value. For session C.
@@ -26,11 +40,11 @@ Owner: session A. Paths: `app/layout.tsx`, `app/globals.css`, `app/(site)/**`, `
 - none
 
 ## Contract requests
-- **Translation keys** (for C's translator): the UI reads `plan.translations[lang][path]` with `path` = `<section>.<id>.<field>`, for example `schedule.s1.title`, `schedule.s1.rationale`, `schedule.s1.ownerRole`, `schedule.s1.notes`, `budget.b1.category`, `budget.b1.rationale`, `checklist.t1.title`, `checklist.t1.rationale`, `checklist.t1.ownerRole`. Please use this convention, or tell me yours. Nothing in `lib/contracts` needs to change.
+- none. (Translation keys: resolved. The UI reads session C`s convention, e.g. `budget.lines.<id>.category`; checked against a live `/api/translate` response with 212 Hindi keys.)
 
 ## Dependency requests
 - none
 
 ## Known bugs / notes
-- Not yet checked visually in a real browser by this session (render tests pass in jsdom; dev server pages return 200). Lighthouse not yet measured.
+- Visually checked in headless Chrome at 360/375 px (phase 2); desktop widths are only checked through jsdom and the dev server. Lighthouse not yet measured.
 - Only one `next dev` can run per folder; this session tested against the dev server already running on :3000.
