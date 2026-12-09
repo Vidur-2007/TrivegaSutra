@@ -68,8 +68,11 @@ export function llmOpts<T>(ctx: AgentCtx, agent: Agent, name: string, extra: Par
     name,
     signal: ctx.signal,
     metrics: ctx.metrics,
-    onFallback: ({ from, to, reason }) =>
-      say(ctx, agent, reason === "unconfigured" ? `${label(from)} is not configured; using ${label(to)}.` : `${label(from)} did not answer well; switching to ${label(to)}.`),
+    onFallback: ({ from, to, reason, detail }) => {
+      // server log: safe detail only (error class, status, provider error code or schema issues)
+      console.warn(`[llm] ${name}: ${from} → ${to} (${reason}${detail ? `: ${detail.slice(0, 300)}` : ""})`);
+      say(ctx, agent, reason === "unconfigured" ? `${label(from)} is not configured; using ${label(to)}.` : `${label(from)} did not answer well; switching to ${label(to)}.`);
+    },
     ...extra,
   };
 }

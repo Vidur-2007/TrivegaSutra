@@ -25,12 +25,15 @@ export type ModelFactory = (ref: ModelRef, model: string) => ChatModelLike;
 const defaultFactory: ModelFactory = (ref, model) => {
   if (ref.provider === "gemini") {
     // Retries are handled in structured() (429/5xx backoff), so the client does not retry.
+    // The smart model thinks at LOW level: measured 2.9 s vs 5.5 s default on a small schema
+    // (9 Dec 2026), which keeps the hero run inside its time budget.
     return new ChatGoogleGenerativeAI({
       model,
       apiKey: apiKey("gemini"),
       temperature: 0.3,
       maxOutputTokens: 8192,
       maxRetries: 0,
+      ...(ref.slot === "MODEL_GEMINI_SMART" ? { thinkingConfig: { thinkingLevel: "LOW" as const } } : {}),
     }) as unknown as ChatModelLike;
   }
   return new ChatGroq({

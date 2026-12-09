@@ -2,14 +2,16 @@
  * Local runner: runs a sample through the real graph and prints the events in colour.
  *   npx tsx --conditions=react-server lib/agents/scripts/try.ts [--sample college_fest|workshop|birthday]
  *        [--lang en|hi|te] [--guests N] [--budget N] [--prefs "text"] [--date YYYY-MM-DD] [--save file.json]
- * Loads keys and MODEL_* ids from .env.local (never prints them).
+ * Loads keys and MODEL_* ids from .env.local, then .env (like Next.js; never prints them).
  * `--conditions=react-server` lets the `server-only` marker load outside Next.js.
  */
 import { config } from "dotenv";
 import { writeFileSync } from "node:fs";
 import { makeSampleInputs, StreamEventSchema, type EmittedEvent, type EventInput, type Language } from "@/lib/contracts";
 
+// dotenv never overrides a value that is already set, so .env.local wins over .env
 config({ path: ".env.local", quiet: true });
+config({ path: ".env", quiet: true });
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -74,7 +76,7 @@ async function main() {
   const { runPlanGraph } = await import("@/lib/agents/graph");
   const { anyProviderConfigured } = await import("@/lib/llm/env");
   if (!anyProviderConfigured()) {
-    console.error("No AI provider configured. Create .env.local with GEMINI_API_KEY and/or GROQ_API_KEY and the MODEL_* ids (see .env.example).");
+    console.error("No AI provider configured. Put GEMINI_API_KEY and/or GROQ_API_KEY and the MODEL_* ids in .env.local or .env (see .env.example).");
     process.exit(2);
   }
 
@@ -109,6 +111,7 @@ async function main() {
   } catch (e) {
     const err = e as { code?: string; safeMessage?: string; detail?: string; message?: string };
     console.log(`\n${C.devils_advocate}FAILED${C.reset} ${err.code ?? ""}: ${err.safeMessage ?? err.message}${err.detail ? ` (${err.detail})` : ""}`);
+    if (arg("save")) writeFileSync(arg("save")!, JSON.stringify({ input, events, failed: err.code ?? "error" }, null, 2));
     process.exitCode = 1;
   }
 }

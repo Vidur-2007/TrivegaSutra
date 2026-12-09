@@ -95,7 +95,13 @@ export async function mastermindNode(state: GraphState, config: LangGraphRunnabl
   ctx.emit({
     type: "retrieval.hits",
     agent: "mastermind",
-    data: { query, hits: [{ id: `playbook:${pb.id}`, title: pb.title, score: 1 }, ...hits.map(({ id, title, score }) => ({ id, title, score }))] },
+    data: {
+      query,
+      hits: [
+        { id: `playbook:${pb.id}`, title: pb.title, score: 1 },
+        ...hits.filter((h) => h.id !== `playbook:${pb.id}`).map(({ id, title, score }) => ({ id, title, score })),
+      ],
+    },
   });
 
   const quantities = runTool(

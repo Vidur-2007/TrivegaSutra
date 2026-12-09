@@ -266,7 +266,7 @@ function describe(step: StepKind, it: Item | undefined): string | null {
   }
   if (step === "checklist") {
     const t = it as Task;
-    return `${t.title}${t.dueDate ? ` (due ${t.dueDate})` : ""}`;
+    return `${t.title} (${t.durationDays} d${t.dueDate ? `, due ${t.dueDate}` : ""})`;
   }
   return (it as Risk).title;
 }
@@ -276,27 +276,42 @@ function describe(step: StepKind, it: Item | undefined): string | null {
  * `modelChanged` holds the ids the model itself edited; a placement tool may also shift
  * neighbours, so the model's own edits are preferred when picking the change to show.
  */
-export function changeFor(o: Objection, before: Draft, after: Draft, reason: string, modelChanged: Set<string> = new Set()): Change | null {
+export function changeFor(
+  o: Objection,
+  before: Draft,
+  after: Draft,
+  reason: string,
+  modelChanged: Set<string> = new Set(),
+  /** added items already linked to another objection in this revision */
+  claimed: Set<string> = new Set(),
+): Change | null {
   const b = new Map(sectionItems(before, o.step).map((x) => [x.id, x]));
   const a = new Map(sectionItems(after, o.step).map((x) => [x.id, x]));
   const differs = (id: string) => JSON.stringify(b.get(id)) !== JSON.stringify(a.get(id));
-  const mk = (id: string): Change => ({
-    path: `${o.step}.${id}`,
-    before: describe(o.step, b.get(id)),
-    after: describe(o.step, a.get(id)),
-    reason,
-    objectionId: o.id,
-  });
+  const mk = (id: string): Change => {
+    const was = describe(o.step, b.get(id));
+    let now = describe(o.step, a.get(id));
+    if (was !== null && was === now) {
+      const bi = b.get(id) as Record<string, unknown>;
+      const ai = a.get(id) as Record<string, unknown>;
+      const fields = Object.keys({ ...bi, ...ai }).filter((k) => JSON.stringify(bi[k]) !== JSON.stringify(ai[k]));
+      now = `${now} — changed ${fields.join(", ")}`;
+    }
+    return { path: `${o.step}.${id}`, before: was, after: now, reason, objectionId: o.id };
+  };
   const candidates = o.affectedIds.filter((id) => (b.has(id) || a.has(id)) && differs(id));
   const affected = candidates.find((id) => modelChanged.has(id)) ?? candidates[0];
   if (affected) return mk(affected);
   if (o.step === "budget" && before.budget && after.budget && before.budget.total !== after.budget.total) {
     return { path: "budget.total", before: inr(before.budget.total), after: inr(after.budget.total), reason, objectionId: o.id };
   }
-  const added = [...a.keys()].find((id) => !b.has(id));
-  if (added) return mk(added);
-  const changed = [...a.keys()].find(differs);
-  return changed ? mk(changed) : null;
+  // a new item (e.g. a missing task) answers an objection whose items did not change; each new item answers one objection
+  const added = [...a.keys()].find((id) => !b.has(id) && !claimed.has(id));
+  if (added) {
+    claimed.add(added);
+    return mk(added);
+  }
+  return null;
 }
 
 const scheduleRules = (pb: Playbook): ScheduleRules => ({
@@ -398,9 +413,10 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate>
   }
 
   const fixes: FixRecord[] = [];
+  const claimed = new Set<string>();
   for (const o of objections) {
     const reason = modelFixes.find((f) => f.objectionId === o.id)?.what?.trim() || o.suggestedFix;
-    const change = changeFor(o, s.draft, next, reason, modelChanged);
+    const change = changeFor(o, s.draft, next, reason, modelChanged, claimed);
     if (!change) continue;
     fixes.push({ objectionId: o.id, change });
     ctx.emit({ type: "fix.applied", agent: "workhorse", data: { objectionId: o.id, change } });

@@ -25,8 +25,8 @@ export type StructuredOptions<T> = {
   cache?: boolean;
   /** semantic checks the JSON schema cannot express; any issue triggers the repair retry */
   check?: (data: T) => string[];
-  /** told when the call moves to the fallback provider */
-  onFallback?: (info: { from: Provider; to: Provider; reason: "unconfigured" | "failed" }) => void;
+  /** told when the call moves to the fallback provider; `detail` is safe (error class, status, schema issues) */
+  onFallback?: (info: { from: Provider; to: Provider; reason: "unconfigured" | "failed"; detail: string }) => void;
 };
 
 export type StructuredOutcome<T> = { data: T; model: string; provider: Provider; fallback: boolean };
@@ -87,6 +87,7 @@ export async function structured<T>(
         from: route[0].provider,
         to: ref.provider,
         reason: candidates[0] === ref ? "unconfigured" : "failed",
+        detail: lastDetail,
       });
     }
     try {
@@ -249,7 +250,10 @@ function describeError(e: unknown): string {
   if (e instanceof LlmError) return `${e.code} ${e.detail}`.trim();
   const name = (e as { name?: unknown } | null)?.name;
   const status = statusOf(e);
-  return `${typeof name === "string" ? name : "Error"}${status ? ` ${status}` : ""}`;
+  const msg = String((e as { message?: unknown } | null)?.message ?? "");
+  // known provider error codes are identifiers, never request content
+  const code = msg.match(/\b(json_validate_failed|tool_use_failed|rate_limit_exceeded|context_length_exceeded|model_decommissioned|TimeoutError|aborted due to timeout)\b/)?.[1];
+  return `${typeof name === "string" ? name : "Error"}${status ? ` ${status}` : ""}${code ? ` ${code}` : ""}`;
 }
 
 function serializeMessages(messages: BaseMessage[]): string {

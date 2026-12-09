@@ -1,58 +1,28 @@
 /**
- * STUB — owned by session C. Replace with the LangGraph agents (spec 03).
- * Replays lib/contracts/fixtures.ts through ctx.emit with 150–500 ms delays and returns
- * the fixture plan. Keep these exported names and signatures.
+ * Agent entry points (spec 03 §1), called by session B's route handlers.
+ * Exported names and signatures are fixed by lib/contracts/engine.ts.
  *
  * Event ownership: agents emit `run.started` … up to the end of the run; the route handler
  * emits `run.completed` (from the returned plan and plan.metrics) or `run.failed`.
  */
 import "server-only";
-import {
-  makeFixtureRun,
-  type EmittedEvent,
-  type ParseRequestFn,
-  type Plan,
-  type ReplayRun,
-  type RunContext,
-  type RunPlan,
-  type RunReplan,
-  type TranslatePlan,
-} from "@/lib/contracts";
+import type { ParseRequestFn, ReplayRun, RunPlan, RunReplan, TranslatePlan } from "@/lib/contracts";
+import { anyProviderConfigured } from "@/lib/llm/env";
+import { runPlanGraph } from "./graph";
+import { replayFixture } from "./replay";
+import { translatableFields, translateFields } from "./translate";
 
-const sleep = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    if (signal.aborted) return reject(signal.reason ?? new Error("aborted"));
-    const t = setTimeout(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    const onAbort = () => {
-      clearTimeout(t);
-      reject(signal.reason ?? new Error("aborted"));
-    };
-    signal.addEventListener("abort", onAbort, { once: true });
-  });
+export { AgentRunError } from "./errors";
 
-async function replayFixture(ctx: RunContext, mode: "plan" | "replan" | "replay"): Promise<Plan> {
-  const { events, plan } = makeFixtureRun();
-  for (const e of events) {
-    if (e.type === "run.completed" || e.type === "run.failed") continue; // route-owned
-    await sleep(150 + Math.floor(Math.random() * 351), ctx.signal);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { seq, ts, ...rest } = e;
-    const out = rest as EmittedEvent;
-    ctx.emit(out.type === "run.started" ? { ...out, data: { ...out.data, mode } } : out);
-  }
-  return plan;
-}
+/** The real LangGraph run; the recorded replay only when no provider is configured at all. */
+export const runPlan: RunPlan = (input, ctx) => (anyProviderConfigured() ? runPlanGraph(input, ctx) : replayFixture(ctx, "replay"));
 
-export const runPlan: RunPlan = (_input, ctx) => replayFixture(ctx, "plan");
-
+/** Phase 2 replaces this with the affected-steps replan (spec 03 §3). */
 export const runReplan: RunReplan = (_req, ctx) => replayFixture(ctx, "replan");
 
 export const replayRun: ReplayRun = (ctx) => replayFixture(ctx, "replay");
 
-/** Naive regex parser: guests, budget, and a few event-type keywords. */
+/** Naive regex parser: guests, budget, and a few event-type keywords. Phase 2 replaces it. */
 export const parseRequest: ParseRequestFn = async (text) => {
   const input: Awaited<ReturnType<ParseRequestFn>>["input"] = {};
   const guests = text.match(/(\d[\d,]*)\s*(guests|people|students|log|మంది|लोग)/i);
@@ -74,5 +44,9 @@ export const parseRequest: ParseRequestFn = async (text) => {
   return { input, missing: required.filter((k) => input[k] === undefined) };
 };
 
-/** Stub: no translations; the UI falls back to English. */
-export const translatePlan: TranslatePlan = async () => ({});
+/** Translates the plan's text fields (ids and numbers preserved, English kept per field on mismatch). */
+export const translatePlan: TranslatePlan = async (plan, language) => {
+  if (language === "en" || !anyProviderConfigured()) return {};
+  const map = await translateFields(translatableFields(plan), language, {});
+  return { ...(plan.translations ?? {}), [language]: map };
+};
