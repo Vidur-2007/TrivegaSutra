@@ -136,9 +136,9 @@ export function PlanView({ input, children }: { input: EventInputDraft | null; c
       ) : (
         <Tabs value={tab} onValueChange={(v) => setTab(v as PlanTab)} className="gap-4">
           <div className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
-            <TabsList className="h-12 w-max min-w-full justify-start gap-1 rounded-full bg-paper-border/60 p-1">
+            <TabsList className="h-auto w-max min-w-full justify-start gap-1 rounded-full bg-paper-border/60 p-1">
               {TABS.map((k) => (
-                <TabsTrigger key={k} value={k} className="h-full flex-none rounded-full px-4 text-sm data-[state=active]:bg-ink data-[state=active]:text-ivory">
+                <TabsTrigger key={k} value={k} className="h-11 min-h-11 flex-none rounded-full px-4 text-sm data-[state=active]:bg-ink data-[state=active]:text-ivory">
                   {t(`tab.${k}`)}
                 </TabsTrigger>
               ))}

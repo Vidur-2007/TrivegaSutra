@@ -17,7 +17,7 @@ export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="dark relative isolate overflow-hidden bg-navy noise">
       <div aria-hidden className="fx pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_70%_40%,rgba(110,123,255,0.18),transparent_70%),radial-gradient(40%_40%_at_20%_80%,rgba(242,163,58,0.10),transparent_70%)]" />
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
         <div>
           <motion.p {...reveal(0)} className="micro text-mist">
             {t("home.eyebrow")}

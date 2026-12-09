@@ -48,7 +48,7 @@ export function PlanApp() {
   return (
     <div className="mx-auto w-full max-w-7xl px-3 pb-28 pt-6 sm:px-4 lg:pb-12">
       <h1 className="sr-only">{t("nav.plan")}</h1>
-      <div className="no-print simple-1col grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
+      <div className="no-print simple-1col grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
         <div className="flex flex-col gap-6">
           <div className={`${mobile("input")} lg:block`}>
             <EventForm running={status === "running"} onSubmit={submit} />

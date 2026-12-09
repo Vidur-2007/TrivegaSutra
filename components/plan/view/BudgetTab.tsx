@@ -29,7 +29,7 @@ export function BudgetTab({ budget, plan, limit, guests }: { budget: Budget; pla
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="simple-1col grid items-center gap-6 md:grid-cols-[280px_1fr]">
+      <div className="simple-1col grid grid-cols-1 items-center gap-6 md:grid-cols-[280px_1fr]">
         <div className="simple-hide">
           <BudgetDonut data={data} centerLabel={t("budget.total")} centerValue={formatINR(budget.total)} />
         </div>
