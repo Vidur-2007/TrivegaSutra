@@ -41,7 +41,7 @@ export function ChecklistTab({ tasks, plan, eventDate }: { tasks: Task[]; plan: 
   const [lang] = useLang();
   const { ticks, toggle } = useChecklistTicks(plan?.id ?? null);
   const groups = useMemo(() => groupTasks(tasks, eventDate), [tasks, eventDate]);
-  const titleOf = useMemo(() => new Map(tasks.map((x) => [x.id, x.title])), [tasks]);
+  const titleOf = useMemo(() => new Map(tasks.map((x) => [x.id, planText(plan, lang, `checklist.${x.id}.title`, x.title)])), [tasks, plan, lang]);
   const done = tasks.filter((x) => ticks[x.id]).length;
   const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
 
@@ -84,7 +84,7 @@ export function ChecklistTab({ tasks, plan, eventDate }: { tasks: Task[]; plan: 
                       {task.dueDate && <span className="font-mono">{t("checklist.due", { date: formatDate(task.dueDate, lang, { day: "numeric", month: "short" }) })}</span>}
                       {task.dependsOn.length > 0 && <span>{t("checklist.after", { list: task.dependsOn.map((d) => titleOf.get(d) ?? d).join(", ") })}</span>}
                     </p>
-                    <div className="mt-1"><Why text={planText(plan, lang, `checklist.${task.id}.rationale`, task.rationale)} label={task.title} /></div>
+                    <div className="mt-1"><Why text={planText(plan, lang, `checklist.${task.id}.rationale`, task.rationale)} label={planText(plan, lang, `checklist.${task.id}.title`, task.title)} /></div>
                   </div>
                 </li>
               );

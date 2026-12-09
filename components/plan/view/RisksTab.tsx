@@ -53,7 +53,7 @@ export function RisksTab({ risks, plan }: { risks: Risk[]; plan: Plan | null }) 
                   {[1, 2, 3, 4, 5].map((l) => {
                     const here = count(s, l);
                     return (
-                      <td key={l} className={`slot h-11 w-12 rounded-lg border border-paper-border font-mono ${tint(s, l)}`} title={here.map((r) => r.title).join("\n")}>
+                      <td key={l} className={`slot h-11 w-12 rounded-lg border border-paper-border font-mono ${tint(s, l)}`} title={here.map((r) => planText(plan, lang, `risks.${r.id}.title`, r.title)).join("\n")}>
                         {here.length > 0 ? here.length : ""}
                       </td>
                     );

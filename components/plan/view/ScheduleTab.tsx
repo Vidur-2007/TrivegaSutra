@@ -31,7 +31,7 @@ function SlotDetails({ it, plan }: { it: ScheduleItem; plan: Plan | null }) {
         {it.start}–{it.end} · {t(`kind.${it.kind}`)}
       </p>
       <p>
-        {t("schedule.space")}: {it.space} · {t("schedule.owner")}: {planText(plan, lang, `schedule.${it.id}.ownerRole`, it.ownerRole)}
+        {t("schedule.space")}: {planText(plan, lang, `schedule.${it.id}.space`, it.space)} · {t("schedule.owner")}: {planText(plan, lang, `schedule.${it.id}.ownerRole`, it.ownerRole)}
       </p>
       {it.notes && <p>{planText(plan, lang, `schedule.${it.id}.notes`, it.notes)}</p>}
       <p className="border-t border-border pt-2">
@@ -46,6 +46,11 @@ function Timeline({ items, plan }: { items: ScheduleItem[]; plan: Plan | null })
   const t = useT();
   const [lang] = useLang();
   const spaces = useMemo(() => [...new Set(items.map((i) => i.space))], [items]);
+  /** A lane is named by its space; the translation comes from the first item in that space. */
+  const spaceLabel = (s: string) => {
+    const first = items.find((i) => i.space === s);
+    return first ? planText(plan, lang, `schedule.${first.id}.space`, s) : s;
+  };
   const start = Math.floor(Math.min(...items.map((i) => toMinutes(i.start))) / 60) * 60;
   const end = Math.ceil(Math.max(...items.map((i) => toMinutes(i.end))) / 60) * 60;
   const height = (end - start) * PX_PER_MIN;
@@ -57,7 +62,7 @@ function Timeline({ items, plan }: { items: ScheduleItem[]; plan: Plan | null })
         <div className="sticky left-0 z-10 border-b border-paper-border bg-paper" />
         {spaces.map((s) => (
           <div key={s} className="micro border-b border-l border-paper-border px-2 py-2 text-muted-ink">
-            {s}
+            {spaceLabel(s)}
           </div>
         ))}
         <div className="sticky left-0 z-10 bg-paper" style={{ height }}>
@@ -132,9 +137,9 @@ function ListView({ items, plan }: { items: ScheduleItem[]; plan: Plan | null })
               </span>
             </div>
             <p className="mt-1 text-sm text-muted-ink">
-              {t("schedule.space")}: {it.space} · {t("schedule.owner")}: {planText(plan, lang, `schedule.${it.id}.ownerRole`, it.ownerRole)}
+              {t("schedule.space")}: {planText(plan, lang, `schedule.${it.id}.space`, it.space)} · {t("schedule.owner")}: {planText(plan, lang, `schedule.${it.id}.ownerRole`, it.ownerRole)}
             </p>
-            <div className="mt-1"><Why text={planText(plan, lang, `schedule.${it.id}.rationale`, it.rationale)} label={it.title} /></div>
+            <div className="mt-1"><Why text={planText(plan, lang, `schedule.${it.id}.rationale`, it.rationale)} label={planText(plan, lang, `schedule.${it.id}.title`, it.title)} /></div>
           </li>
         );
       })}

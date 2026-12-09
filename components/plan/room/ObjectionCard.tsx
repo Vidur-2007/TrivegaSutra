@@ -2,11 +2,15 @@
 
 import { motion } from "motion/react";
 import { CircleCheck, Info, OctagonAlert, TriangleAlert } from "lucide-react";
-import { useT } from "@/lib/i18n";
-import type { TrackedObjection } from "@/lib/client/runStore";
+import { useLang, useT } from "@/lib/i18n";
+import { useRunStore, type TrackedObjection } from "@/lib/client/runStore";
+import { planText } from "@/lib/client/planText";
 
 export function ObjectionCard({ o }: { o: TrackedObjection }) {
   const t = useT();
+  const [lang] = useLang();
+  const plan = useRunStore((s) => s.plan);
+  const tx = (field: "title" | "evidence" | "suggestedFix", v: string) => planText(plan, lang, `objections.${o.id}.${field}`, v);
   const fixed = o.status === "fixed";
   const minor = o.severity === "minor";
   const Icon = fixed ? CircleCheck : minor ? Info : o.severity === "blocker" ? OctagonAlert : TriangleAlert;
@@ -27,11 +31,11 @@ export function ObjectionCard({ o }: { o: TrackedObjection }) {
         <span className="micro text-mist">· {t(o.source === "rule" ? "room.source.rule" : "room.source.llm")}</span>
         <span className="micro ml-auto text-mist">{o.checkId}</span>
       </div>
-      {o.title && <p className="mt-2 font-semibold text-ivory">{o.title}</p>}
+      {o.title && <p className="mt-2 font-semibold text-ivory">{tx("title", o.title)}</p>}
       <dl className="mt-2 grid gap-1.5 text-sm">
         <div>
           <dt className="sr-only">{t("room.evidence")}</dt>
-          <dd className="text-ivory/95">{o.evidence}</dd>
+          <dd className="text-ivory/95">{tx("evidence", o.evidence)}</dd>
         </div>
         {o.affectedIds.length > 0 && (
           <div className="flex gap-1.5 text-mist">
@@ -42,7 +46,7 @@ export function ObjectionCard({ o }: { o: TrackedObjection }) {
         {!fixed && (
           <div className="text-mist">
             <dt className="inline">{t("room.suggestedFix")}: </dt>
-            <dd className="inline text-ivory/90">{o.suggestedFix}</dd>
+            <dd className="inline text-ivory/90">{tx("suggestedFix", o.suggestedFix)}</dd>
           </div>
         )}
       </dl>

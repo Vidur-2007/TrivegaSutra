@@ -1,6 +1,6 @@
 /**
  * Static hero illustration: three agents orbiting one plan. Pure SVG, no animation, so it is
- * the same in reduced-motion and simple view. The full particle story arrives in phase 2.
+ * the same in reduced-motion and simple view. Used by the static story and How it works.
  */
 export function AgentOrbit({ label, names }: { label: string; names: [string, string, string] }) {
   const agents = [

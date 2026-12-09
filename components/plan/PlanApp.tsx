@@ -54,7 +54,7 @@ export function PlanApp() {
             <EventForm running={status === "running"} onSubmit={submit} />
           </div>
           <div className={`${mobile("agents")} lg:block`}>
-            <AgentRoom />
+            <AgentRoom onRetry={input ? () => submit(input) : undefined} />
           </div>
         </div>
         <div className={`${mobile("plan")} simple-static lg:sticky lg:top-20 lg:block`}>

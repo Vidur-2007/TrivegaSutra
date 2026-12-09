@@ -52,7 +52,7 @@ function graphStates(s: RunState): AgentGraphProps["states"] {
   };
 }
 
-export function AgentRoom() {
+export function AgentRoom({ onRetry }: { onRetry?: () => void } = {}) {
   const t = useT();
   const s = useRunStore();
   const objections = useMemo(() => sortedObjections(s.objections), [s.objections]);
@@ -143,9 +143,14 @@ export function AgentRoom() {
 
           {s.status === "cancelled" && <p className="text-sm text-mist">{t("room.cancelled")}</p>}
           {s.status === "failed" && s.error && (
-            <p role="alert" className="rounded-xl border border-devil bg-devil/10 px-4 py-3 text-sm text-ivory">
-              {t("room.failed", { message: s.error.message })}
-            </p>
+            <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-devil bg-devil/10 px-4 py-3 text-sm text-ivory">
+              <p className="min-w-0 flex-1">{t("room.failed", { message: s.error.message })}</p>
+              {s.error.recoverable && onRetry && (
+                <button type="button" onClick={onRetry} className="tap pill border border-ivory/40 px-4 text-sm font-semibold text-ivory hover:bg-white/10">
+                  {t("room.retry")}
+                </button>
+              )}
+            </div>
           )}
           {s.metrics && (
             <p className="font-mono text-xs text-mist">

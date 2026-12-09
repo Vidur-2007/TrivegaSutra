@@ -2,8 +2,6 @@ import type { Dictionary } from "./en";
 
 /** हिन्दी — written for natural reading, not word-for-word. Agent names stay as product names. */
 export const hi = {
-  "app.name": "TRIVEGA SUTRA",
-  "app.nameNative": "त्रिवेग सूत्र",
   "app.tagline.lead": "तीन दिमाग़, एक साथ गतिमान,",
   "app.tagline.accent": "एक सोच, पूरी तरह सटीक।",
   "app.subline": "हर आयोजन के पीछे की समझ।",
@@ -130,7 +128,6 @@ export const hi = {
   "room.affected": "असर",
   "room.suggestedFix": "सुझाया गया सुधार",
   "room.fixedIn": "दौर {n} में ठीक हुआ",
-  "room.open": "खुला",
   "room.source.rule": "नियम-जाँच",
   "room.source.llm": "AI समीक्षा",
   "room.cancel": "रद्द करें",
@@ -319,7 +316,6 @@ export const hi = {
   "describe.unavailable": "अभी विवरण पढ़ना उपलब्ध नहीं है। कृपया फ़ॉर्म भरें।",
   "describe.failed": "इसे पढ़ नहीं सके: {msg}",
   "plan.translating": "अनुवाद हो रहा है…",
-  "story.label": "TRIVEGA SUTRA की कहानी",
   "story.chapters": "अध्याय",
   "story.goto": "अध्याय {n} पर जाएँ: {label}",
   "story.skip": "परिचय छोड़ें",

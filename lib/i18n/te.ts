@@ -2,8 +2,6 @@ import type { Dictionary } from "./en";
 
 /** తెలుగు — written for natural reading, not word-for-word. Agent names stay as product names. */
 export const te = {
-  "app.name": "TRIVEGA SUTRA",
-  "app.nameNative": "त्रिवेग सूत्र",
   "app.tagline.lead": "మూడు మెదళ్లు, ఒకే కదలికలో,",
   "app.tagline.accent": "ఒకే ఆలోచన, పరిపూర్ణంగా.",
   "app.subline": "ప్రతి వేడుక వెనుక ఉన్న తెలివి.",
@@ -130,7 +128,6 @@ export const te = {
   "room.affected": "ప్రభావం",
   "room.suggestedFix": "సూచించిన సవరణ",
   "room.fixedIn": "రౌండ్ {n}లో సరిదిద్దారు",
-  "room.open": "తెరిచి ఉంది",
   "room.source.rule": "నియమ తనిఖీ",
   "room.source.llm": "AI సమీక్ష",
   "room.cancel": "రద్దు చేయి",
@@ -319,7 +316,6 @@ export const te = {
   "describe.unavailable": "ప్రస్తుతం వివరణలు చదవడం అందుబాటులో లేదు. దయచేసి ఫారం నింపండి.",
   "describe.failed": "దాన్ని చదవలేకపోయాం: {msg}",
   "plan.translating": "అనువదిస్తోంది…",
-  "story.label": "TRIVEGA SUTRA కథ",
   "story.chapters": "అధ్యాయాలు",
   "story.goto": "అధ్యాయం {n}కి వెళ్లండి: {label}",
   "story.skip": "పరిచయం దాటవేయండి",

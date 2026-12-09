@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Link2 } from "lucide-react";
-import type { Diff, Objection, Plan } from "@/lib/contracts";
+import type { Diff, Language, Objection, Plan } from "@/lib/contracts";
 import { useLang, useT } from "@/lib/i18n";
 import { formatINR } from "@/lib/client/format";
 import { planText } from "@/lib/client/planText";
@@ -24,6 +24,25 @@ export function showValue(v: unknown, path: string): string {
   return String(v);
 }
 
+/** A readable name for a change path: the item's title or category in the current language. */
+export function pathLabel(plan: Plan | null, lang: Language, path: string): string {
+  if (!plan) return path;
+  const [section, a, b] = path.split(".");
+  if (section === "schedule") {
+    const it = plan.schedule.find((x) => x.id === a);
+    if (it) return planText(plan, lang, `schedule.${it.id}.title`, it.title);
+  }
+  if (section === "budget" && a === "lines") {
+    const l = plan.budget.lines.find((x) => x.id === b);
+    if (l) return planText(plan, lang, `budget.lines.${l.id}.category`, l.category);
+  }
+  if (section === "checklist") {
+    const x = plan.checklist.find((y) => y.id === a);
+    if (x) return planText(plan, lang, `checklist.${x.id}.title`, x.title);
+  }
+  return path;
+}
+
 export function ChangesTab({ diff, plan, objections }: { diff: Diff | undefined; plan: Plan | null; objections: Objection[] }) {
   const t = useT();
   const [lang] = useLang();
@@ -40,7 +59,9 @@ export function ChangesTab({ diff, plan, objections }: { diff: Diff | undefined;
           const o = c.objectionId ? byId.get(c.objectionId) : undefined;
           return (
             <li key={`${c.path}-${i}`} className="paper-card rounded-2xl p-3">
-              <p className="font-mono text-xs text-muted-ink">{c.path}</p>
+              <p className="text-sm font-semibold text-ink" title={c.path}>
+                {pathLabel(plan, lang, c.path)}
+              </p>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
                 <span className="sr-only">{t("changes.before")}: </span>
                 <span className="rounded-md bg-devil/10 px-2 py-0.5 line-through decoration-devil-ink/60">{showValue(c.before, c.path)}</span>

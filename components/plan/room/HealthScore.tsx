@@ -4,13 +4,20 @@ import { useEffect, useState } from "react";
 import { animate } from "motion/react";
 import { CircleCheck, CircleX } from "lucide-react";
 import type { Review } from "@/lib/contracts";
-import { useT } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n";
+import { en, type DictKey } from "@/lib/i18n/en";
+import { planText } from "@/lib/client/planText";
+import { useRunStore } from "@/lib/client/runStore";
 import { useReducedMotion } from "@/components/site/Providers";
 
 const colorFor = (s: number) => (s >= 85 ? "#2FB67C" : s >= 60 ? "#F2A33A" : "#F0686D");
 
 export function HealthScore({ history, review }: { history: { version: number; score: number }[]; review: Review | null }) {
   const t = useT();
+  const [lang] = useLang();
+  const plan = useRunStore((s) => s.plan);
+  /** Known rule checks have UI translations; LLM checks use the plan's translation if any. */
+  const checkLabel = (id: string, label: string) => (`checks.${id}` in en ? t(`checks.${id}` as DictKey) : planText(plan, lang, `checks.${id}.label`, label));
   const reduced = useReducedMotion();
   const target = history.at(-1)?.score ?? null;
   const [shown, setShown] = useState<number | null>(target);
@@ -59,7 +66,7 @@ export function HealthScore({ history, review }: { history: { version: number; s
                 {c.passed ? <CircleCheck aria-hidden className="mt-0.5 size-3.5 shrink-0 text-approved" /> : <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0 text-devil-light" />}
                 <span className="text-ivory/90">
                   <span className="sr-only">{c.passed ? t("room.check.passed") : t("room.check.failed")}: </span>
-                  {c.label}
+                  {checkLabel(c.id, c.label)}
                 </span>
               </li>
             ))}

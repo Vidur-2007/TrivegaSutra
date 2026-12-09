@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useLang, useT } from "@/lib/i18n";
 import { formatINR, todayYmd } from "@/lib/client/format";
 import { useRunStore } from "@/lib/client/runStore";
+import { planText } from "@/lib/client/planText";
 import { AgentAvatars } from "../room/AgentAvatars";
 import { ChangesTab } from "./ChangesTab";
 import { useReplan } from "./useReplan";
@@ -47,7 +48,7 @@ export function WhatIf() {
   const { busy, run } = useReplan(() => setRan(true));
 
   if (!base) return null;
-  const categories = [...new Set(base.budget.lines.map((l) => l.category))];
+  const categories = [...new Map(base.budget.lines.map((l) => [l.category, planText(base, lang, `budget.lines.${l.id}.category`, l.category)])).entries()];
   const current: Record<Kind, string> = {
     guests: String(base.input.guests),
     budget: formatINR(base.input.budget),
@@ -114,9 +115,9 @@ export function WhatIf() {
           {kind === "vendor_cancel" ? (
             <select id={inputId} value={value} onChange={(e) => setValue(e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? errId : undefined} className="tap rounded-xl border border-paper-border bg-ivory px-3 text-base">
               <option value="">—</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+              {categories.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
                 </option>
               ))}
             </select>

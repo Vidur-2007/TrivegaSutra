@@ -70,7 +70,7 @@ export function BudgetTab({ budget, plan, limit, guests }: { budget: Budget; pla
               <tr key={l.id} className="border-b border-paper-border align-top last:border-0">
                 <th scope="row" className="px-3 py-2 font-medium">
                   {planText(plan, lang, `budget.lines.${l.id}.category`, l.category)}
-                  <div className="mt-0.5 font-normal"><Why text={planText(plan, lang, `budget.lines.${l.id}.rationale`, l.rationale)} label={l.category} /></div>
+                  <div className="mt-0.5 font-normal"><Why text={planText(plan, lang, `budget.lines.${l.id}.rationale`, l.rationale)} label={planText(plan, lang, `budget.lines.${l.id}.category`, l.category)} /></div>
                 </th>
                 <td className="px-3 py-2 text-right font-mono">{formatINR(l.amount)}</td>
                 <td className="px-3 py-2 text-right font-mono">{pct(l.amount)}</td>

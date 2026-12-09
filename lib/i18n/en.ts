@@ -1,8 +1,6 @@
 /** English UI strings. The key set here is the Dictionary type; hi and te must match it exactly. */
 export const en = {
   // shell
-  "app.name": "TRIVEGA SUTRA",
-  "app.nameNative": "त्रिवेग सूत्र",
   "app.tagline.lead": "Three minds in motion,",
   "app.tagline.accent": "one vision in perfection.",
   "app.subline": "The Intelligence Behind Every Event.",
@@ -134,7 +132,6 @@ export const en = {
   "room.affected": "Affects",
   "room.suggestedFix": "Suggested fix",
   "room.fixedIn": "Fixed in round {n}",
-  "room.open": "Open",
   "room.source.rule": "Rule check",
   "room.source.llm": "AI review",
   "room.cancel": "Cancel",
@@ -234,7 +231,7 @@ export const en = {
   "mobile.agents": "Agents",
   "mobile.plan": "Plan",
 
-  // how it works (placeholder for phase 2)
+  // how it works
   "how.title": "How it works",
   "how.lede": "Mastermind breaks the job into steps. Workhorse completes each one. Devil's Advocate checks every step with rule checks in code and a review on a different AI model, then sends failed work back to be fixed, for up to three rounds.",
   "tab.quantities": "Quantities",
@@ -330,7 +327,6 @@ export const en = {
   "describe.unavailable": "Reading descriptions isn't available right now. Please fill the form.",
   "describe.failed": "Couldn't read that: {msg}",
   "plan.translating": "Translating…",
-  "story.label": "The story of TRIVEGA SUTRA",
   "story.chapters": "Chapters",
   "story.goto": "Go to chapter {n}: {label}",
   "story.skip": "Skip intro",
