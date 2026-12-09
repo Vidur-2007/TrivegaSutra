@@ -201,6 +201,27 @@ async function reviseBudget(ctx: AgentCtx, s: GraphState, objections: Objection[
 
 // ───────────────────────────── checklist ─────────────────────────────
 
+/**
+ * Due dates from the engine, with event-day tasks occupying the event day: the engine treats an
+ * event-day task as 0 days long, so its prerequisites (booking the caterer, the sound vendor) would
+ * be due on the event day itself. Passing them as 1 day long puts prep work on the day before at
+ * the latest; their own durations and the event date are restored afterwards.
+ */
+export function dueDates(input: EventInput, tasks: Task[]) {
+  const r = computeDueDates(
+    input,
+    tasks.map((t) => (t.eventDay ? { ...t, durationDays: Math.max(1, t.durationDays) } : t)),
+  );
+  const original = new Map(tasks.map((t) => [t.id, t]));
+  return {
+    ...r,
+    tasks: r.tasks.map((t) => {
+      const o = original.get(t.id)!;
+      return { ...t, durationDays: o.durationDays, ...(o.eventDay && t.dueDate && t.dueDate < input.date ? { dueDate: input.date } : {}) };
+    }),
+  };
+}
+
 function toTasks(d: ChecklistOut): Task[] {
   const tasks = uniqueIds(
     d.tasks.map((t) => ({
@@ -242,7 +263,7 @@ async function writeChecklist(ctx: AgentCtx, s: GraphState, mode: Mode, schedule
     "workhorse",
     "checklist.dueDates",
     { tasks: tasks.length, eventDate: s.input.date },
-    () => computeDueDates(s.input, tasks),
+    () => dueDates(s.input, tasks),
     (r) => `Due dates set for ${r.tasks.length} tasks; critical path ${r.criticalPath.length} tasks${r.cycles.length ? `; ${r.cycles.length} cycle(s) found` : ""}`,
   );
   return { tasks: due.tasks, criticalPath: due.criticalPath, fixes: data.fixes, message: data.message };
@@ -256,7 +277,7 @@ function redateChecklist(ctx: AgentCtx, s: GraphState) {
     "workhorse",
     "checklist.dueDates",
     { tasks: tasks.length, eventDate: s.input.date },
-    () => computeDueDates(s.input, tasks),
+    () => dueDates(s.input, tasks),
     (r) => `Due dates set for ${r.tasks.length} tasks; critical path ${r.criticalPath.length} tasks`,
   );
   return { tasks: due.tasks, criticalPath: due.criticalPath, fixes: [] as Fixes, message: `Moved every due date to fit the new event date ${s.input.date}.` };
