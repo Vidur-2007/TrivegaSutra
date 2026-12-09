@@ -2,12 +2,14 @@
  * Local runner: runs a sample through the real graph and prints the events in colour.
  *   npx tsx --conditions=react-server lib/agents/scripts/try.ts [--sample college_fest|workshop|birthday]
  *        [--lang en|hi|te] [--guests N] [--budget N] [--prefs "text"] [--date YYYY-MM-DD] [--save file.json]
+ *        [--case S1|E1…E9]   (a golden case from lib/agents/eval/golden.json, checked against its expectations)
  * Loads keys and MODEL_* ids from .env.local, then .env (like Next.js; never prints them).
  * `--conditions=react-server` lets the `server-only` marker load outside Next.js.
  */
 import { config } from "dotenv";
 import { writeFileSync } from "node:fs";
 import { makeSampleInputs, StreamEventSchema, type EmittedEvent, type EventInput, type Language } from "@/lib/contracts";
+import { caseInput, checkOutcome, findCase, type Outcome } from "@/lib/agents/eval/cases";
 
 // dotenv never overrides a value that is already set, so .env.local wins over .env
 config({ path: ".env.local", quiet: true });
@@ -71,7 +73,16 @@ function line(e: EmittedEvent, t: number): string {
   }
 }
 
+function verdict(id: string | undefined, out: Outcome) {
+  if (!id) return;
+  const fails = checkOutcome(findCase(id), out);
+  console.log(fails.length ? `${C.devils_advocate}${id} FAIL${C.reset}\n  - ${fails.join("\n  - ")}` : `${C.green}${id} PASS${C.reset}`);
+  if (fails.length) process.exitCode = 1;
+}
+
 async function main() {
+  const gc = arg("case") ? findCase(arg("case")!) : null;
+  for (const [k, v] of Object.entries(gc?.env ?? {})) process.env[k] = v;
   // imported after dotenv so the env is set before the clients read it
   const { runPlanGraph } = await import("@/lib/agents/graph");
   const { anyProviderConfigured } = await import("@/lib/llm/env");
@@ -80,8 +91,18 @@ async function main() {
     process.exit(2);
   }
 
+  if (gc?.parse) {
+    const { parseEventText } = await import("@/lib/agents/parse");
+    const t = Date.now();
+    const result = await parseEventText(gc.parse.text, gc.parse.language);
+    console.log(`${gc.id} ${gc.name}\n${gc.parse.text}\n→ ${JSON.stringify(result, null, 1)}`);
+    verdict(gc.id, { kind: "parse", result, ms: Date.now() - t });
+    return;
+  }
+
   const sample = (arg("sample") ?? "college_fest") as keyof ReturnType<typeof makeSampleInputs>;
-  const input: EventInput = { ...makeSampleInputs()[sample] };
+  const input: EventInput = gc ? caseInput(gc) : { ...makeSampleInputs()[sample] };
+  if (gc) console.log(`${C.bold}${gc.id} ${gc.name}${C.reset}`);
   if (arg("lang")) input.language = arg("lang") as Language;
   if (arg("guests")) input.guests = Number(arg("guests"));
   if (arg("budget")) input.budget = Number(arg("budget"));
@@ -108,11 +129,13 @@ async function main() {
     if (plan.options?.length) console.log(`options: ${plan.options.map((o) => o.label).join(" | ")}`);
     console.log(`events: ${events.length}, invalid: ${invalid}`);
     if (arg("save")) writeFileSync(arg("save")!, JSON.stringify({ input, events, plan }, null, 2));
+    verdict(gc?.id, { kind: "plan", plan, ms: Date.now() - t0 });
   } catch (e) {
     const err = e as { code?: string; safeMessage?: string; detail?: string; message?: string };
     console.log(`\n${C.devils_advocate}FAILED${C.reset} ${err.code ?? ""}: ${err.safeMessage ?? err.message}${err.detail ? ` (${err.detail})` : ""}`);
     if (arg("save")) writeFileSync(arg("save")!, JSON.stringify({ input, events, failed: err.code ?? "error" }, null, 2));
-    process.exitCode = 1;
+    if (!gc) process.exitCode = 1;
+    verdict(gc?.id, { kind: "error", code: err.code ?? "error", message: err.safeMessage ?? "", ms: Date.now() - t0 });
   }
 }
 

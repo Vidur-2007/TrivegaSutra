@@ -112,6 +112,24 @@ describe("structured()", () => {
     expect(metrics.fallbacks).toBe(0);
   });
 
+  it("survives a used-up daily quota: no backoff, a third model answers, and the exhausted model is tried last afterwards", async () => {
+    const quota = Object.assign(new Error("You exceeded your current quota"), { status: 429, name: "RateLimitQuotaExhaustedError" });
+    const tooLarge = Object.assign(new Error("Request too large: rate_limit_exceeded"), { status: 413 });
+    const seen = mockProviders({ gemini: [quota, ok({ title: "Fast", count: 2 })], groq: [tooLarge, ok({ title: "Groq", count: 5 })] });
+    const metrics = new RunMetricsCollector();
+    const fallbacks: string[] = [];
+    const t0 = Date.now();
+    const first = await structured("mastermind", Schema, msgs, { name: "T", metrics, onFallback: (f) => fallbacks.push(`${f.from}->${f.to}`) });
+    expect(Date.now() - t0).toBeLessThan(400); // no 500 + 2000 ms backoff on a daily quota
+    expect(first).toMatchObject({ data: { title: "Fast" }, provider: "gemini", model: "gemini-fast-test", fallback: true });
+    expect(metrics.fallbacks).toBe(2);
+    expect(fallbacks).toEqual(["gemini->groq", "groq->gemini"]);
+
+    const second = await structured("mastermind", Schema, msgs, { name: "T2" });
+    expect(second.provider).toBe("groq");
+    expect(seen.gemini).toHaveLength(2); // the exhausted smart model was not called again
+  });
+
   it("goes straight to the fallback when the primary key is missing, and counts it (E8)", async () => {
     process.env.GROQ_API_KEY = "";
     mockProviders({ groq: [], gemini: [ok({ title: "G", count: 1 })] });

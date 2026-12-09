@@ -126,7 +126,8 @@ export function retrieve(query: string, k = 4): RetrievalHit[] {
 export const RRF_K = 60;
 
 /** Content hash of a document; a stored vector counts only while its document is unchanged. */
-export const docHash = (d: KnowledgeDoc) => createHash("sha256").update(`${d.title}\n${d.text}`).digest("hex").slice(0, 16);
+export const docHash = (d: KnowledgeDoc) =>
+  createHash("sha256").update(`${d.title}\n${d.text}`.replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
 
 type StoredVector = { id: string; hash: string; vector: number[] };
 let vectors: Map<string, number[]> | null = null;

@@ -25,11 +25,15 @@ const GEMINI_FAST: ModelRef = { provider: "gemini", slot: "MODEL_GEMINI_FAST", t
 const GROQ_WORKER: ModelRef = { provider: "groq", slot: "MODEL_GROQ_WORKER", timeoutMs: SMART_MS };
 const GROQ_FAST: ModelRef = { provider: "groq", slot: "MODEL_GROQ_FAST", timeoutMs: FAST_MS };
 
-/** Primary first, fallback second (spec 03 §2 table). The reviewer is a different family from the worker. */
-export const ROUTES: Record<Role, readonly [ModelRef, ModelRef]> = {
-  mastermind: [GEMINI_SMART, GROQ_WORKER],
+/**
+ * Primary first, then fallbacks (spec 03 §2 table). The reviewer is a different family from the
+ * worker. Mastermind and reviewer end with Gemini fast: free tiers cap the smart model per day and
+ * Groq per minute, and a separate model's quota keeps the run alive.
+ */
+export const ROUTES: Record<Role, readonly ModelRef[]> = {
+  mastermind: [GEMINI_SMART, GROQ_WORKER, GEMINI_FAST],
   workhorse: [GROQ_WORKER, GEMINI_FAST],
-  reviewer: [GEMINI_SMART, GROQ_WORKER],
+  reviewer: [GEMINI_SMART, GROQ_WORKER, GEMINI_FAST],
   parser: [GEMINI_FAST, GROQ_FAST],
   translator: [GEMINI_FAST, GROQ_FAST],
   guard: [GEMINI_FAST, GROQ_FAST],
@@ -57,5 +61,5 @@ export function providerStatus(): Record<Provider, "configured" | "missing"> {
 
 /** True when at least one model of any role can run. */
 export function anyProviderConfigured(): boolean {
-  return Object.values(ROUTES).some((pair) => pair.some(isConfigured));
+  return Object.values(ROUTES).some((route) => route.some(isConfigured));
 }

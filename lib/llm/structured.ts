@@ -53,6 +53,7 @@ const cache = new LruCache<StructuredOutcome<unknown>>(100, 20 * 60_000);
 /** Tests only. */
 export function clearStructuredCache() {
   cache.clear();
+  cooldownUntil.clear();
 }
 
 export async function structured<T>(
@@ -62,7 +63,10 @@ export async function structured<T>(
   opts: StructuredOptions<T>,
 ): Promise<StructuredOutcome<T>> {
   const route = ROUTES[role];
-  const candidates = route.filter(isConfigured);
+  const configured = route.filter(isConfigured);
+  // a model cooling down after a quota error is tried last, not first
+  const now = Date.now();
+  const candidates = [...configured.filter((r) => !coolingDown(r, now)), ...configured.filter((r) => coolingDown(r, now))];
   if (candidates.length === 0) {
     throw new LlmError("llm_unavailable", "No AI provider is configured on the server right now.", true, "no provider");
   }
@@ -79,15 +83,17 @@ export async function structured<T>(
   }
 
   let lastDetail = "";
+  let prev: ModelRef | null = null;
   for (const ref of candidates) {
     const isFallback = ref !== route[0];
     if (isFallback) {
       if (opts.metrics) opts.metrics.fallbacks += 1;
+      const skipped = prev === null; // the primary was not tried: missing key or cooling down
       opts.onFallback?.({
-        from: route[0].provider,
+        from: (prev ?? route[0]).provider,
         to: ref.provider,
-        reason: candidates[0] === ref ? "unconfigured" : "failed",
-        detail: lastDetail,
+        reason: skipped && !isConfigured(route[0]) ? "unconfigured" : "failed",
+        detail: skipped && isConfigured(route[0]) ? "cooling down after a quota error" : lastDetail,
       });
     }
     try {
@@ -98,7 +104,9 @@ export async function structured<T>(
     } catch (e) {
       if (opts.signal?.aborted) throw e;
       lastDetail = describeError(e);
+      noteQuota(ref, e);
     }
+    prev = ref;
   }
   throw new LlmError(
     "llm_failed",
@@ -242,7 +250,34 @@ function statusOf(e: unknown): number | undefined {
 
 export function isRetryable(e: unknown): boolean {
   const s = statusOf(e);
+  if (isQuotaExhausted(e)) return false; // a daily quota does not come back in two seconds
   return s === 429 || (s !== undefined && s >= 500 && s < 600);
+}
+
+/** A daily or project quota is used up (Gemini free tier: requests per day per model). */
+export function isQuotaExhausted(e: unknown): boolean {
+  const name = String((e as { name?: unknown } | null)?.name ?? "");
+  const msg = String((e as { message?: unknown } | null)?.message ?? "");
+  return statusOf(e) === 429 && (/QuotaExhausted/.test(name) || /exceeded your current quota|PerDay/i.test(msg));
+}
+
+// ───────────────────────────── quota cooldown ─────────────────────────────
+
+const QUOTA_COOLDOWN_MS = 10 * 60_000;
+const RATE_COOLDOWN_MS = 30_000;
+const cooldownUntil = new Map<string, number>();
+const refKey = (r: ModelRef) => `${r.provider}:${modelId(r.slot)}`;
+const coolingDown = (r: ModelRef, now: number) => (cooldownUntil.get(refKey(r)) ?? 0) > now;
+
+/** After a 429 the model is tried last for a while: 10 min for a used-up quota, 30 s for a rate limit. */
+function noteQuota(ref: ModelRef, e: unknown) {
+  if (statusOf(e) !== 429 && !(e instanceof LlmError && /429/.test(e.detail))) return;
+  cooldownUntil.set(refKey(ref), Date.now() + (isQuotaExhausted(e) ? QUOTA_COOLDOWN_MS : RATE_COOLDOWN_MS));
+}
+
+/** Tests only. */
+export function clearCooldowns() {
+  cooldownUntil.clear();
 }
 
 /** Error class and HTTP status only: provider messages can echo request details. */
