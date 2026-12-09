@@ -40,7 +40,9 @@ const defaultFactory: ModelFactory = (ref, model) => {
     model,
     apiKey: apiKey("groq"),
     temperature: 0.3,
-    maxTokens: 8192,
+    // Groq counts input + max_tokens against tokens per minute (8,000 on the free tier); 8,192
+    // made every request "too large" (413). A Mastermind call is about 3,300 input tokens, so 4,000 leaves room for reasoning.
+    maxTokens: 4000,
     maxRetries: 0,
     timeout: ref.timeoutMs,
   }) as unknown as ChatModelLike;
