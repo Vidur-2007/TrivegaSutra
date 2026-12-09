@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Git pre-push hook (installed to .git/hooks/pre-push by Step 0; source kept in scripts/pre-push).
+# Refuses any push whose remote ref is not refs/heads/main, then runs the repo checks.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "${remote_ref:-}" ] && continue
+  if [ "$remote_ref" != "refs/heads/main" ]; then
+    echo "pre-push: REFUSED — pushing to '$remote_ref'. Only refs/heads/main may be pushed (git push origin main)."
+    exit 1
+  fi
+done
+
+bash "$ROOT/scripts/check-branches.sh"
+bash "$ROOT/scripts/check-size.sh"
+bash "$ROOT/scripts/check-secrets.sh"
+echo "pre-push: all checks passed"
