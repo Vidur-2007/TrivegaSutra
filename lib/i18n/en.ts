@@ -329,6 +329,7 @@ export const en = {
   "describe.none": "Couldn't find event details in that. Try adding the date, guest count and budget.",
   "describe.unavailable": "Reading descriptions isn't available right now. Please fill the form.",
   "describe.failed": "Couldn't read that: {msg}",
+  "plan.translating": "Translating…",
 } as const;
 
 export type DictKey = keyof typeof en;

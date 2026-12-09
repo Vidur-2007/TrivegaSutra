@@ -212,6 +212,8 @@ type RunActions = {
   fail: (error: RunState["error"]) => void;
   cancel: () => void;
   reset: () => void;
+  /** Merges translations fetched after the run (language switch) into the finished plan. */
+  mergeTranslations: (tr: NonNullable<Plan["translations"]>) => void;
 };
 
 export const useRunStore = create<RunState & RunActions>()((set, get) => ({
@@ -227,4 +229,5 @@ export const useRunStore = create<RunState & RunActions>()((set, get) => ({
   fail: (error) => set({ status: "failed", error, activeAgent: null, finishedAt: Date.now(), narration: narrate(get(), "live.failed") }),
   cancel: () => set({ status: "cancelled", activeAgent: null, finishedAt: Date.now() }),
   reset: () => set({ ...initialRunState }),
+  mergeTranslations: (tr) => set((st) => (st.plan ? { plan: { ...st.plan, translations: { ...(st.plan.translations ?? {}), ...tr } } } : {})),
 }));

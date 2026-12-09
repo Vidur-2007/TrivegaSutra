@@ -1,4 +1,4 @@
-import type { EventInputDraft, Language, ParseResult, ReplanRequest, StreamEvent } from "@/lib/contracts";
+import type { EventInputDraft, Language, ParseResult, Plan, ReplanRequest, StreamEvent } from "@/lib/contracts";
 import { mockStream } from "./mock";
 import { readNdjson } from "./ndjson";
 
@@ -72,6 +72,15 @@ export async function streamReplan(req: ReplanRequest, onEvent: (e: StreamEvent)
 export async function parse(text: string, language: Language): Promise<ParseResult> {
   const res = await post("/api/parse", { text, language });
   return (await res.json()) as ParseResult;
+}
+
+export type TranslateResult = { translations: NonNullable<Plan["translations"]>; mode: "live" | "replay" | "cached" };
+
+/** Translations of a finished plan's text into `language` (merged with what the plan already had). */
+export async function translatePlan(plan: Plan, language: Language): Promise<TranslateResult> {
+  const res = await post("/api/translate", { plan, language });
+  const j = (await res.json()) as Partial<TranslateResult>;
+  return { translations: j && typeof j.translations === "object" && j.translations ? j.translations : {}, mode: j?.mode ?? "live" };
 }
 
 export type Health = { ok: boolean; providers: { gemini: string; groq: string }; mode: "live" | "replay"; version?: string };

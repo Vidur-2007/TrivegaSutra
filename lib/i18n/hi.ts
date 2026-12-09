@@ -318,4 +318,5 @@ export const hi = {
   "describe.none": "इसमें आयोजन की जानकारी नहीं मिली। तारीख़, मेहमानों की संख्या और बजट जोड़कर देखें।",
   "describe.unavailable": "अभी विवरण पढ़ना उपलब्ध नहीं है। कृपया फ़ॉर्म भरें।",
   "describe.failed": "इसे पढ़ नहीं सके: {msg}",
+  "plan.translating": "अनुवाद हो रहा है…",
 } satisfies Dictionary;

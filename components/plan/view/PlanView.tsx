@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { OctagonAlert, RefreshCw, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Loader2, OctagonAlert, RefreshCw, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { EventInputDraft, Objection, Plan } from "@/lib/contracts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLang, useT } from "@/lib/i18n";
@@ -16,6 +16,7 @@ import { AccessibilityTab } from "./AccessibilityTab";
 import { ChangesTab } from "./ChangesTab";
 import { useReplan } from "./useReplan";
 import { ExportBar } from "./ExportBar";
+import { useAutoTranslate } from "./useAutoTranslate";
 
 const TABS = ["schedule", "budget", "checklist", "risks", "quantities", "accessibility", "changes"] as const;
 export type PlanTab = (typeof TABS)[number];
@@ -88,6 +89,7 @@ export function PlanView({ input, children }: { input: EventInputDraft | null; c
   const status = useRunStore((s) => s.status);
   const tracked = useRunStore((s) => s.objections);
   const [tab, setTab] = useState<PlanTab>("schedule");
+  const trStatus = useAutoTranslate(plan, lang);
 
   const schedule = plan?.schedule ?? draft.schedule;
   const budget = plan?.budget ?? draft.budget;
@@ -111,12 +113,20 @@ export function PlanView({ input, children }: { input: EventInputDraft | null; c
           {t("plan.title")}
         </h2>
         {!plan && status === "running" && draft.version > 0 && <span className="micro text-muted-ink">{t("plan.draft", { v: draft.version })}</span>}
-        {plan && missingTranslation(plan, lang) && (
+        {plan && trStatus === "loading" && (
+          <span role="status" className="micro inline-flex items-center gap-1 rounded-full border border-paper-border px-2 py-1 text-muted-ink">
+            <Loader2 aria-hidden className="size-3 animate-spin" />
+            {t("plan.translating")}
+          </span>
+        )}
+        {plan && trStatus !== "loading" && missingTranslation(plan, lang) && (
           <span className="micro rounded-full border border-paper-border px-2 py-1 text-muted-ink" title={t("plan.englishNote")}>
             {t("plan.english")}
+            <span className="sr-only"> · {t("plan.englishNote")}</span>
           </span>
         )}
       </div>
+      {plan?.brief.summary && <p className="max-w-prose text-sm text-muted-ink">{planText(plan, lang, "brief.summary", plan.brief.summary)}</p>}
 
       {plan && <StatusBanner plan={plan} onReplanned={() => setTab("changes")} />}
       {plan && <ExportBar plan={plan} />}

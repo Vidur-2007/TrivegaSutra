@@ -318,4 +318,5 @@ export const te = {
   "describe.none": "ఇందులో కార్యక్రమ వివరాలు దొరకలేదు. తేదీ, అతిథుల సంఖ్య, బడ్జెట్ జోడించి చూడండి.",
   "describe.unavailable": "ప్రస్తుతం వివరణలు చదవడం అందుబాటులో లేదు. దయచేసి ఫారం నింపండి.",
   "describe.failed": "దాన్ని చదవలేకపోయాం: {msg}",
+  "plan.translating": "అనువదిస్తోంది…",
 } satisfies Dictionary;

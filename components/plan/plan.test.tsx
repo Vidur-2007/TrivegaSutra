@@ -109,3 +109,23 @@ describe("describe it instead", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("language switch after a run", () => {
+  it("fetches the missing translation once and shows translated plan text", async () => {
+    const { vi } = await import("vitest");
+    const { useLangStore } = await import("@/lib/i18n");
+    const { plan, input } = makeFixtureRun();
+    const bare = { ...plan, translations: undefined };
+    const s1 = plan.schedule[0];
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ translations: { te: { [`schedule.${s1.id}.title`]: "తెలుగు శీర్షిక" } }, mode: "live" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    act(() => useRunStore.setState({ ...initialRunState, status: "completed", plan: bare }));
+    act(() => useLangStore.setState({ lang: "te" }));
+    render(<PlanView input={input} />);
+    expect(await screen.findAllByText("తెలుగు శీర్షిక")).not.toHaveLength(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith("/api/translate", expect.anything());
+    act(() => useLangStore.setState({ lang: "en" }));
+    vi.unstubAllGlobals();
+  });
+});
