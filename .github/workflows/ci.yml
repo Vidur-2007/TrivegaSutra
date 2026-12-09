@@ -1,0 +1,27 @@
+name: CI
+
+# Runs on pushes to main only. It creates no branches and no pull requests.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # No secrets: the app runs on mocks and recorded replays in CI.
+      NEXT_PUBLIC_USE_MOCKS: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
