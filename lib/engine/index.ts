@@ -10,3 +10,4 @@ export { placeSchedule } from "./schedule";
 export { computeDueDates } from "./checklist";
 export { diffPlans } from "./diff";
 export { toCsv, toIcs } from "./export";
+export { simulate, budgetCurve, suggestSavings, budgetCovering, playbookProposal, type SimulateResult, type BudgetCurvePoint, type SavingSuggestion } from "./simulate";
