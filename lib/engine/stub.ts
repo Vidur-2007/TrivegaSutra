@@ -1,0 +1,98 @@
+/**
+ * Remaining STUBS (session B replaces them module by module; see STATUS.md).
+ * Correct signatures, naive logic, never throws. Pure: no network, no LLM.
+ */
+import { addDays, format, parseISO } from "date-fns";
+import type {
+  AllocateBudget,
+  ComputeDueDates,
+  ComputeQuantities,
+  DiffPlans,
+  PlaceSchedule,
+  ToCsv,
+  ToIcs,
+} from "@/lib/contracts";
+
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const hoursBetween = (start: string, end: string) => Math.max(0, (toMin(end) - toMin(start)) / 60);
+
+export const computeQuantities: ComputeQuantities = (input, playbook) => {
+  const hours = hoursBetween(input.startTime, input.endTime) * input.days;
+  const meals =
+    [...playbook.mealsByDuration].sort((a, b) => b.minHours - a.minHours).find((m) => hours >= m.minHours)?.meals ?? 1;
+  const accessibleSeats = input.accessibility.wheelchairUsers + Math.ceil(input.guests * 0.01);
+  const chairs = Math.ceil(input.guests * playbook.seatedRatio) + accessibleSeats;
+  return {
+    foodPortions: Math.ceil(input.guests * meals * (1 + playbook.wastageBuffer)),
+    waterLitres: Math.max(Math.ceil(input.guests * playbook.waterLitresPerPersonPerHour * hours), input.guests * input.days),
+    chairs,
+    tables: Math.ceil(chairs / playbook.seatsPerTable),
+    volunteers: Math.max(2, Math.ceil(input.guests / playbook.guestsPerVolunteer)),
+    firstAidKits: Math.max(1, Math.ceil(input.guests / 250)),
+    dustbins: Math.ceil(input.guests / 50),
+    accessibleSeats,
+    notes: ["Stub engine: planning estimates only."],
+  };
+};
+
+/** Naive: contingency 5 %, the rest split in proportion to proposed amounts (or priority). */
+export const allocateBudget: AllocateBudget = (input, proposal, playbook) => {
+  const pct = Math.max(0.05, playbook.contingencyPct, proposal.contingencyPct ?? 0);
+  const contingency = Math.round((input.budget * pct) / 100) * 100;
+  const available = input.budget - contingency;
+  const weights = proposal.lines.map((l) => Math.max(1, l.amount ?? l.priority));
+  const wsum = weights.reduce((s, w) => s + w, 0) || 1;
+  const lines = proposal.lines.map((l, i) => ({
+    id: l.id,
+    category: l.category,
+    priority: l.priority,
+    rationale: l.rationale,
+    amount: Math.floor((available * weights[i]) / wsum / 100) * 100,
+  }));
+  const remainder = available - lines.reduce((s, l) => s + l.amount, 0);
+  if (lines.length > 0) {
+    const top = lines.reduce((a, b) => (b.priority > a.priority ? b : a));
+    top.amount += remainder;
+  }
+  return {
+    budget: { total: input.budget, contingency, lines, perGuest: input.budget / input.guests },
+    feasible: true,
+  };
+};
+
+/** Naive: returns the items sorted by day and start time, unchanged. */
+export const placeSchedule: PlaceSchedule = (_input, items) =>
+  [...items].sort((a, b) => a.day - b.day || toMin(a.start) - toMin(b.start));
+
+/** Naive: every task due one day before the event (event-day tasks on the day). */
+export const computeDueDates: ComputeDueDates = (input, tasks) => {
+  const event = parseISO(input.date);
+  return {
+    tasks: tasks.map((t) => ({ ...t, dueDate: format(addDays(event, t.eventDay ? 0 : -1), "yyyy-MM-dd") })),
+    criticalPath: [],
+    cycles: [],
+  };
+};
+
+export const diffPlans: DiffPlans = (a, b) => ({ fromVersion: a.version, toVersion: b.version, changes: [] });
+
+const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+
+export const toCsv: ToCsv = (plan) => {
+  const rows = [
+    ["Task", "Owner", "Priority", "Due date", "Status", "Category"],
+    ...plan.checklist.map((t) => [t.title, t.ownerRole, t.priority, t.dueDate ?? "", t.status, t.category]),
+  ];
+  return "﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+};
+
+export const toIcs: ToIcs = (plan) => {
+  const d = (s: string) => s.replace(/-/g, "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TRIVEGA SUTRA//stub//EN"];
+  for (const t of plan.checklist) {
+    if (!t.dueDate) continue;
+    lines.push("BEGIN:VEVENT", `UID:${t.id}@trivega-sutra`, `DTSTART;VALUE=DATE:${d(t.dueDate)}`, `SUMMARY:${t.title}`, "END:VEVENT");
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
+};
