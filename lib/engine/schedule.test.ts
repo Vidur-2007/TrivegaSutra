@@ -93,3 +93,25 @@ describe("placeSchedule", () => {
     expect(out.filter((x) => x.kind === "teardown").map((x) => x.day)).toEqual([2]);
   });
 });
+
+describe("placeSchedule — overflow keeps intended times (session C report)", () => {
+  const mk = (id: string, title: string, start: string, end: string): ScheduleItem => ({
+    id, day: 1, start, end, title, kind: "activity", space: "Main stage", ownerRole: "x", rationale: "x",
+  });
+
+  it("pulls only the tail earlier when the last item would cross the closing time", () => {
+    const input = { ...festInput(), endTime: "19:30" };
+    const out = placeSchedule(input, [mk("a", "Inauguration", "09:00", "09:30"), mk("b", "DJ night", "17:30", "19:00"), mk("c", "Prize distribution", "19:00", "19:30")], rules);
+    expect(get(out, "a")).toMatchObject({ start: "09:00", end: "09:30" });
+    expect(get(out, "c")).toMatchObject({ start: "19:00", end: "19:30" });
+    expect(get(out, "b")).toMatchObject({ start: "17:20", end: "18:50" });
+    expect(scheduleFailures(out, input).filter((c) => c !== "schedule.meal")).toEqual([]);
+  });
+
+  it("keeps late items late when a break is inserted on a long day", () => {
+    const out = placeSchedule(festInput(), [mk("a", "Inauguration", "09:00", "09:30"), mk("b", "DJ night", "17:30", "19:00"), mk("c", "Prize distribution", "19:00", "19:30")], rules);
+    expect(get(out, "b").start).toBe("17:30");
+    expect(get(out, "c").start).toBe("19:10");
+    expect(out.some((x) => x.id.startsWith("auto-break"))).toBe(true);
+  });
+});

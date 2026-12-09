@@ -109,6 +109,11 @@ function placeSpace(group: Slot[], buffer: number, ws: number, we: number): Slot
   };
 
   let r = attempt(true, 1);
+  if (r.overflow) {
+    // pull only the tail earlier, as little as needed; keep everything else at its intended time
+    const pulled = pullBack(r.placed, fixed, buffer, ws, we);
+    if (pulled) r = { placed: pulled, overflow: false };
+  }
   if (r.overflow) r = attempt(false, 1);
   if (r.overflow) {
     const flexMins = flex.reduce((s, x) => s + (x.e - x.s), 0);
@@ -117,6 +122,27 @@ function placeSpace(group: Slot[], buffer: number, ws: number, we: number): Slot
     if (flexMins > 0 && room > 0) r = attempt(false, Math.max(0.1, room / flexMins));
   }
   return [...fixed, ...r.placed];
+}
+
+/**
+ * Backward pass: the last item ends by the window end, each earlier item ends a buffer before the
+ * next one starts, and items already early enough stay put. Null if that breaks the opening or a
+ * fixed item (the caller then packs).
+ */
+function pullBack(placed: Slot[], fixed: Slot[], buffer: number, ws: number, we: number): Slot[] | null {
+  const out = placed.map((x) => ({ ...x }));
+  let limit = we;
+  for (let i = out.length - 1; i >= 0; i--) {
+    const x = out[i];
+    if (x.e > limit) {
+      const dur = x.e - x.s;
+      x.e = limit;
+      x.s = limit - dur;
+    }
+    limit = x.s - buffer;
+  }
+  const ok = out.every((x) => x.s >= ws && !fixed.some((f) => x.s < f.e + buffer && f.s - buffer < x.e));
+  return ok ? out : null;
 }
 
 function placeSetup(dayItems: Slot[], placed: Slot[], rules: Required<ScheduleRules>, day: number, main: string): Slot[] {
