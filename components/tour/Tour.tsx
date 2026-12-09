@@ -54,17 +54,18 @@ export function Tour() {
     };
   }, [active, step, index, pathname, fire]);
 
-  // Timer: restart for each step; hold while paused.
+  // Timer: restart for each step; runs only once the step's page is showing, and holds while paused.
   useEffect(() => {
     if (!active) return;
     const reset = setTimeout(() => setElapsed(0), 0);
     return () => clearTimeout(reset);
   }, [active, index]);
+  const onPage = !!step && pathname === step.path;
   useEffect(() => {
-    if (!active || paused || !step) return;
+    if (!active || paused || !onPage) return;
     const tick = setInterval(() => setElapsed((e) => e + 100), 100);
     return () => clearInterval(tick);
-  }, [active, paused, step]);
+  }, [active, paused, onPage]);
   useEffect(() => {
     if (active && step && elapsed >= step.ms) next();
   }, [active, step, elapsed, next]);
