@@ -100,7 +100,7 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
         Event Intelligence Suite {sample && <span className="ml-2 rounded-full bg-[#F2A33A] px-3 py-1 align-middle font-sans text-sm text-[#1A1A1A]">Sample</span>}
       </h1>
       <p className="mt-2 max-w-3xl text-ivory/90">
-        24 event-intelligence tools around one plan, in partial form. Everything is computed in code from the plan, the playbook (planning estimates) or what you type in. No AI calls and no invented data; assumptions are labelled.
+        24 event-intelligence tools around one plan, in partial form. Everything is computed in code from the plan, the playbook (planning estimates) or what you type in. No AI calls and no invented data; assumptions are labelled. For 32 forecasting, queueing, Monte Carlo and risk models, open the <Link className="underline" href="/lab">Data Lab</Link>.
       </p>
       <DataSourceBar
         source={sample ? "sample" : "mine"}

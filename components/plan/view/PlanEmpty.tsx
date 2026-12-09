@@ -19,6 +19,7 @@ const EXPLORE = [
   ["/insights", "nav.insights", "insights"],
   ["/live", "nav.live", "live"],
   ["/suite", "nav.suite", "suite"],
+  ["/lab", "nav.lab", "lab"],
 ] as const;
 const CHECKS = Object.keys(CHECK_DEFS).length;
 

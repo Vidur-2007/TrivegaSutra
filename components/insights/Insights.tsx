@@ -6,7 +6,8 @@ import { fixtureRun } from "@/lib/contracts/fixtures";
 import { monteCarloBudget, planStats, runStats, sensitivity } from "@/lib/analytics";
 import { formatINR, formatNumber } from "@/lib/client/format";
 import { useRunStore } from "@/lib/client/runStore";
-import { useLang } from "@/lib/i18n";
+import Link from "next/link";
+import { useLang, useT } from "@/lib/i18n";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -52,6 +53,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function Insights({ playbooks }: { playbooks: Partial<Record<string, Playbook>> }) {
   const [lang] = useLang();
   const t = (k: InsKey, p?: Record<string, string | number>) => insT(lang, k, p);
+  const tg = useT();
   const livePlan = useRunStore((s) => s.plan);
   const liveEvents = useRunStore((s) => s.events);
   const liveMetrics = useRunStore((s) => s.metrics);
@@ -109,6 +111,7 @@ export function Insights({ playbooks }: { playbooks: Partial<Record<string, Play
         {t("title")} {source.sample && <span className="ml-2 rounded-full bg-[#F2A33A] px-3 py-1 align-middle font-sans text-sm text-[#1A1A1A]">{t("sample")}</span>}
       </h1>
       <p className="mt-2 max-w-2xl text-ivory/90">{t("intro")}</p>
+      <p className="mt-1 text-sm text-ivory/80"><Link href="/lab" className="text-ivory underline">{tg("nav.lab")} →</Link> {tg("plan.explore.lab")}</p>
       <DataSourceBar
         source={source.sample ? "sample" : "mine"}
         hasMine={livePlan !== null}

@@ -16,6 +16,7 @@ export function SiteHeader() {
     { href: "/insights", label: t("nav.insights") },
     { href: "/live", label: t("nav.live") },
     { href: "/suite", label: t("nav.suite") },
+    { href: "/lab", label: t("nav.lab") },
     { href: "/how-it-works", label: t("nav.how") },
   ] as const;
 
