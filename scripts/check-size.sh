@@ -8,13 +8,15 @@ LIMIT=$((8 * 1024 * 1024))
 bytes=0
 count=0
 largest=""
-while IFS= read -r -d '' f; do
-  [ -f "$f" ] || continue
+# (no process substitution: it is unavailable in some Git-for-Windows shells)
+files="$(git -c core.quotepath=off ls-files)"
+while IFS= read -r f; do
+  [ -n "$f" ] && [ -f "$f" ] || continue
   s=$(wc -c < "$f" | tr -d ' ')
   bytes=$((bytes + s))
   count=$((count + 1))
   largest+="$s	$f"$'\n'
-done < <(git ls-files -z)
+done <<< "$files"
 
 echo "Tracked files: $count"
 echo "Tracked size:  $bytes bytes ($(awk "BEGIN { printf \"%.2f\", $bytes / 1048576 }") MB)"

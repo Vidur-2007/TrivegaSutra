@@ -5,12 +5,15 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 bad=0
-while IFS= read -r ref; do
+# (no process substitution: it is unavailable in some Git-for-Windows shells)
+refs="$(git for-each-ref --format='%(refname)' refs/heads refs/remotes)"
+for ref in $refs; do
   case "$ref" in
     refs/heads/main|refs/remotes/origin/main|refs/remotes/origin/HEAD) ;;
     *) echo "✗ unexpected branch: $ref"; bad=1 ;;
   esac
-done < <(git for-each-ref --format='%(refname)' refs/heads refs/remotes)
+done
+echo "Branches: ${refs//$'\n'/, }"
 
 current="$(git symbolic-ref -q HEAD || echo detached)"
 if [ "$current" != "refs/heads/main" ]; then
