@@ -183,6 +183,7 @@ export const en = {
   "tab.schedule": "Schedule",
   "tab.budget": "Budget",
   "tab.checklist": "Checklist",
+  "tab.risks": "Risks",
 
   // schedule
   "schedule.view": "View",

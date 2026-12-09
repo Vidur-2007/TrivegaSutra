@@ -177,6 +177,7 @@ export const hi = {
   "tab.schedule": "समय-सारणी",
   "tab.budget": "बजट",
   "tab.checklist": "काम की सूची",
+  "tab.risks": "जोखिम",
 
   "schedule.view": "दृश्य",
   "schedule.timeline": "टाइमलाइन",

@@ -1,1 +1,8 @@
-export default function PlanPage() { return <main><h1>Plan an event</h1></main>; }
+import type { Metadata } from "next";
+import { PlanApp } from "@/components/plan/PlanApp";
+
+export const metadata: Metadata = { title: "Plan an event · TRIVEGA SUTRA" };
+
+export default function PlanPage() {
+  return <PlanApp />;
+}

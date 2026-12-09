@@ -1,0 +1,54 @@
+import { describe, expect, it, beforeAll } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { makeFixtureRun } from "@/lib/contracts";
+import { initialRunState, useRunStore } from "@/lib/client/runStore";
+import { AgentRoom } from "./room/AgentRoom";
+import { PlanView } from "./view/PlanView";
+import { EventForm } from "./EventForm";
+
+beforeAll(() => {
+  // jsdom lacks these browser APIs used by charts/graphs/media queries.
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+  window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, onchange: null, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+  window.scrollTo = () => {};
+});
+
+describe("Agent Room and plan view (fixture run)", () => {
+  it("renders objections turning green, health and the approved plan", () => {
+    const { events, input } = makeFixtureRun();
+    act(() => {
+      useRunStore.setState({ ...initialRunState, status: "running", source: "mock", startedAt: Date.now() });
+      for (const e of events) useRunStore.getState().apply(e);
+    });
+
+    render(<AgentRoom />);
+    expect(screen.getByRole("heading", { name: "Agent Room" })).toBeInTheDocument();
+    expect(screen.getAllByText("Fixed in round 2")).toHaveLength(3);
+    expect(screen.getByText(/Health by round: 40 → 97/)).toBeInTheDocument();
+    expect(screen.getByText(/'DJ night' 17:30–19:00 overlaps 'Prize distribution'/)).toBeInTheDocument();
+
+    render(<PlanView input={input} />);
+    expect(screen.getByText(/Approved ·/)).toBeInTheDocument();
+    const tabs = screen.getByRole("tablist");
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Schedule", "Budget", "Checklist"]);
+    expect(screen.getAllByText("Prize distribution").length).toBeGreaterThan(0);
+  });
+});
+
+describe("event form", () => {
+  it("shows validation messages, then fills from a sample chip and submits", () => {
+    let submitted: unknown = null;
+    render(<EventForm running={false} onSubmit={(i) => (submitted = i)} />);
+    fireEvent.click(screen.getByRole("button", { name: "Plan with three minds" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/Please check \d+ fields/);
+    expect(submitted).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /College fest · 500/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Plan with three minds" }));
+    expect(submitted).toMatchObject({ eventType: "college_fest", guests: 500, budget: 200000, venueType: "outdoor", accessibility: { wheelchairUsers: 4, hearingSupport: true } });
+  });
+});

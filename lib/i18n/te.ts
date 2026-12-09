@@ -177,6 +177,7 @@ export const te = {
   "tab.schedule": "షెడ్యూల్",
   "tab.budget": "బడ్జెట్",
   "tab.checklist": "పనుల జాబితా",
+  "tab.risks": "ప్రమాదాలు",
 
   "schedule.view": "వీక్షణ",
   "schedule.timeline": "టైమ్‌లైన్",
