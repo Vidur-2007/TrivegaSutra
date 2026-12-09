@@ -54,7 +54,8 @@ GIT RULES (non-negotiable)
 12. Commit with explicit paths (everything except .env.local): "chore: foundation — Next.js scaffold, contracts, stubs, scripts". Run scripts/check-branches.sh and scripts/check-size.sh. Print: the exact push command for me, the chosen models, and a one-line summary. Then stop.
 ````
 
-Outcome: Next.js 16.5 scaffold, all dependencies in one runtime and one dev install, shadcn (Radix, neutral) with 23 components, contracts with fixtures and 8 passing tests, engine and agent stubs, scripts and the pre-push hook, one commit on `main`. typecheck, test, lint and build pass.
+Outcome: Next.js 16.5 scaffold, all dependencies in one runtime and one dev install, shadcn (Radix, neutral) with 23 components, contracts with fixtures and 8 passing tests, engine and agent stubs, scripts and the pre-push hook, committed on `main`. typecheck, test, lint and build pass; `/`, `/plan` and `/how-it-works` return 200 in dev.
+Follow-up commit: `git commit -- <paths>` on Windows (`core.filemode=false`) dropped the scripts' +x bits, and process substitution (`< <(…)`) silently failed in Git Bash, so check-branches and check-size looped over nothing. Both were fixed in `fix(scripts)`.
 Deviations, all recorded in docs/DECISIONS.md:
 - No `.git` or `.env.local` at start. Ran `git init` on main and added the GitHub remote. Model selection (item 6) is pending until `.env.local` exists; `scripts/list-models.mjs` does the listing.
 - Scaffolded into the scratchpad, because the folder name "Part A" is not a valid npm name and the folder already held specs/.
