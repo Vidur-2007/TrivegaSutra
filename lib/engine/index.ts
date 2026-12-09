@@ -8,4 +8,5 @@ export { computeQuantities } from "./quantities";
 export { allocateBudget } from "./budget";
 export { placeSchedule } from "./schedule";
 export { computeDueDates } from "./checklist";
-export { diffPlans, toCsv, toIcs } from "./stub";
+export { diffPlans } from "./diff";
+export { toCsv, toIcs } from "./export";

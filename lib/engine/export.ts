@@ -1,17 +1,8 @@
 /**
- * Remaining STUBS (session B replaces them module by module; see STATUS.md).
- * Correct signatures, naive logic, never throws. Pure: no network, no LLM.
+ * Exports (spec 02 §2.8). STILL THE STEP-0 VERSION: English headers, no line folding.
+ * Localized headers, ICS folding and the event VEVENT come in phase 2.
  */
-import type {
-  DiffPlans,
-  ToCsv,
-  ToIcs,
-} from "@/lib/contracts";
-
-const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-const hoursBetween = (start: string, end: string) => Math.max(0, (toMin(end) - toMin(start)) / 60);
-
-export const diffPlans: DiffPlans = (a, b) => ({ fromVersion: a.version, toVersion: b.version, changes: [] });
+import type { ToCsv, ToIcs } from "@/lib/contracts";
 
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
