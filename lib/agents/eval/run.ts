@@ -18,6 +18,7 @@ import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { caseInput, checkOutcome, GOLDEN, type GoldenCase, type Outcome } from "./cases";
+import { errorFields } from "../errors";
 
 config({ path: ".env.local", quiet: true });
 config({ path: ".env", quiet: true });
@@ -34,7 +35,7 @@ async function runCase(c: GoldenCase): Promise<Row> {
     if (c.parse) out = { kind: "parse", result: await parseRequest(c.parse.text, c.parse.language), ms: Date.now() - t0 };
     else out = { kind: "plan", plan: await runPlan(caseInput(c), { emit: () => {}, signal: AbortSignal.timeout(240_000) }), ms: Date.now() - t0 };
   } catch (e) {
-    const err = e as { code?: string; safeMessage?: string; message?: string; detail?: string };
+    const err = errorFields(e);
     const msg = `${err.safeMessage ?? err.message ?? ""}${err.detail ? ` (${err.detail})` : ""}`;
     out = { kind: "error", code: err.code ?? "error", message: msg, ms: Date.now() - t0 };
   }
@@ -62,6 +63,7 @@ const sh = (cmd: string) => {
   try {
     return execSync(cmd, { encoding: "utf8" }).trim();
   } catch {
+    // not a git checkout (or git missing): the report still prints, with "unknown" for this field
     return "unknown";
   }
 };

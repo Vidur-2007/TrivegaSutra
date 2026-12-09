@@ -10,6 +10,7 @@ import { config } from "dotenv";
 import { writeFileSync } from "node:fs";
 import { makeSampleInputs, StreamEventSchema, type EmittedEvent, type EventInput, type Language } from "@/lib/contracts";
 import { caseInput, checkOutcome, findCase, type Outcome } from "@/lib/agents/eval/cases";
+import { errorFields } from "@/lib/agents/errors";
 
 // dotenv never overrides a value that is already set, so .env.local wins over .env
 config({ path: ".env.local", quiet: true });
@@ -131,7 +132,7 @@ async function main() {
     if (arg("save")) writeFileSync(arg("save")!, JSON.stringify({ input, events, plan }, null, 2));
     verdict(gc?.id, { kind: "plan", plan, ms: Date.now() - t0 });
   } catch (e) {
-    const err = e as { code?: string; safeMessage?: string; detail?: string; message?: string };
+    const err = errorFields(e);
     console.log(`\n${C.devils_advocate}FAILED${C.reset} ${err.code ?? ""}: ${err.safeMessage ?? err.message}${err.detail ? ` (${err.detail})` : ""}`);
     if (arg("save")) writeFileSync(arg("save")!, JSON.stringify({ input, events, failed: err.code ?? "error" }, null, 2));
     if (!gc) process.exitCode = 1;

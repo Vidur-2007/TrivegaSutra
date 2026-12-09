@@ -48,7 +48,7 @@ async function weatherFor(ctx: AgentCtx, s: GraphState): Promise<WeatherRisk | n
     );
   } catch (e) {
     if (ctx.signal.aborted) throw e;
-    return null;
+    return null; // no forecast: the review runs without the weather risk (tool.result already says it failed)
   }
 }
 

@@ -10,6 +10,7 @@ import { config } from "dotenv";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { makeSampleInputs, PlanSchema, StreamEventSchema, type EmittedEvent } from "@/lib/contracts";
+import { errorFields } from "@/lib/agents/errors";
 
 config({ path: ".env.local", quiet: true });
 config({ path: ".env", quiet: true });
@@ -43,7 +44,8 @@ async function main() {
   );
 }
 
-main().catch((e: { code?: string; safeMessage?: string; message?: string }) => {
+main().catch((caught: unknown) => {
+  const e = errorFields(caught);
   console.error(`\nFAILED ${e.code ?? ""}: ${e.safeMessage ?? e.message}`);
   process.exitCode = 1;
 });

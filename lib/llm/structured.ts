@@ -226,7 +226,7 @@ export function extractJson(raw: unknown): { value: unknown; text: string } {
     try {
       return { value: JSON.parse(s.slice(start, end + 1)), text };
     } catch {
-      /* fall through */
+      // not valid JSON: fall back to `value: undefined`, which the caller reports and repairs
     }
   }
   return { value: undefined, text };
@@ -312,6 +312,7 @@ function safeStringify(v: unknown): string {
   try {
     return JSON.stringify(v) ?? "";
   } catch {
+    // circular or BigInt content: an empty string only weakens the cache key / error text
     return "";
   }
 }
