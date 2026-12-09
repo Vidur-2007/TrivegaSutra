@@ -1,0 +1,62 @@
+{
+  "id": "pb-wedding",
+  "eventType": "wedding",
+  "title": "Wedding playbook",
+  "description": "Indian wedding function or reception for 100 to 1,500 guests: ceremony, meal service, music and photography, often outdoors in the evening. All numbers are planning rules of thumb for Indian cities, not official standards.",
+  "setupMinutes": 180,
+  "teardownMinutes": 90,
+  "bufferMinutes": 15,
+  "mealsByDuration": [
+    { "minHours": 0, "meals": 1 },
+    { "minHours": 6, "meals": 2 }
+  ],
+  "scheduleBlocks": [
+    { "title": "Decor, stage, lighting and sound setup", "kind": "setup", "durationMin": 180, "space": "Main lawn", "ownerRole": "Decor vendor" },
+    { "title": "Guest arrival and welcome drinks", "kind": "activity", "durationMin": 45, "space": "Entrance", "ownerRole": "Hospitality lead" },
+    { "title": "Ceremony", "kind": "ceremony", "durationMin": 90, "space": "Mandap", "ownerRole": "Family coordinator" },
+    { "title": "Dinner service", "kind": "meal", "durationMin": 120, "space": "Dining area", "ownerRole": "Caterer" },
+    { "title": "Music and dance", "kind": "activity", "durationMin": 90, "space": "Main lawn", "ownerRole": "DJ or band" },
+    { "title": "Photographs with family", "kind": "activity", "durationMin": 60, "space": "Stage", "ownerRole": "Photographer" },
+    { "title": "Farewell", "kind": "ceremony", "durationMin": 30, "space": "Entrance", "ownerRole": "Family coordinator" },
+    { "title": "Teardown", "kind": "teardown", "durationMin": 90, "space": "Main lawn", "ownerRole": "Decor vendor" }
+  ],
+  "budgetCategories": [
+    { "category": "Venue", "perGuestMin": 300, "perGuestTypical": 700, "perGuestMax": 2000, "priority": 5, "note": "planning rule of thumb: lawn or banquet hall for the evening" },
+    { "category": "Catering", "perGuestMin": 600, "perGuestTypical": 1000, "perGuestMax": 2500, "priority": 5, "note": "planning rule of thumb: dinner buffet per plate" },
+    { "category": "Decor and lighting", "perGuestMin": 150, "perGuestTypical": 400, "perGuestMax": 1200, "priority": 4, "note": "planning rule of thumb" },
+    { "category": "Photography and video", "perGuestMin": 80, "perGuestTypical": 200, "perGuestMax": 600, "priority": 4, "note": "planning rule of thumb" },
+    { "category": "Music and sound", "perGuestMin": 50, "perGuestTypical": 150, "perGuestMax": 400, "priority": 3, "note": "planning rule of thumb: DJ, band, sound system" },
+    { "category": "Invitations and gifts", "perGuestMin": 30, "perGuestTypical": 100, "perGuestMax": 300, "priority": 2, "note": "planning rule of thumb" },
+    { "category": "Accessibility", "perGuestMin": 5, "perGuestTypical": 15, "perGuestMax": 40, "priority": 5, "note": "planning rule of thumb: ramps, seating, assistance" }
+  ],
+  "contingencyPct": 0.1,
+  "cateringCategory": "Catering",
+  "minCostPerPortion": 400,
+  "guestsPerVolunteer": 40,
+  "seatedRatio": 0.7,
+  "seatsPerTable": 8,
+  "waterLitresPerPersonPerHour": 0.2,
+  "wastageBuffer": 0.1,
+  "tasks": [
+    { "id": "t-venue", "title": "Book the venue with a rain backup", "category": "Venue", "ownerRole": "Family coordinator", "durationDays": 14, "dependsOn": [], "priority": "high" },
+    { "id": "t-caterer", "title": "Shortlist and book the caterer after a tasting", "category": "Catering", "ownerRole": "Family coordinator", "durationDays": 10, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-decor", "title": "Book decor, lighting and the stage", "category": "Decor and lighting", "ownerRole": "Family coordinator", "durationDays": 7, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-photo", "title": "Book the photographer and videographer", "category": "Photography and video", "ownerRole": "Family coordinator", "durationDays": 7, "dependsOn": [], "priority": "medium" },
+    { "id": "t-invites", "title": "Send invitations and collect RSVPs", "category": "Invitations and gifts", "ownerRole": "Family coordinator", "durationDays": 10, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-music", "title": "Book DJ or band and confirm sound time limits", "category": "Music and sound", "ownerRole": "Family coordinator", "durationDays": 5, "dependsOn": ["t-venue"], "priority": "medium" },
+    { "id": "t-headcount", "title": "Give the caterer the final headcount", "category": "Catering", "ownerRole": "Family coordinator", "durationDays": 2, "dependsOn": ["t-invites", "t-caterer"], "priority": "high" },
+    { "id": "t-access", "title": "Plan ramps and seating for elderly and wheelchair guests", "category": "Accessibility", "ownerRole": "Hospitality lead", "durationDays": 2, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-coordinate", "title": "Coordinate vendors on the day", "category": "Venue", "ownerRole": "Hospitality lead", "durationDays": 0, "dependsOn": ["t-decor", "t-headcount"], "priority": "high", "eventDay": true }
+  ],
+  "risks": [
+    { "title": "Rain on an outdoor lawn", "category": "weather", "severity": 4, "likelihood": 2, "mitigation": "Book a waterproof tent or an indoor backup hall in advance" },
+    { "title": "More guests than RSVPs", "category": "attendance", "severity": 3, "likelihood": 4, "mitigation": "Order 10 % extra plates; caterer on call for a top-up" },
+    { "title": "Music past the permitted time", "category": "compliance", "severity": 3, "likelihood": 3, "mitigation": "Agree the cut-off with the DJ; check local noise rules" },
+    { "title": "Power failure during the ceremony", "category": "operations", "severity": 3, "likelihood": 2, "mitigation": "Generator with fuel and an electrician on site" }
+  ],
+  "permissions": ["Venue booking and noise time limits", "Police intimation for a large procession or loud music", "Generator and fire safety clearance from the venue"],
+  "notes": [
+    "planning rule of thumb: every number in this playbook is an estimate for planning, not an official standard",
+    "per-guest costs are rough ranges for Indian cities in rupees; wedding costs vary widely"
+  ]
+}

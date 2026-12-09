@@ -1,0 +1,64 @@
+{
+  "id": "pb-conference",
+  "eventType": "conference",
+  "title": "Conference playbook",
+  "description": "One- to three-day professional or academic conference for 100 to 2,000 people: keynotes, parallel tracks, registration, lunch and networking breaks. All numbers are planning rules of thumb for Indian cities, not official standards.",
+  "setupMinutes": 90,
+  "teardownMinutes": 60,
+  "bufferMinutes": 10,
+  "mealsByDuration": [
+    { "minHours": 0, "meals": 0 },
+    { "minHours": 4, "meals": 1 },
+    { "minHours": 9, "meals": 2 }
+  ],
+  "scheduleBlocks": [
+    { "title": "Venue, stage, AV and signage setup", "kind": "setup", "durationMin": 90, "space": "Main hall", "ownerRole": "Operations lead" },
+    { "title": "Registration and badge pickup", "kind": "activity", "durationMin": 60, "space": "Registration desk", "ownerRole": "Registration lead" },
+    { "title": "Opening and keynote", "kind": "ceremony", "durationMin": 60, "space": "Main hall", "ownerRole": "Programme chair" },
+    { "title": "Tea and networking", "kind": "break", "durationMin": 30, "space": "Foyer", "ownerRole": "Hospitality lead" },
+    { "title": "Parallel track sessions", "kind": "activity", "durationMin": 90, "space": "Breakout rooms", "ownerRole": "Track chairs" },
+    { "title": "Lunch", "kind": "meal", "durationMin": 60, "space": "Dining hall", "ownerRole": "Hospitality lead" },
+    { "title": "Panel discussion", "kind": "activity", "durationMin": 60, "space": "Main hall", "ownerRole": "Programme chair" },
+    { "title": "Closing remarks", "kind": "ceremony", "durationMin": 20, "space": "Main hall", "ownerRole": "Programme chair" },
+    { "title": "Teardown", "kind": "teardown", "durationMin": 60, "space": "Main hall", "ownerRole": "Operations lead" }
+  ],
+  "budgetCategories": [
+    { "category": "Venue and halls", "perGuestMin": 300, "perGuestTypical": 600, "perGuestMax": 1200, "priority": 5, "note": "planning rule of thumb: main hall plus breakout rooms per day" },
+    { "category": "Catering", "perGuestMin": 400, "perGuestTypical": 700, "perGuestMax": 1200, "priority": 5, "note": "planning rule of thumb: lunch and two tea breaks per day" },
+    { "category": "AV and streaming", "perGuestMin": 100, "perGuestTypical": 200, "perGuestMax": 400, "priority": 4, "note": "planning rule of thumb: mics, projectors, recording" },
+    { "category": "Speakers and travel", "perGuestMin": 50, "perGuestTypical": 150, "perGuestMax": 400, "priority": 4, "note": "planning rule of thumb: honoraria, travel and stay" },
+    { "category": "Registration and badges", "perGuestMin": 30, "perGuestTypical": 60, "perGuestMax": 120, "priority": 3, "note": "planning rule of thumb: badges, lanyards, kits" },
+    { "category": "Signage and branding", "perGuestMin": 20, "perGuestTypical": 50, "perGuestMax": 120, "priority": 2, "note": "planning rule of thumb" },
+    { "category": "Accessibility", "perGuestMin": 10, "perGuestTypical": 25, "perGuestMax": 50, "priority": 5, "note": "planning rule of thumb: captions, interpreter, ramps" }
+  ],
+  "contingencyPct": 0.08,
+  "cateringCategory": "Catering",
+  "minCostPerPortion": 200,
+  "guestsPerVolunteer": 30,
+  "seatedRatio": 1,
+  "seatsPerTable": 8,
+  "waterLitresPerPersonPerHour": 0.15,
+  "wastageBuffer": 0.08,
+  "tasks": [
+    { "id": "t-venue", "title": "Book the main hall and breakout rooms", "category": "Venue and halls", "ownerRole": "Operations lead", "durationDays": 7, "dependsOn": [], "priority": "high" },
+    { "id": "t-cfp", "title": "Confirm keynote speakers and the session list", "category": "Speakers and travel", "ownerRole": "Programme chair", "durationDays": 14, "dependsOn": [], "priority": "high" },
+    { "id": "t-registration", "title": "Open registration with dietary and access questions", "category": "Registration and badges", "ownerRole": "Registration lead", "durationDays": 5, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-travel", "title": "Book speaker travel and stay", "category": "Speakers and travel", "ownerRole": "Hospitality lead", "durationDays": 5, "dependsOn": ["t-cfp"], "priority": "medium" },
+    { "id": "t-catering", "title": "Order catering for the confirmed headcount", "category": "Catering", "ownerRole": "Hospitality lead", "durationDays": 3, "dependsOn": ["t-registration"], "priority": "high" },
+    { "id": "t-av", "title": "Book AV, recording and a tech rehearsal", "category": "AV and streaming", "ownerRole": "Operations lead", "durationDays": 4, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-access", "title": "Arrange captions or interpreter and step-free routes", "category": "Accessibility", "ownerRole": "Operations lead", "durationDays": 5, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-badges", "title": "Print badges, signage and the printed programme", "category": "Signage and branding", "ownerRole": "Registration lead", "durationDays": 3, "dependsOn": ["t-registration", "t-cfp"], "priority": "medium" },
+    { "id": "t-desk", "title": "Run registration and the help desk", "category": "Registration and badges", "ownerRole": "Registration lead", "durationDays": 0, "dependsOn": ["t-badges"], "priority": "high", "eventDay": true }
+  ],
+  "risks": [
+    { "title": "Keynote speaker cancels or is delayed", "category": "vendor", "severity": 4, "likelihood": 2, "mitigation": "Backup speaker or panel ready; recorded talk as a fallback" },
+    { "title": "Registration queue at opening", "category": "operations", "severity": 3, "likelihood": 4, "mitigation": "Online pre-check-in, QR badges, extra desks for the first hour" },
+    { "title": "Sessions overrun and squeeze lunch", "category": "schedule", "severity": 2, "likelihood": 4, "mitigation": "Session chairs with timers; 10 minute buffers" },
+    { "title": "AV or streaming failure", "category": "operations", "severity": 3, "likelihood": 3, "mitigation": "Tech rehearsal the day before; spare mics and laptop" }
+  ],
+  "permissions": ["Venue booking confirmation", "Police intimation if more than a few hundred people gather in a public venue", "Copyright clearance for recorded or streamed talks"],
+  "notes": [
+    "planning rule of thumb: every number in this playbook is an estimate for planning, not an official standard",
+    "per-guest costs are rough ranges for Indian cities in rupees, per day"
+  ]
+}

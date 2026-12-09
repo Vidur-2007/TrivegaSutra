@@ -1,19 +1,27 @@
 /**
- * Knowledge for the agents (spec 03 §5): event playbooks and short guides, with keyword
- * retrieval (MiniSearch). Embeddings + hybrid RRF come in phase 2; keyword search is the fallback.
+ * Knowledge for the agents (spec 03 §5): event playbooks and short guides. Retrieval is hybrid:
+ * keyword search (MiniSearch) and embeddings (lib/knowledge/embeddings.json, built by
+ * scripts/embed.ts) merged with reciprocal rank fusion (k = 60). Keyword search alone answers when
+ * no embedding is available.
  * Every number in a playbook is a planning rule of thumb, never an official standard.
  */
 import MiniSearch from "minisearch";
+import { createHash } from "node:crypto";
 import { PlaybookSchema, type EventType, type Playbook } from "@/lib/contracts";
+import { cosine, embedQuery } from "@/lib/llm/embed";
 import { GUIDE_FILES } from "./guides/bundle.generated";
 import birthday from "./playbooks/birthday.json";
 import collegeFest from "./playbooks/college_fest.json";
+import conference from "./playbooks/conference.json";
+import corporate from "./playbooks/corporate.json";
 import generic from "./playbooks/generic.json";
+import wedding from "./playbooks/wedding.json";
 import workshop from "./playbooks/workshop.json";
+import embeddings from "./embeddings.json";
 import { readBundledText } from "./text-files";
 
 const PLAYBOOKS: Record<string, Playbook> = Object.fromEntries(
-  [collegeFest, workshop, birthday, generic].map((raw) => {
+  [collegeFest, workshop, birthday, conference, wedding, corporate, generic].map((raw) => {
     const pb = PlaybookSchema.parse(raw);
     return [pb.eventType, pb];
   }),
@@ -111,4 +119,56 @@ export function retrieve(query: string, k = 4): RetrievalHit[] {
     const doc = docs.get(String(r.id))!;
     return { id: doc.id, title: doc.title, score: Math.round(r.score * 100) / 100, text: doc.text };
   });
+}
+
+// ───────────────────────────── hybrid (RRF) ─────────────────────────────
+
+export const RRF_K = 60;
+
+/** Content hash of a document; a stored vector counts only while its document is unchanged. */
+export const docHash = (d: KnowledgeDoc) => createHash("sha256").update(`${d.title}\n${d.text}`).digest("hex").slice(0, 16);
+
+type StoredVector = { id: string; hash: string; vector: number[] };
+let vectors: Map<string, number[]> | null = null;
+
+function storedVectors(): Map<string, number[]> {
+  if (!vectors) {
+    const { byId: docs } = getIndex();
+    vectors = new Map();
+    for (const v of (embeddings as { docs: StoredVector[] }).docs ?? []) {
+      const doc = docs.get(v.id);
+      if (doc && docHash(doc) === v.hash) vectors.set(v.id, v.vector);
+    }
+  }
+  return vectors;
+}
+
+/** Reciprocal rank fusion: score(d) = Σ 1 / (k + rank(d)) over the ranked lists (rank from 1). */
+export function rrf(lists: string[][], k = RRF_K): { id: string; score: number }[] {
+  const score = new Map<string, number>();
+  for (const list of lists) list.forEach((id, i) => score.set(id, (score.get(id) ?? 0) + 1 / (k + i + 1)));
+  return [...score.entries()].map(([id, s]) => ({ id, score: s })).sort((a, b) => b.score - a.score);
+}
+
+/**
+ * Hybrid retrieval: keyword ranks and embedding ranks merged by RRF (k = 60). `queryVector` is for
+ * tests; otherwise the query is embedded (cached). Falls back to keyword search alone.
+ */
+export async function retrieveHybrid(query: string, k = 4, opts: { signal?: AbortSignal; queryVector?: number[] | null } = {}): Promise<RetrievalHit[]> {
+  const stored = storedVectors();
+  const keyword = retrieve(query, 20);
+  const qv = stored.size === 0 ? null : opts.queryVector !== undefined ? opts.queryVector : await embedQuery(query, opts.signal);
+  if (!qv) return keyword.slice(0, k);
+  const semantic = [...stored.entries()]
+    .map(([id, v]) => ({ id, sim: cosine(qv, v) }))
+    .sort((a, b) => b.sim - a.sim)
+    .slice(0, 20)
+    .map((x) => x.id);
+  const { byId: docs } = getIndex();
+  return rrf([keyword.map((h) => h.id), semantic])
+    .slice(0, k)
+    .map(({ id, score }) => {
+      const doc = docs.get(id)!;
+      return { id, title: doc.title, score: Math.round(score * 1e4) / 1e4, text: doc.text };
+    });
 }

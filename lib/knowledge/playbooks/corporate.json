@@ -1,0 +1,63 @@
+{
+  "id": "pb-corporate",
+  "eventType": "corporate",
+  "title": "Corporate event playbook",
+  "description": "Company offsite, town hall, product launch or team day for 30 to 1,000 employees or clients, usually in a hotel or office venue. All numbers are planning rules of thumb for Indian cities, not official standards.",
+  "setupMinutes": 90,
+  "teardownMinutes": 45,
+  "bufferMinutes": 10,
+  "mealsByDuration": [
+    { "minHours": 0, "meals": 0 },
+    { "minHours": 4, "meals": 1 },
+    { "minHours": 9, "meals": 2 }
+  ],
+  "scheduleBlocks": [
+    { "title": "Venue, AV and branding setup", "kind": "setup", "durationMin": 90, "space": "Ballroom", "ownerRole": "Event manager" },
+    { "title": "Arrival and check-in", "kind": "activity", "durationMin": 30, "space": "Foyer", "ownerRole": "HR coordinator" },
+    { "title": "Leadership address", "kind": "ceremony", "durationMin": 45, "space": "Ballroom", "ownerRole": "Leadership" },
+    { "title": "Tea break", "kind": "break", "durationMin": 20, "space": "Foyer", "ownerRole": "Hotel staff" },
+    { "title": "Team activity or workshop", "kind": "activity", "durationMin": 120, "space": "Breakout area", "ownerRole": "Facilitator" },
+    { "title": "Lunch", "kind": "meal", "durationMin": 60, "space": "Restaurant", "ownerRole": "Hotel staff" },
+    { "title": "Awards and recognition", "kind": "ceremony", "durationMin": 45, "space": "Ballroom", "ownerRole": "HR coordinator" },
+    { "title": "Teardown", "kind": "teardown", "durationMin": 45, "space": "Ballroom", "ownerRole": "Event manager" }
+  ],
+  "budgetCategories": [
+    { "category": "Venue", "perGuestMin": 400, "perGuestTypical": 800, "perGuestMax": 1800, "priority": 5, "note": "planning rule of thumb: hotel ballroom for a day" },
+    { "category": "Catering", "perGuestMin": 600, "perGuestTypical": 1000, "perGuestMax": 2000, "priority": 5, "note": "planning rule of thumb: lunch, tea and snacks" },
+    { "category": "AV and production", "perGuestMin": 150, "perGuestTypical": 300, "perGuestMax": 800, "priority": 4, "note": "planning rule of thumb: stage, screens, sound" },
+    { "category": "Activities and facilitator", "perGuestMin": 100, "perGuestTypical": 300, "perGuestMax": 800, "priority": 3, "note": "planning rule of thumb" },
+    { "category": "Transport", "perGuestMin": 50, "perGuestTypical": 150, "perGuestMax": 400, "priority": 3, "note": "planning rule of thumb: buses or cabs" },
+    { "category": "Awards and merchandise", "perGuestMin": 50, "perGuestTypical": 150, "perGuestMax": 500, "priority": 2, "note": "planning rule of thumb" },
+    { "category": "Accessibility", "perGuestMin": 10, "perGuestTypical": 20, "perGuestMax": 50, "priority": 5, "note": "planning rule of thumb" }
+  ],
+  "contingencyPct": 0.08,
+  "cateringCategory": "Catering",
+  "minCostPerPortion": 450,
+  "guestsPerVolunteer": 30,
+  "seatedRatio": 1,
+  "seatsPerTable": 8,
+  "waterLitresPerPersonPerHour": 0.15,
+  "wastageBuffer": 0.08,
+  "tasks": [
+    { "id": "t-brief", "title": "Agree goals, audience and budget with leadership", "category": "Activities and facilitator", "ownerRole": "Event manager", "durationDays": 3, "dependsOn": [], "priority": "high" },
+    { "id": "t-venue", "title": "Book the venue and sign the contract", "category": "Venue", "ownerRole": "Event manager", "durationDays": 7, "dependsOn": ["t-brief"], "priority": "high" },
+    { "id": "t-invite", "title": "Send calendar invites and collect dietary and access needs", "category": "Activities and facilitator", "ownerRole": "HR coordinator", "durationDays": 5, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-av", "title": "Brief the AV and production team", "category": "AV and production", "ownerRole": "Event manager", "durationDays": 4, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-transport", "title": "Arrange transport with pickup points", "category": "Transport", "ownerRole": "HR coordinator", "durationDays": 3, "dependsOn": ["t-invite"], "priority": "medium" },
+    { "id": "t-menu", "title": "Confirm the menu and final headcount with the venue", "category": "Catering", "ownerRole": "HR coordinator", "durationDays": 2, "dependsOn": ["t-invite"], "priority": "high" },
+    { "id": "t-awards", "title": "Order awards and merchandise", "category": "Awards and merchandise", "ownerRole": "HR coordinator", "durationDays": 7, "dependsOn": ["t-brief"], "priority": "medium" },
+    { "id": "t-access", "title": "Check step-free access, captions and a quiet room", "category": "Accessibility", "ownerRole": "Event manager", "durationDays": 2, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-run", "title": "Run of show and check-in desk", "category": "AV and production", "ownerRole": "Event manager", "durationDays": 0, "dependsOn": ["t-av", "t-menu"], "priority": "high", "eventDay": true }
+  ],
+  "risks": [
+    { "title": "Leadership schedule changes", "category": "schedule", "severity": 3, "likelihood": 3, "mitigation": "Keep a flexible slot; pre-record the address as a fallback" },
+    { "title": "Low attendance from remote teams", "category": "attendance", "severity": 2, "likelihood": 3, "mitigation": "Book transport early; send reminders a week and a day before" },
+    { "title": "Confidential content on screens", "category": "compliance", "severity": 3, "likelihood": 2, "mitigation": "Review slides; no external streaming without approval" },
+    { "title": "Venue overbooked or AV clash", "category": "vendor", "severity": 3, "likelihood": 2, "mitigation": "Written contract with room names, times and a tech rehearsal" }
+  ],
+  "permissions": ["Venue contract with room names and times", "Internal approval for budget and travel", "Data and photo consent for employees"],
+  "notes": [
+    "planning rule of thumb: every number in this playbook is an estimate for planning, not an official standard",
+    "per-guest costs are rough ranges for Indian cities in rupees"
+  ]
+}

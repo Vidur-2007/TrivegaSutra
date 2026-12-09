@@ -6,7 +6,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import type { LangGraphRunnableConfig } from "@langchain/langgraph";
 import type { BriefStep, EventInput, MastermindBrief, Playbook, StepKind } from "@/lib/contracts";
 import { computeQuantities } from "@/lib/engine";
-import { getPlaybook, playbookExcerpt, retrieve } from "@/lib/knowledge";
+import { getPlaybook, playbookExcerpt, retrieveHybrid } from "@/lib/knowledge";
 import { structured } from "@/lib/llm/structured";
 import { ctxOf, llmOpts, runTool, say, started, throwIfAborted } from "../context";
 import { renderPrompt } from "../prompts";
@@ -91,7 +91,7 @@ export async function mastermindNode(state: GraphState, config: LangGraphRunnabl
 
   const pb = getPlaybook(input.eventType);
   const query = retrievalQuery(input);
-  const hits = retrieve(query, 4);
+  const hits = await retrieveHybrid(query, 4, { signal: ctx.signal });
   ctx.emit({
     type: "retrieval.hits",
     agent: "mastermind",
