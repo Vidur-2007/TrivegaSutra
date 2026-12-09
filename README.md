@@ -4,7 +4,7 @@
 
 **"The Intelligence Behind Every Event" · Built solo for PromptWars x Syntax Squad (Hack2skill), 9 December 2026**
 
-**[Live app](LIVE_URL)** · **[How the agents work](#4-how-the-three-agents-work)** · **[How the numbers are computed](#5-how-the-numbers-are-computed)** · **[Screenshots](#9-screenshots)** · **[Run it](#10-run-it-locally)** · **[90-second demo](#11-demo-walkthrough)** · **[Prompts](PROMPTS.md)** · **[Master spec](specs/00_MASTER_SPEC.md)**
+**[Live app](https://trivega-sutra.vercel.app/)** · **[How the agents work](#4-how-the-three-agents-work)** · **[How the numbers are computed](#5-how-the-numbers-are-computed)** · **[Screenshots](#9-screenshots)** · **[Run it](#10-run-it-locally)** · **[90-second demo](#11-demo-walkthrough)** · **[Prompts](PROMPTS.md)** · **[Master spec](specs/00_MASTER_SPEC.md)**
 
 ![Web](https://img.shields.io/badge/Web-Next.js_App_Router-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
@@ -16,7 +16,7 @@
 ![Hosting](https://img.shields.io/badge/Hosting-Vercel-000000?logo=vercel&logoColor=white)
 ![Cost](https://img.shields.io/badge/Cost-%E2%82%B90_%28free_tiers_only%29-brightgreen)
 
-[![TRIVEGA SUTRA landing page](docs/screenshots/landing.webp)](LIVE_URL)
+[![TRIVEGA SUTRA landing page](docs/screenshots/landing.webp)](https://trivega-sutra.vercel.app/)
 
 *The landing story. Scroll through five chapters, then press "Plan an event".*
 
@@ -28,9 +28,9 @@ You enter the event type, date, budget and number of guests. Three AI agents the
 
 | Deliverable | Link |
 |---|---|
-| Live app (Vercel) | [LIVE_URL](LIVE_URL) |
+| Live app (Vercel) | [trivega-sutra.vercel.app](https://trivega-sutra.vercel.app/) |
 | Source code (this repository, one branch: `main`) | [github.com/Vidur-2007/TrivegaSutra](https://github.com/Vidur-2007/TrivegaSutra) |
-| LinkedIn post | [LINKEDIN_POST_URL](LINKEDIN_POST_URL) |
+| LinkedIn post | [LinkedIn post](https://www.linkedin.com/posts/vidur-bandaru_promptwars-syntaxsquad-hack2skill-ugcPost-7536301533492084736-p97H/) |
 | Prompt guide for judges | [PROMPTS.md](PROMPTS.md) |
 | Every prompt sent during the build | [docs/PROMPT_LOG.md](docs/PROMPT_LOG.md) |
 | Architecture notes | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
