@@ -6,4 +6,5 @@ export { runChecks, CHECK_DEFS, type CheckId } from "./checks";
 export { healthScore, SEVERITY_PENALTY } from "./health";
 export { computeQuantities } from "./quantities";
 export { allocateBudget } from "./budget";
-export { placeSchedule, computeDueDates, diffPlans, toCsv, toIcs } from "./stub";
+export { placeSchedule } from "./schedule";
+export { computeDueDates, diffPlans, toCsv, toIcs } from "./stub";

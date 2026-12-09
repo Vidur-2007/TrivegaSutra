@@ -6,17 +6,12 @@ import { addDays, format, parseISO } from "date-fns";
 import type {
   ComputeDueDates,
   DiffPlans,
-  PlaceSchedule,
   ToCsv,
   ToIcs,
 } from "@/lib/contracts";
 
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const hoursBetween = (start: string, end: string) => Math.max(0, (toMin(end) - toMin(start)) / 60);
-
-/** Naive: returns the items sorted by day and start time, unchanged. */
-export const placeSchedule: PlaceSchedule = (_input, items) =>
-  [...items].sort((a, b) => a.day - b.day || toMin(a.start) - toMin(b.start));
 
 /** Naive: every task due one day before the event (event-day tasks on the day). */
 export const computeDueDates: ComputeDueDates = (input, tasks) => {
