@@ -3,7 +3,9 @@
  * each against its expectations, and writes lib/agents/eval/REPORT.md with the date, models and
  * commit hash. README numbers come only from this report.
  *
- *   npx tsx --conditions=react-server lib/agents/eval/run.ts [--only S1,E1] [--concurrency 1]
+ *   npx tsx --conditions=react-server lib/agents/eval/run.ts [--only S1,E1] [--concurrency 1] [--pause 30]
+ *
+ * --pause N waits N seconds after each plan case, for keys whose per-minute limits are the bottleneck.
  *
  * Concurrency defaults to 2 (spec). On free-tier keys use 1: two parallel runs exceed the
  * per-minute limits (Gemini fast requests per minute, Groq tokens per minute).
@@ -22,6 +24,8 @@ config({ path: ".env", quiet: true });
 
 type Row = { c: GoldenCase; out: Outcome; fails: string[] };
 
+const PAUSE_MS = process.argv.includes("--pause") ? Math.max(0, Number(process.argv[process.argv.indexOf("--pause") + 1]) || 0) * 1000 : 0;
+
 async function runCase(c: GoldenCase): Promise<Row> {
   const { runPlan, parseRequest } = await import("@/lib/agents");
   const t0 = Date.now();
@@ -35,6 +39,7 @@ async function runCase(c: GoldenCase): Promise<Row> {
     out = { kind: "error", code: err.code ?? "error", message: msg, ms: Date.now() - t0 };
   }
   const fails = checkOutcome(c, out);
+  if (PAUSE_MS && out.kind === "plan") await new Promise((r) => setTimeout(r, PAUSE_MS));
   console.log(`${fails.length ? "FAIL" : "pass"} ${c.id.padEnd(5)} ${(out.ms / 1000).toFixed(1).padStart(5)} s  ${c.name}${fails.length ? `\n      - ${fails.join("\n      - ")}` : ""}`);
   return { c, out, fails };
 }
@@ -87,7 +92,7 @@ function report(rows: Row[], startedAt: Date, wallMs: number, concurrency: numbe
   return [
     "# Agent evaluation report",
     "",
-    `- Date: ${startedAt.toISOString()} (run took ${(wallMs / 1000).toFixed(0)} s, concurrency ${concurrency})`,
+    `- Date: ${startedAt.toISOString()} (run took ${(wallMs / 1000).toFixed(0)} s, concurrency ${concurrency}${PAUSE_MS ? `, ${PAUSE_MS / 1000} s pause after each plan` : ""})`,
     `- Commit: \`${sh("git rev-parse --short HEAD")}\``,
     `- Models: ${models}`,
     `- Cases: ${rows.length} (3 samples + E1–E9, lib/agents/eval/golden.json); passed **${passed}/${rows.length}**`,
