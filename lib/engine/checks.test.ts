@@ -175,3 +175,29 @@ describe("healthScore", () => {
     expect(healthScore(checks, objections)).toBe(40);
   });
 });
+
+/** For checks that only apply when asked for, the passing case turns the need on and meets it. */
+const passing: Partial<Record<CheckId, Mutation>> = {
+  "input.capacity": (_d, i) => {
+    i.venueCapacity = 600;
+  },
+  "a11y.visual": (d, i) => {
+    i.accessibility.visualSupport = true;
+    d.checklist.push({ ...d.checklist[0], id: "t20", title: "Print large-print programme and record an audio guide", category: "Accessibility" });
+  },
+  "a11y.quiet": (d, i) => {
+    i.accessibility.quietRoom = true;
+    d.checklist.push({ ...d.checklist[0], id: "t21", title: "Set up and staff a quiet room", category: "Accessibility" });
+  },
+};
+
+describe("runChecks — every check also has a passing case", () => {
+  it.each(Object.keys(CHECK_DEFS) as CheckId[])("%s passes on a draft that meets it", (id) => {
+    const draft = cleanDraft();
+    const input = festInput();
+    passing[id]?.(draft, input);
+    const { checks, objections } = runChecks(draft, input);
+    expect(checks.find((c) => c.id === id)).toMatchObject({ passed: true });
+    expect(objections.find((o) => o.checkId === id)).toBeUndefined();
+  });
+});
