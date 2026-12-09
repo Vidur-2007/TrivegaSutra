@@ -20,3 +20,13 @@ Edge case / failure: first live hero run (college fest, 500 guests, ₹2,00,000)
 Change: a mitigation in the risks list counts as handled unless it needs advance booking, payment or permission; explicit severity definitions with "when unsure, choose the lower severity"; from round 2 on, check earlier objections first and raise new ones only for blockers or for majors the latest revision introduced; added the real Open-Meteo `weather` input with "never guess a forecast".
 Before: not approved after 3 rounds, health 20 → 35, > 240 s.
 After: approved in round 2, health 67 → 97, 40 s. Three real objections fixed (budget line out of range, missing seminar-hall task, tight vendor window), one minor buffer note kept.
+
+## 2026-12-09 · replan v1, parser v1 (new)
+`replan` (Mastermind explains a replan and, for `custom` changes, picks the steps; the affected-steps map in code decides every other kind) and `parser` (free text in English, Hindi or Telugu → form fields; empty values mean "not said") added at version 1.
+Live check of `parser` v1 (gemini-3.5-flash-lite): English workshop text, Hindi wedding text ("अगले शनिवार", "5 लाख") and Telugu birthday text ("50 వేలు") all filled every required field correctly, with "next Saturday" resolved to 2026-12-12; 1.0–3.5 s.
+
+## 2026-12-09 · edge cases E1–E9 (no prompt change)
+Edge cases: all of E1–E9 ran through `try.ts --case` (E7 through the parser). All passed their expectations without a prompt change. One failure pattern was in code, not in a prompt: in E4b (20,000 guests) and E8 (Groq key empty) the reviewer's objection "sound vendor and caterer due on the event day" stayed open for three rounds, and health fell in round 3 (90 → 75, 90 → 80). The cause: the engine's due dates treat an event-day task as 0 days long, so its prerequisites were due on the event day. Fixed in `nodes/workhorse.ts` (`dueDates`): event-day tasks occupy the event day, so prep work is due the day before at the latest.
+Before (E4b): 65 → 90 → 75, the vendor-on-event-day objection open in every round.
+After (E4b): 65 → 90 → 90; no task is due on the event day; what remains is the reviewer's judgment that police intimation two days ahead is late for 20,000 people, a real caveat.
+Note: these runs used fallbacks, because the free-tier daily quota of gemini-3.5-flash (20 requests per model per day) was used up during the morning; the Mastermind and reviewer ran on Groq gpt-oss-120b or gemini-3.5-flash-lite.

@@ -10,18 +10,19 @@ import type { ParseRequestFn, ReplayRun, RunPlan, RunReplan, TranslatePlan } fro
 import { anyProviderConfigured } from "@/lib/llm/env";
 import { runPlanGraph, runReplanGraph } from "./graph";
 import { parseEventText } from "./parse";
-import { replayFixture } from "./replay";
+import { replayRecording } from "./replay";
 import { translatableFields, translateFields } from "./translate";
 
 export { AgentRunError } from "./errors";
 
-/** The real LangGraph run; the recorded replay only when no provider is configured at all. */
-export const runPlan: RunPlan = (input, ctx) => (anyProviderConfigured() ? runPlanGraph(input, ctx) : replayFixture(ctx, "replay"));
+/** The real LangGraph run; the recorded hero replay only when no provider is configured at all. */
+export const runPlan: RunPlan = (input, ctx) => (anyProviderConfigured() ? runPlanGraph(input, ctx) : replayRecording(ctx, "replay"));
 
 /** Affected-steps replan (spec 03 §3); the recorded replay only when no provider is configured. */
-export const runReplan: RunReplan = (req, ctx) => (anyProviderConfigured() ? runReplanGraph(req, ctx) : replayFixture(ctx, "replan"));
+export const runReplan: RunReplan = (req, ctx) => (anyProviderConfigured() ? runReplanGraph(req, ctx) : replayRecording(ctx, "replan"));
 
-export const replayRun: ReplayRun = (ctx) => replayFixture(ctx, "replay");
+/** Streams the recorded live hero run (lib/agents/recordings/hero.json), gaps capped at 1.5 s. */
+export const replayRun: ReplayRun = (ctx) => replayRecording(ctx, "replay");
 
 /** Free text (English, Hindi, Telugu) → form fields + missing; code-only reading without a provider. */
 export const parseRequest: ParseRequestFn = (text, language) => parseEventText(text, language);
