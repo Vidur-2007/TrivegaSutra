@@ -7,4 +7,5 @@ export { healthScore, SEVERITY_PENALTY } from "./health";
 export { computeQuantities } from "./quantities";
 export { allocateBudget } from "./budget";
 export { placeSchedule } from "./schedule";
-export { computeDueDates, diffPlans, toCsv, toIcs } from "./stub";
+export { computeDueDates } from "./checklist";
+export { diffPlans, toCsv, toIcs } from "./stub";

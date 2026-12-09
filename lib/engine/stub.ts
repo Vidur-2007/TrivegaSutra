@@ -2,9 +2,7 @@
  * Remaining STUBS (session B replaces them module by module; see STATUS.md).
  * Correct signatures, naive logic, never throws. Pure: no network, no LLM.
  */
-import { addDays, format, parseISO } from "date-fns";
 import type {
-  ComputeDueDates,
   DiffPlans,
   ToCsv,
   ToIcs,
@@ -12,16 +10,6 @@ import type {
 
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const hoursBetween = (start: string, end: string) => Math.max(0, (toMin(end) - toMin(start)) / 60);
-
-/** Naive: every task due one day before the event (event-day tasks on the day). */
-export const computeDueDates: ComputeDueDates = (input, tasks) => {
-  const event = parseISO(input.date);
-  return {
-    tasks: tasks.map((t) => ({ ...t, dueDate: format(addDays(event, t.eventDay ? 0 : -1), "yyyy-MM-dd") })),
-    criticalPath: [],
-    cycles: [],
-  };
-};
 
 export const diffPlans: DiffPlans = (a, b) => ({ fromVersion: a.version, toVersion: b.version, changes: [] });
 
