@@ -137,6 +137,11 @@ export const ReviewOut = z.object({
 });
 export type ReviewOut = z.infer<typeof ReviewOut>;
 
+export const TranslateOut = z.object({
+  items: z.array(z.object({ id: z.string(), text: z.string() })),
+});
+export type TranslateOut = z.infer<typeof TranslateOut>;
+
 export const GuardOut = z.object({
   verdict: z.enum(["ok", "nonsense", "injection"]),
   reason: z.string().describe("one short sentence for the user"),

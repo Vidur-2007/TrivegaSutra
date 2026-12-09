@@ -1,0 +1,417 @@
+/**
+ * workhorse (spec 03 §3.3). Draft mode (round 1): the model writes the schedule with explicit
+ * times and the budget with explicit amounts, so the review is real. Revision mode: only steps
+ * with open objections rerun; the schedule placer, the LP budget optimiser and the due-date
+ * calculator (engine) repair the model's revised items. Due dates always come from the engine.
+ */
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import type { LangGraphRunnableConfig } from "@langchain/langgraph";
+import type {
+  BudgetLine,
+  BudgetProposal,
+  Change,
+  EventInput,
+  MastermindBrief,
+  Objection,
+  Playbook,
+  Risk,
+  ScheduleItem,
+  ScheduleRules,
+  StepKind,
+  Task,
+} from "@/lib/contracts";
+import { allocateBudget, computeDueDates, placeSchedule } from "@/lib/engine";
+import { structured } from "@/lib/llm/structured";
+import { ctxOf, llmOpts, runTool, say, started, throwIfAborted, type AgentCtx } from "../context";
+import { renderPrompt } from "../prompts";
+import { BudgetDraftOut, BudgetRevisionOut, ChecklistOut, RisksOut, ScheduleOut } from "../schemas";
+import type { Draft, FixRecord, GraphState, GraphUpdate, Infeasible } from "../state";
+import { budgetFrom, clampInt, HHMM, inr, toMin, uniqueIds } from "../util";
+
+type Mode = "draft" | "revision";
+type Fixes = { objectionId: string; what: string }[];
+
+// ───────────────────────────── shared input ─────────────────────────────
+
+function baseContext(input: EventInput, brief: MastermindBrief, kind: StepKind) {
+  const step = brief.steps.find((s) => s.kind === kind);
+  return {
+    event: input,
+    step: { goal: step?.goal ?? "", constraints: step?.constraints ?? [] },
+    brief: { summary: brief.summary, constraints: brief.constraints, assumptions: brief.assumptions },
+  };
+}
+
+const compactObjection = (o: Objection) => ({
+  id: o.id,
+  severity: o.severity,
+  title: o.title ?? o.checkId,
+  evidence: o.evidence,
+  affectedIds: o.affectedIds,
+  suggestedFix: o.suggestedFix,
+});
+
+function messages(prompt: Parameters<typeof renderPrompt>[0], mode: Mode, payload: unknown) {
+  const { text } = renderPrompt(prompt, { mode });
+  return [new SystemMessage(text), new HumanMessage(JSON.stringify(payload))];
+}
+
+// ───────────────────────────── schedule ─────────────────────────────
+
+export function scheduleIssues(input: EventInput) {
+  return (d: ScheduleOut): string[] => {
+    const issues: string[] = [];
+    if (d.items.length === 0) issues.push("items: the schedule is empty");
+    d.items.forEach((it, i) => {
+      if (!HHMM.test(it.start) || !HHMM.test(it.end)) issues.push(`items.${i} (${it.id}): start and end must be HH:mm (24 h)`);
+      else if (toMin(it.end) <= toMin(it.start)) issues.push(`items.${i} (${it.id}): end ${it.end} must be after start ${it.start}`);
+      if (it.day < 1 || it.day > input.days) issues.push(`items.${i} (${it.id}): day must be between 1 and ${input.days}`);
+    });
+    return issues;
+  };
+}
+
+const toScheduleItems = (d: ScheduleOut, input: EventInput): ScheduleItem[] =>
+  uniqueIds(
+    d.items.map((it) => ({
+      id: it.id,
+      day: clampInt(it.day, 1, input.days),
+      start: it.start,
+      end: it.end,
+      title: it.title.trim() || "Untitled slot",
+      kind: it.kind,
+      space: it.space.trim() || "Main venue",
+      ownerRole: it.ownerRole.trim(),
+      ...(it.notes.trim() ? { notes: it.notes.trim() } : {}),
+      rationale: it.rationale.trim(),
+      ...(it.fixed ? { fixed: true } : {}),
+    })),
+    "s",
+  );
+
+async function writeSchedule(ctx: AgentCtx, s: GraphState, mode: Mode, objections: Objection[]) {
+  const pb = s.playbook!;
+  const payload = {
+    ...baseContext(s.input, s.brief!, "schedule"),
+    playbook: { setupMinutes: pb.setupMinutes, teardownMinutes: pb.teardownMinutes, bufferMinutes: pb.bufferMinutes, blocks: pb.scheduleBlocks },
+    ...(mode === "revision" ? { current: s.draft.schedule, objections: objections.map(compactObjection) } : {}),
+  };
+  const { data } = await structured("workhorse", ScheduleOut, messages("workhorse-schedule", mode, payload), llmOpts(ctx, "workhorse", "Schedule", { check: scheduleIssues(s.input) }));
+  return { items: toScheduleItems(data, s.input), fixes: data.fixes, message: data.message };
+}
+
+// ───────────────────────────── risks ─────────────────────────────
+
+const toRisks = (d: RisksOut): Risk[] =>
+  uniqueIds(
+    d.risks.map((r) => ({
+      id: r.id,
+      title: r.title.trim(),
+      category: r.category.trim() || "general",
+      severity: clampInt(r.severity, 1, 5),
+      likelihood: clampInt(r.likelihood, 1, 5),
+      mitigation: r.mitigation.trim(),
+      source: "llm" as const,
+    })),
+    "r",
+  );
+
+async function writeRisks(ctx: AgentCtx, s: GraphState, mode: Mode, objections: Objection[]) {
+  const pb = s.playbook!;
+  const payload = {
+    ...baseContext(s.input, s.brief!, "risks"),
+    playbook: { risks: pb.risks, permissions: pb.permissions },
+    retrieved: s.retrieval.map((h) => ({ title: h.title, text: h.text.slice(0, 400) })),
+    ...(mode === "revision" ? { current: s.draft.risks, objections: objections.map(compactObjection) } : {}),
+  };
+  const { data } = await structured("workhorse", RisksOut, messages("workhorse-risks", mode, payload), llmOpts(ctx, "workhorse", "Risks", {
+    check: (d) => (d.risks.length === 0 ? ["risks: list at least 3 risks"] : []),
+  }));
+  return { risks: toRisks(data), fixes: data.fixes, message: data.message };
+}
+
+// ───────────────────────────── budget ─────────────────────────────
+
+function budgetPayload(s: GraphState, schedule: ScheduleItem[]) {
+  const pb = s.playbook!;
+  return {
+    ...baseContext(s.input, s.brief!, "budget"),
+    computed: { budgetPerGuest: Math.round(s.input.budget / s.input.guests), quantities: s.draft.quantities },
+    playbook: {
+      categories: pb.budgetCategories.map((c) => ({
+        category: c.category,
+        perGuestMin: c.perGuestMin,
+        perGuestTypical: c.perGuestTypical,
+        perGuestMax: c.perGuestMax,
+        forAllGuestsMin: c.perGuestMin * s.input.guests,
+        forAllGuestsMax: c.perGuestMax * s.input.guests,
+      })),
+      contingencyPctAtLeast: Math.max(0.05, pb.contingencyPct),
+      cateringCategory: pb.cateringCategory,
+      note: "planning rules of thumb, not quotes",
+    },
+    schedule: schedule.map((i) => ({ id: i.id, title: i.title, kind: i.kind, start: i.start, end: i.end, space: i.space })),
+  };
+}
+
+async function draftBudget(ctx: AgentCtx, s: GraphState, schedule: ScheduleItem[]) {
+  const { data } = await structured("workhorse", BudgetDraftOut, messages("workhorse-budget", "draft", budgetPayload(s, schedule)), llmOpts(ctx, "workhorse", "BudgetDraft", {
+    check: (d) => (d.lines.length === 0 ? ["lines: the budget needs at least one line"] : []),
+  }));
+  const lines: BudgetLine[] = uniqueIds(
+    data.lines.map((l) => ({ id: l.id, category: l.category.trim(), amount: Math.round(l.amount), priority: clampInt(l.priority, 1, 5), rationale: l.rationale.trim() })),
+    "b",
+  );
+  return { budget: budgetFrom(lines, Math.round(data.contingency), s.input.guests), message: data.message };
+}
+
+async function reviseBudget(ctx: AgentCtx, s: GraphState, objections: Objection[]) {
+  const payload = { ...budgetPayload(s, s.draft.schedule), current: s.draft.budget, objections: objections.map(compactObjection) };
+  const { data } = await structured("workhorse", BudgetRevisionOut, messages("workhorse-budget", "revision", payload), llmOpts(ctx, "workhorse", "BudgetRevision", {
+    check: (d) => (d.lines.length === 0 ? ["lines: the budget needs at least one line"] : []),
+  }));
+  const proposal: BudgetProposal = {
+    lines: uniqueIds(
+      data.lines.map((l) => ({
+        id: l.id,
+        category: l.category.trim(),
+        priority: clampInt(l.priority, 1, 5),
+        ...(l.minAmount > 0 ? { minAmount: Math.round(l.minAmount) } : {}),
+        ...(l.maxAmount > 0 ? { maxAmount: Math.round(l.maxAmount) } : {}),
+        rationale: l.rationale.trim(),
+      })),
+      "b",
+    ),
+    ...(data.contingencyPct > 0 && data.contingencyPct < 0.5 ? { contingencyPct: data.contingencyPct } : {}),
+  };
+  const result = runTool(
+    ctx,
+    "workhorse",
+    "budget.allocate",
+    { lines: proposal.lines.length, budget: s.input.budget, contingencyPct: proposal.contingencyPct ?? "default" },
+    () => allocateBudget(s.input, proposal, s.playbook!),
+    (r) =>
+      r.feasible
+        ? `${r.budget.lines.length} lines allocated, ${inr(r.budget.contingency)} contingency, total ${inr(r.budget.total)}`
+        : `Infeasible: minimum costs exceed the budget by ${inr(r.shortfall ?? 0)}`,
+  );
+  const infeasible: Infeasible | null = result.feasible ? null : { shortfall: result.shortfall ?? 0, options: result.options ?? [] };
+  return { budget: result.budget, infeasible, fixes: data.fixes, message: data.message };
+}
+
+// ───────────────────────────── checklist ─────────────────────────────
+
+function toTasks(d: ChecklistOut): Task[] {
+  const tasks = uniqueIds(
+    d.tasks.map((t) => ({
+      id: t.id,
+      title: t.title.trim(),
+      category: t.category.trim() || "General",
+      ownerRole: t.ownerRole.trim(),
+      durationDays: Math.max(0, Number.isFinite(t.durationDays) ? t.durationDays : 0),
+      dependsOn: t.dependsOn,
+      priority: t.priority,
+      status: "todo" as const,
+      rationale: t.rationale.trim(),
+      ...(t.eventDay ? { eventDay: true } : {}),
+    })),
+    "t",
+  );
+  const ids = new Set(tasks.map((t) => t.id));
+  // a dependency on an id that does not exist cannot be scheduled; cycles are left for the rule check
+  return tasks.map((t) => ({ ...t, dependsOn: [...new Set(t.dependsOn)].filter((d) => d !== t.id && ids.has(d)) }));
+}
+
+async function writeChecklist(ctx: AgentCtx, s: GraphState, mode: Mode, schedule: ScheduleItem[], categories: string[], objections: Objection[]) {
+  const pb = s.playbook!;
+  const payload = {
+    ...baseContext(s.input, s.brief!, "checklist"),
+    playbook: { tasks: pb.tasks, permissions: pb.permissions },
+    schedule: schedule.map((i) => ({ id: i.id, title: i.title, kind: i.kind, space: i.space })),
+    budget: { categories },
+    ...(mode === "revision"
+      ? { current: s.draft.checklist.map(({ dueDate: _d, status: _s, ...t }) => t), objections: objections.map(compactObjection) }
+      : {}),
+  };
+  const { data } = await structured("workhorse", ChecklistOut, messages("workhorse-checklist", mode, payload), llmOpts(ctx, "workhorse", "Checklist", {
+    check: (d) => (d.tasks.length === 0 ? ["tasks: the checklist is empty"] : []),
+  }));
+  const tasks = toTasks(data);
+  const due = runTool(
+    ctx,
+    "workhorse",
+    "checklist.dueDates",
+    { tasks: tasks.length, eventDate: s.input.date },
+    () => computeDueDates(s.input, tasks),
+    (r) => `Due dates set for ${r.tasks.length} tasks; critical path ${r.criticalPath.length} tasks${r.cycles.length ? `; ${r.cycles.length} cycle(s) found` : ""}`,
+  );
+  return { tasks: due.tasks, criticalPath: due.criticalPath, fixes: data.fixes, message: data.message };
+}
+
+// ───────────────────────────── fixes → changes ─────────────────────────────
+
+type Item = { id: string };
+const sectionItems = (d: Draft, step: StepKind): Item[] =>
+  step === "schedule" ? d.schedule : step === "budget" ? (d.budget?.lines ?? []) : step === "checklist" ? d.checklist : d.risks;
+
+function describe(step: StepKind, it: Item | undefined): string | null {
+  if (!it) return null;
+  if (step === "schedule") {
+    const s = it as ScheduleItem;
+    return `${s.title} ${s.start}–${s.end} (${s.space})`;
+  }
+  if (step === "budget") {
+    const l = it as BudgetLine;
+    return `${l.category} ${inr(l.amount)}`;
+  }
+  if (step === "checklist") {
+    const t = it as Task;
+    return `${t.title}${t.dueDate ? ` (due ${t.dueDate})` : ""}`;
+  }
+  return (it as Risk).title;
+}
+
+/**
+ * The concrete change a revision made for one objection, computed by comparing drafts by id.
+ * `modelChanged` holds the ids the model itself edited; a placement tool may also shift
+ * neighbours, so the model's own edits are preferred when picking the change to show.
+ */
+export function changeFor(o: Objection, before: Draft, after: Draft, reason: string, modelChanged: Set<string> = new Set()): Change | null {
+  const b = new Map(sectionItems(before, o.step).map((x) => [x.id, x]));
+  const a = new Map(sectionItems(after, o.step).map((x) => [x.id, x]));
+  const differs = (id: string) => JSON.stringify(b.get(id)) !== JSON.stringify(a.get(id));
+  const mk = (id: string): Change => ({
+    path: `${o.step}.${id}`,
+    before: describe(o.step, b.get(id)),
+    after: describe(o.step, a.get(id)),
+    reason,
+    objectionId: o.id,
+  });
+  const candidates = o.affectedIds.filter((id) => (b.has(id) || a.has(id)) && differs(id));
+  const affected = candidates.find((id) => modelChanged.has(id)) ?? candidates[0];
+  if (affected) return mk(affected);
+  if (o.step === "budget" && before.budget && after.budget && before.budget.total !== after.budget.total) {
+    return { path: "budget.total", before: inr(before.budget.total), after: inr(after.budget.total), reason, objectionId: o.id };
+  }
+  const added = [...a.keys()].find((id) => !b.has(id));
+  if (added) return mk(added);
+  const changed = [...a.keys()].find(differs);
+  return changed ? mk(changed) : null;
+}
+
+const scheduleRules = (pb: Playbook): ScheduleRules => ({
+  setupMinutes: pb.setupMinutes,
+  teardownMinutes: pb.teardownMinutes,
+  bufferMinutes: pb.bufferMinutes,
+  mealEveryHours: 4,
+});
+
+// ───────────────────────────── node ─────────────────────────────
+
+async function draftAll(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate> {
+  const version = s.version + 1;
+  started(ctx, "workhorse", "Drafting the schedule, budget, checklist and risks");
+  const [sch, rk] = await Promise.all([writeSchedule(ctx, s, "draft", []), writeRisks(ctx, s, "draft", [])]);
+  ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "schedule", version, value: sch.items } });
+  say(ctx, "workhorse", sch.message);
+  ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "risks", version, value: rk.risks } });
+  say(ctx, "workhorse", rk.message);
+  throwIfAborted(ctx);
+
+  const categories = s.playbook!.budgetCategories.map((c) => c.category);
+  const [bud, chk] = await Promise.all([draftBudget(ctx, s, sch.items), writeChecklist(ctx, s, "draft", sch.items, categories, [])]);
+  ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "budget", version, value: bud.budget } });
+  say(ctx, "workhorse", bud.message);
+  ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "checklist", version, value: chk.tasks } });
+  say(ctx, "workhorse", chk.message);
+
+  const draft: Draft = { ...s.draft, schedule: sch.items, risks: rk.risks, budget: bud.budget, checklist: chk.tasks };
+  return { draft, firstDraft: draft, version, criticalPath: chk.criticalPath };
+}
+
+async function reviseFailing(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate> {
+  const version = s.version + 1;
+  const objections = s.openObjections;
+  const forStep = (k: StepKind) => objections.filter((o) => o.step === k);
+  const steps = (["schedule", "budget", "checklist", "risks"] as StepKind[]).filter((k) => forStep(k).length > 0);
+  started(ctx, "workhorse", `Fixing ${objections.length} objection${objections.length === 1 ? "" : "s"} in ${steps.join(", ")}`);
+
+  const next: Draft = { ...s.draft };
+  const modelFixes: Fixes = [];
+  const modelChanged = new Set<string>();
+  const noteEdits = (before: Item[], after: Item[], strip: (x: Item) => unknown = (x) => x) => {
+    const prev = new Map(before.map((x) => [x.id, JSON.stringify(strip(x))]));
+    for (const x of after) if (prev.get(x.id) !== JSON.stringify(strip(x))) modelChanged.add(x.id);
+  };
+  let infeasible: Infeasible | null = s.infeasible;
+  let criticalPath = s.criticalPath;
+
+  const [sch, rk] = await Promise.all([
+    steps.includes("schedule") ? writeSchedule(ctx, s, "revision", forStep("schedule")) : null,
+    steps.includes("risks") ? writeRisks(ctx, s, "revision", forStep("risks")) : null,
+  ]);
+  if (sch) {
+    noteEdits(s.draft.schedule, sch.items);
+    next.schedule = runTool(
+      ctx,
+      "workhorse",
+      "schedule.place",
+      { items: sch.items.length, start: s.input.startTime, end: s.input.endTime },
+      () => placeSchedule(s.input, sch.items, scheduleRules(s.playbook!)),
+      (r) => `${r.length} slots placed without overlaps, with setup, teardown and buffers`,
+    );
+    modelFixes.push(...sch.fixes);
+    ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "schedule", version, value: next.schedule } });
+    say(ctx, "workhorse", sch.message);
+  }
+  if (rk) {
+    noteEdits(s.draft.risks, rk.risks);
+    next.risks = rk.risks;
+    modelFixes.push(...rk.fixes);
+    ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "risks", version, value: next.risks } });
+    say(ctx, "workhorse", rk.message);
+  }
+  throwIfAborted(ctx);
+
+  const stateForB: GraphState = { ...s, draft: next };
+  const [bud, chk] = await Promise.all([
+    steps.includes("budget") ? reviseBudget(ctx, stateForB, forStep("budget")) : null,
+    steps.includes("checklist")
+      ? writeChecklist(ctx, stateForB, "revision", next.schedule, (next.budget?.lines ?? []).map((l) => l.category), forStep("checklist"))
+      : null,
+  ]);
+  if (bud) {
+    next.budget = bud.budget;
+    infeasible = bud.infeasible;
+    modelFixes.push(...bud.fixes);
+    ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "budget", version, value: bud.budget } });
+    say(ctx, "workhorse", bud.message);
+  }
+  if (chk) {
+    const withoutDue = (x: Item) => ({ ...(x as Task), dueDate: undefined });
+    noteEdits(s.draft.checklist, chk.tasks, withoutDue);
+    next.checklist = chk.tasks;
+    criticalPath = chk.criticalPath;
+    modelFixes.push(...chk.fixes);
+    ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "checklist", version, value: chk.tasks } });
+    say(ctx, "workhorse", chk.message);
+  }
+
+  const fixes: FixRecord[] = [];
+  for (const o of objections) {
+    const reason = modelFixes.find((f) => f.objectionId === o.id)?.what?.trim() || o.suggestedFix;
+    const change = changeFor(o, s.draft, next, reason, modelChanged);
+    if (!change) continue;
+    fixes.push({ objectionId: o.id, change });
+    ctx.emit({ type: "fix.applied", agent: "workhorse", data: { objectionId: o.id, change } });
+  }
+  if (infeasible) say(ctx, "workhorse", `Even the minimum costs exceed the budget by ${inr(infeasible.shortfall)}.`);
+
+  return { draft: next, version, fixes: [...s.fixes, ...fixes], infeasible, criticalPath };
+}
+
+export async function workhorseNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
+  const ctx = ctxOf(config);
+  throwIfAborted(ctx);
+  return state.round === 0 ? draftAll(ctx, state) : reviseFailing(ctx, state);
+}
