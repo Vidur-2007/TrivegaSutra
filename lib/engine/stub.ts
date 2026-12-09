@@ -4,7 +4,6 @@
  */
 import { addDays, format, parseISO } from "date-fns";
 import type {
-  AllocateBudget,
   ComputeDueDates,
   DiffPlans,
   PlaceSchedule,
@@ -14,31 +13,6 @@ import type {
 
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const hoursBetween = (start: string, end: string) => Math.max(0, (toMin(end) - toMin(start)) / 60);
-
-/** Naive: contingency 5 %, the rest split in proportion to proposed amounts (or priority). */
-export const allocateBudget: AllocateBudget = (input, proposal, playbook) => {
-  const pct = Math.max(0.05, playbook.contingencyPct, proposal.contingencyPct ?? 0);
-  const contingency = Math.round((input.budget * pct) / 100) * 100;
-  const available = input.budget - contingency;
-  const weights = proposal.lines.map((l) => Math.max(1, l.amount ?? l.priority));
-  const wsum = weights.reduce((s, w) => s + w, 0) || 1;
-  const lines = proposal.lines.map((l, i) => ({
-    id: l.id,
-    category: l.category,
-    priority: l.priority,
-    rationale: l.rationale,
-    amount: Math.floor((available * weights[i]) / wsum / 100) * 100,
-  }));
-  const remainder = available - lines.reduce((s, l) => s + l.amount, 0);
-  if (lines.length > 0) {
-    const top = lines.reduce((a, b) => (b.priority > a.priority ? b : a));
-    top.amount += remainder;
-  }
-  return {
-    budget: { total: input.budget, contingency, lines, perGuest: input.budget / input.guests },
-    feasible: true,
-  };
-};
 
 /** Naive: returns the items sorted by day and start time, unchanged. */
 export const placeSchedule: PlaceSchedule = (_input, items) =>
