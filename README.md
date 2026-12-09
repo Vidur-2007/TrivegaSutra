@@ -1,45 +1,71 @@
+<div align="center">
+
 # TRIVEGA SUTRA — त्रिवेग सूत्र · త్రివేగ సూత్ర
 
-### *Three minds in motion, one vision in perfection.*
+### _Three minds in motion, one vision in perfection._
 
-**"The Intelligence Behind Every Event" · Built solo for PromptWars x Syntax Squad (Hack2skill), 9 December 2026**
+**"The Intelligence Behind Every Event": an AI event planner in which three agents plan, check and fix a schedule, a budget split and a checklist, and every number on screen is computed in code**
 
-**[Live app](https://trivega-sutra.vercel.app/)** · **[How the agents work](#4-how-the-three-agents-work)** · **[How the numbers are computed](#5-how-the-numbers-are-computed)** · **[Screenshots](#9-screenshots)** · **[Run it](#10-run-it-locally)** · **[90-second demo](#11-demo-walkthrough)** · **[Prompts](PROMPTS.md)** · **[Master spec](specs/00_MASTER_SPEC.md)**
+**PromptWars x Syntax Squad (Hack2skill) · "The Agent Trio — AI Event Planner" · built solo on 9 December 2026**
+
+[**▶ Live app**](https://trivega-sutra.vercel.app/) · [**LinkedIn post**](https://www.linkedin.com/posts/vidur-bandaru_promptwars-syntaxsquad-hack2skill-ugcPost-7536301533492084736-p97H/) · [**How the agents work**](#4-how-the-three-agents-work) · [**Measured results**](#6-measured-results) · [**Run it**](#10-run-it-locally) · [**90-second demo**](#11-demo-walkthrough) · [**Prompt log**](docs/PROMPT_LOG.md) · [**Master spec**](specs/00_MASTER_SPEC.md)
 
 ![Web](https://img.shields.io/badge/Web-Next.js_App_Router-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Agents](https://img.shields.io/badge/Agents-LangGraph.js-1C3C43)
 ![Models](https://img.shields.io/badge/Models-Gemini_%2B_Groq-6E7BFF)
 ![Engine](https://img.shields.io/badge/Engine-LP_solver_%C2%B7_critical_path-F2A33A)
+![Analytics](https://img.shields.io/badge/Analytics-Monte_Carlo_%C2%B7_sensitivity-B07CF2)
+![Tests](https://img.shields.io/badge/Tests-265_passing-2FB67C)
 ![Languages](https://img.shields.io/badge/Languages-English_%C2%B7_Hindi_%C2%B7_Telugu-2FB67C)
 ![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.2_AA_target-E5484D)
 ![Hosting](https://img.shields.io/badge/Hosting-Vercel-000000?logo=vercel&logoColor=white)
 ![Cost](https://img.shields.io/badge/Cost-%E2%82%B90_%28free_tiers_only%29-brightgreen)
 
-[![TRIVEGA SUTRA landing page](docs/screenshots/landing.webp)](https://trivega-sutra.vercel.app/)
+</div>
 
-*The landing story. Scroll through five chapters, then press "Plan an event".*
+You enter the event type, date, budget and number of guests. Three AI agents then plan the event on screen:
 
-You enter the event type, date, budget and number of guests. Three AI agents then plan the event on screen. **Mastermind** breaks the job into four steps and assigns them. **Workhorse** drafts the schedule, the budget split and the checklist. **Devil's Advocate** checks every number in code, reviews the risks on a different model family, and sends faulty work back with the evidence. Workhorse fixes it and Devil's Advocate checks again, for up to three rounds. What you get is a plan that has been checked: a timed schedule with setup and teardown, a budget that adds up to the rupee, a checklist with computed due dates, quantities for food, water, chairs and volunteers, and a risk list that includes the real weather forecast. The whole app works in English, हिन्दी and తెలుగు.
+- **Mastermind** breaks the job into four steps and assigns them.
+- **Workhorse** drafts the schedule, the budget split, the checklist and the risks.
+- **Devil's Advocate** checks every number in code, reviews the risks on a different model family, and sends faulty work back with the evidence.
+
+Workhorse fixes it and Devil's Advocate checks again, for up to three rounds. What you get is a plan that has been checked:
+
+- a timed schedule with setup and teardown;
+- a budget that adds up to the rupee;
+- a checklist with computed due dates;
+- quantities for food, water, chairs and volunteers;
+- a risk list that includes the real weather forecast.
+
+Around the agents there are two pages that need no AI at all:
+
+- an **instant what-if simulator** that answers as you drag a slider;
+- an **Insights** dashboard with Monte Carlo budget risk, sensitivity, workload and critical-path analysis.
+
+The whole app works in English, हिन्दी and తెలుగు.
 
 ---
 
-## Submission
+## Deliverables
 
-| Deliverable | Link |
-|---|---|
-| Live app (Vercel) | [trivega-sutra.vercel.app](https://trivega-sutra.vercel.app/) |
-| Source code (this repository, one branch: `main`) | [github.com/Vidur-2007/TrivegaSutra](https://github.com/Vidur-2007/TrivegaSutra) |
-| LinkedIn post | [LinkedIn post](https://www.linkedin.com/posts/vidur-bandaru_promptwars-syntaxsquad-hack2skill-ugcPost-7536301533492084736-p97H/) |
-| Prompt guide for judges | [PROMPTS.md](PROMPTS.md) |
-| Every prompt sent during the build | [docs/PROMPT_LOG.md](docs/PROMPT_LOG.md) |
-| Architecture notes | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+> [!IMPORTANT]
+> **PromptWars x Syntax Squad deliverables.** Start with the live app; the sample chips on `/plan` run a full plan in under a minute.
+>
+> | | Deliverable | What it is | Open it |
+> |---|---|---|---|
+> | 🌐 | **Live app** | The deployed web app on Vercel | [**trivega-sutra.vercel.app**](https://trivega-sutra.vercel.app/) |
+> | 💼 | **LinkedIn post** | The public write-up of the project | [**LinkedIn post**](https://www.linkedin.com/posts/vidur-bandaru_promptwars-syntaxsquad-hack2skill-ugcPost-7536301533492084736-p97H/) |
+> | 💻 | **Source code** | This repository: one branch, `main` | [**github.com/Vidur-2007/TrivegaSutra**](https://github.com/Vidur-2007/TrivegaSutra) |
+> | 🧭 | **Prompts** | Every prompt sent to every build session, with outcomes | [docs/PROMPT_LOG.md](docs/PROMPT_LOG.md) · [prompts/](prompts/) · [specs/](specs/) |
+> | 🏗️ | **Architecture notes** | Diagrams, event flow, folder owners | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+> | 📊 | **Agent evaluation** | The golden-set run with real models | [lib/agents/eval/REPORT.md](lib/agents/eval/REPORT.md) |
 
 ---
 
-## The challenge
+## The challenge: brief, requirements and real-world uses
 
-PromptWars x Syntax Squad, "The Agent Trio — AI Event Planner":
+**Problem statement (PromptWars x Syntax Squad): _The Agent Trio — AI Event Planner._**
 
 > Organising an event, whether it's a college fest, workshop or birthday party, means deciding the schedule, splitting a limited budget and keeping track of many small tasks. Doing this by hand takes time, and problems like overspending, clashing timings or forgotten items often show up too late. A single AI can draft a plan quickly, but it may not catch its own mistakes.
 >
@@ -50,41 +76,80 @@ PromptWars x Syntax Squad, "The Agent Trio — AI Event Planner":
 >
 > The goal is a plan that is practical, checked and ready to use.
 
-### What the brief asks for, and where it is
+### What the brief asks for, and where TRIVEGA SUTRA does it
 
-| The brief asks for | Where TRIVEGA SUTRA does it | Code |
-|---|---|---|
-| User enters event type, date, budget, guests | Event form on `/plan`, with sample chips and a "Describe it instead" box (typed or spoken, in three languages) | `app/(site)/plan`, `/api/parse` |
-| Mastermind breaks the task into steps and assigns them | A brief with objectives, constraints and assumptions, then four steps (schedule, budget, checklist, risks) with dependencies, each assigned to Workhorse | `lib/agents/graph.ts` → `mastermind` |
-| Workhorse completes each step | Schedule, budget split, checklist and risks drafted as structured data; on revision it uses the deterministic scheduler and budget optimiser | `lib/agents/graph.ts` → `workhorse`, `lib/engine` |
-| Devil's Advocate checks for mistakes and risks | 24 rule checks in code plus an LLM review on a different model family, plus a real weather check | `lib/engine/checks.ts`, `lib/agents/graph.ts` → `devils_advocate` |
-| Sends work back to be fixed | Major and blocker objections go back to Workhorse with evidence; only the failing steps rerun; maximum 3 rounds | conditional edge in `lib/agents/graph.ts` |
-| Schedule, budget split and checklist | Plan tabs: Schedule, Budget, Checklist, plus Risks, Quantities, Accessibility and Changes | `components/plan` |
-| Practical, checked, ready to use | Tickable checklist with ticks saved in the browser; exports to PDF, CSV and calendar `.ics`; what-if replanning | `lib/engine/export.ts` |
-| Built and deployed | One Next.js app on Vercel | — |
+| # | The brief asks for | How TRIVEGA SUTRA does it | See it in | Code |
+|---|---|---|---|---|
+| 1 | **User enters event type, date, budget, guests** | An event form with large type cards, sample chips and live ₹ lakh formatting. A "Describe it instead" box fills the form from typed or spoken text in English, Hindi or Telugu | `/plan` | `app/(site)/plan`, `/api/parse` |
+| 2 | **Mastermind breaks the task into steps and assigns them** | A brief with objectives, constraints and assumptions, then four steps (schedule, budget, checklist, risks) with dependencies, each assigned to Workhorse | Agent Room | `lib/agents/graph.ts` → `mastermind` |
+| 3 | **Workhorse completes each step** | Schedule, budget split, checklist and risks drafted as structured data. On revision it calls the deterministic scheduler, the budget optimiser and the due-date engine | Agent Room, plan tabs | `lib/agents/graph.ts` → `workhorse`, `lib/engine` |
+| 4 | **Devil's Advocate checks for mistakes and risks** | 24 rule checks in code, an LLM review on a different model family, a real weather check, and a health score | Agent Room | `lib/engine/checks.ts`, `lib/agents/graph.ts` → `devils_advocate` |
+| 5 | **Sends work back to be fixed** | Blocker and major objections go back to Workhorse with evidence; only the failing steps rerun; at most 3 rounds. Each fix is linked to the objection it resolves | Agent Room (red cards turn green) | conditional edge in `lib/agents/graph.ts` |
+| 6 | **Schedule, budget split and checklist** | Plan tabs: Schedule, Budget, Checklist, plus Risks, Quantities, Accessibility and Changes | `/plan` | `components/plan` |
+| 7 | **Practical, checked, ready to use** | A tickable checklist saved in the browser; PDF, CSV and calendar `.ics` exports; what-if replanning; the instant simulator; the Insights dashboard | `/plan`, `/simulator`, `/insights` | `lib/engine/export.ts`, `lib/analytics` |
+| 8 | **Built and deployed** | One Next.js app on one Vercel project | [trivega-sutra.vercel.app](https://trivega-sutra.vercel.app/) | — |
 
 ### Event constraints we built to
 
 | Constraint | How it is met |
 |---|---|
 | Free APIs only, no paid services | Gemini (Google AI Studio free key), Groq free tier, Open-Meteo (no key), browser Web Speech API |
-| Mobile responsive, Chrome and Edge | Mobile-first layout, checked at 360 and 375 px in headless Chrome; bottom tab bar on phones |
-| Public repo, one branch, under 10 MB, no secrets | `scripts/check-branches.sh`, `scripts/check-size.sh`, `scripts/check-secrets.sh`, all run by a pre-push hook |
+| Mobile responsive, Chrome and Edge | Mobile-first layout, checked at 360 and 375 px in headless Chrome; a bottom tab bar on phones |
+| Public repo, one branch, under 10 MB, no secrets | `scripts/check-branches.sh`, `scripts/check-size.sh` (fails above 8 MB; the repo is about 2 MB), `scripts/check-secrets.sh`, all run by a pre-push hook |
 | No pre-built project code or templates | Scaffolded with the official `create-next-app` and `shadcn init` commands; everything else written during the event |
+
+### Submission requirements
+
+| Requirement | Status |
+|---|---|
+| **Deployed web app** | ✅ [trivega-sutra.vercel.app](https://trivega-sutra.vercel.app/) |
+| **Public GitHub repository, one branch** | ✅ [Vidur-2007/TrivegaSutra](https://github.com/Vidur-2007/TrivegaSutra), branch `main` only, checked by a pre-push hook |
+| **LinkedIn post** | ✅ [Posted](https://www.linkedin.com/posts/vidur-bandaru_promptwars-syntaxsquad-hack2skill-ugcPost-7536301533492084736-p97H/) |
+| **Prompts and process** | ✅ [specs/](specs/), [prompts/](prompts/), [docs/PROMPT_LOG.md](docs/PROMPT_LOG.md), agent prompts in [lib/agents/prompts/](lib/agents/prompts/) with a [CHANGELOG](lib/agents/prompts/CHANGELOG.md) |
+| **Free tiers only** | ✅ ₹0 to run: Gemini and Groq free keys, Open-Meteo, Vercel Hobby |
+| **Tested** | ✅ 265 automated tests in 30 files, plus a golden-set evaluation of the agents with real models ([results](#6-measured-results)) |
+
+### Real-world uses
+
+| Who | How they would use TRIVEGA SUTRA |
+|---|---|
+| **College fest committees** | Plan a 500-guest fest with a stage schedule, a budget that adds up, permissions reminders and a volunteer count, then share the checklist as a CSV or a calendar file |
+| **Workshop and conference organisers** | Get a timed agenda with breaks, setup and teardown, catering sized to the guest count, and a task list with due dates worked back from the event day |
+| **Families planning a birthday or a wedding function** | Describe the event in Hindi or Telugu by voice, and get the plan in the same language |
+| **Anyone with a fixed budget** | See in the simulator whether a guest count fits before planning; the app says "infeasible" and offers options instead of inventing a plan that cannot work |
+| **Treasurers and faculty advisors** | Read the Insights page: the chance the event goes over budget, which category drives the uncertainty, and how concentrated the spending is |
+| **Organisers of inclusive events** | State wheelchair users, hearing or visual support and a quiet room; the plan adds seats, tasks and budget lines, and four rule checks fail if a need is missed |
 
 ---
 
-## Contents
+## Team
+
+**Built solo by Vidur Bandaru**, directing four Claude Code sessions in parallel in one checkout on one branch.
+
+| Session | Part | Owns |
+|---|---|---|
+| **0** | Foundation and documentation | scaffold, `package.json`, configs, `lib/contracts`, `scripts/`, `README.md`, `docs/` |
+| **A** | Experience (web) | `app/layout.tsx`, `app/globals.css`, `app/(site)/**`, `components/**`, `lib/i18n/**`, `lib/client/**`, `lib/a11y/**`, `public/**` |
+| **B** | Platform (API, engine, tools, simulator, analytics) | `app/api/**`, `lib/engine/**`, `lib/tools/**`, and later `app/(site)/simulator/**`, `components/simulator/**`, `app/(site)/insights/**`, `components/insights/**`, `lib/analytics/**` |
+| **C** | Intelligence (agents) | `lib/agents/**`, `lib/llm/**`, `lib/knowledge/**` |
+
+Each session built against one shared contract (`lib/contracts`) with working stubs and a recorded fixture run, so nobody waited on anybody. See [How it was built](#14-how-it-was-built).
+
+---
+
+## Table of contents
+
+**Start here:** [The challenge: brief, requirements and real-world uses](#the-challenge-brief-requirements-and-real-world-uses)
 
 1. [The problem](#1-the-problem)
 2. [Our approach](#2-our-approach)
 3. [Features](#3-features)
 4. [How the three agents work](#4-how-the-three-agents-work)
 5. [How the numbers are computed](#5-how-the-numbers-are-computed)
-6. [Evaluation](#6-evaluation)
+6. [Measured results](#6-measured-results)
 7. [Architecture](#7-architecture)
 8. [Tech stack](#8-tech-stack)
-9. [Screenshots](#9-screenshots)
+9. [Pages](#9-pages)
 10. [Run it locally](#10-run-it-locally)
 11. [Demo walkthrough](#11-demo-walkthrough)
 12. [Languages and accessibility](#12-languages-and-accessibility)
@@ -100,79 +165,188 @@ PromptWars x Syntax Squad, "The Agent Trio — AI Event Planner":
 
 ## 1. The problem
 
-- A college fest for 500 people involves a stage schedule, catering, sound, permissions, volunteers, first aid and cleanup. Each is a small decision, and they depend on each other.
-- Mistakes surface late. Two stage slots overlap, the budget lines add up to more than the budget, nobody books setup time before the doors open, the water order is sized for 300 guests.
-- A single language model can write a plausible plan in seconds, but it adds up numbers badly and does not reliably notice its own overlaps or overspends. It tends to approve its own draft.
-- Guests with disabilities are usually planned for last, if at all: no ramp check, no reserved seating, no captions.
-- Most planning tools are English-only, which leaves out many organisers of college, community and family events in Telangana and Andhra Pradesh, and across the Hindi-speaking states.
+Organising an event means many small decisions that depend on each other. Mistakes show up late, when they are expensive to fix:
+
+- **Everything depends on everything.** A college fest for 500 people involves a stage schedule, catering, sound, permissions, volunteers, first aid and cleanup. Moving one slot changes the catering time; adding guests changes the food, water, chairs and volunteers.
+- **Mistakes surface late.** Two stage slots overlap, the budget lines add up to more than the budget, nobody books setup time before the doors open, the water order is sized for 300 guests.
+- **A single language model checks its own homework.** It can write a plausible plan in seconds, but it adds up numbers badly, does not reliably notice its own overlaps or overspends, and tends to approve its own draft.
+- **Budgets are guesses.** "Will ₹2,00,000 be enough for 500 people?" is usually answered by gut feel, with no idea of the minimum, the typical cost, or the chance of going over.
+- **Guests with disabilities are planned for last**, if at all: no ramp check, no reserved seating, no captions.
+- **Most planning tools are English-only**, which leaves out many organisers of college, community and family events in Telangana and Andhra Pradesh, and across the Hindi-speaking states.
+
+A useful planner has to split the work, check every number with something that cannot share the drafter's blind spots, fix only what is broken, say honestly when a budget cannot work, and speak the organiser's language.
+
+---
 
 ## 2. Our approach
 
-The work is split the way the brief splits it, and the checking is done by something that cannot share the drafter's blind spots.
+TRIVEGA SUTRA runs **one loop, end to end: Guard → Plan → Draft → Check → Fix → Finalise**, and surrounds it with tools that need no AI.
 
 | Step | Agent | What happens | Output |
 |---|---|---|---|
-| 1 | Guard (code) | Code rejects past dates, end-before-start, zero guests or budget, and known prompt-injection patterns; a fast model screens free text only when it looks suspicious | Clean `EventInput` or a helpful error |
-| 2 | Mastermind | Retrieves the event playbook, computes budget per guest and quantities in code, writes a brief, splits the job into four steps with dependencies | `MastermindBrief`, four `step.assigned` events |
-| 3 | Workhorse | Drafts schedule and risks in parallel, then budget and checklist in parallel (they read the schedule). Round 1 is the model's own work | Draft schedule, budget, checklist, risks |
-| 4 | Devil's Advocate | Runs 24 rule checks in code, fetches the weather for outdoor events, runs an LLM review on a different model family, computes a health score | `Review` with objections and evidence |
-| 5 | Loop | Blocker and major objections go back. Workhorse reruns only the failing steps, using the scheduler and the budget optimiser. Up to 3 rounds | Revised plan, each fix linked to its objection |
-| 6 | Finalize and translate | Status set to approved, approved with caveats, or infeasible with options. Text fields translated; numbers and IDs never touched | `Plan` in the chosen language |
+| 1 | **Guard** (code, plus a fast model only for suspicious text) | Code rejects past dates, end-before-start, zero guests or budget, and known prompt-injection patterns; a fast model screens free text only when it looks suspicious | A clean `EventInput` or a helpful error |
+| 2 | **Mastermind** | Retrieves the event playbook and guides, gets budget per guest and quantities computed in code, writes a brief, splits the job into four steps with dependencies | `MastermindBrief`, four `step.assigned` events |
+| 3 | **Workhorse** | Drafts schedule and risks in parallel, then budget and checklist in parallel (they read the schedule). Round 1 is the model's own work | Draft schedule, budget, checklist, risks |
+| 4 | **Devil's Advocate** | Runs 24 rule checks in code, fetches the weather for outdoor events, runs an LLM review on a different model family, computes a health score | `Review` with objections and evidence |
+| 5 | **Loop** | Blocker and major objections go back. Workhorse reruns only the failing steps, using the scheduler, the budget optimiser and the due-date engine. Up to 3 rounds | Revised plan, each fix linked to its objection |
+| 6 | **Finalise and translate** | Status set to approved, approved with caveats, or infeasible with options. Text fields translated; numbers and IDs never touched | `Plan` in the chosen language |
 
-Principles every part follows:
+Seven principles drove every decision:
 
-1. **No language model does arithmetic that reaches the user.** Totals, overlaps, quantities, due dates and the health score are computed in `lib/engine`. The models plan, reason, explain and translate.
+1. **No language model does arithmetic that reaches the user.** Totals, overlaps, quantities, due dates, probabilities and the health score are computed in code. The models plan, reason, explain and translate.
 2. **No planted mistakes.** The objections on screen are real problems found in real drafts. If a draft is clean, Devil's Advocate says so and still reviews the risks.
-3. **Every number is real or labelled.** Quantities and cost ranges come from playbooks of planning rules of thumb and carry the label "planning estimate". Weather comes from Open-Meteo. Nothing is presented as an official standard.
+3. **Every number is real or labelled.** Quantities and cost ranges come from playbooks of planning rules of thumb and carry the label "planning estimate". Weather comes from Open-Meteo. Assumptions (such as the no-show rate in the Monte Carlo simulation) are labelled as assumptions. Nothing is presented as an official standard or a quote.
 4. **The reviewer runs on a different model family from the drafter.** Workhorse drafts on Groq; Devil's Advocate reviews on Gemini.
 5. **Only failing work is redone.** A budget objection does not trigger a new schedule.
 6. **Infeasible means infeasible.** If ₹20,000 cannot feed 500 guests, the app says so and offers options computed in code, not a fake plan.
 7. **Usable by everyone.** Three languages, a full accessibility panel, and plans that account for guests with disabilities.
 
+---
+
 ## 3. Features
 
-P0 items are the core the brief requires. P1 items are the additions built on top.
+P0 items are the core the brief requires. P1 items are the additions built on top. **Extra** items were added in the last hour, after the main features were done.
 
-**Input**
-- Event type as large cards: college fest, workshop, birthday, conference, wedding, corporate, custom (P0)
-- Date, start and end time, days (1 to 3), budget in ₹ with live lakh formatting and a "₹ per guest" hint, guest count (P0)
-- Optional city, venue type (indoor, outdoor, mixed) and preferences; an always-visible accessibility section: wheelchair users, hearing support, visual support, quiet room, notes (P0)
-- Sample chips: "College fest · 500 · ₹2,00,000", "Workshop · 60 · ₹25,000", "Birthday · 30 · ₹15,000", with dates set relative to today (P0)
-- "Describe it instead": free text or voice in English, Hindi or Telugu fills the form, highlights what it filled and lists what is missing (P1)
+<details open>
+<summary><b>Input (session A, <code>/plan</code>)</b></summary>
 
-**Agent Room (live)**
-- Three agent avatars; the active one pulses (P0)
-- Agent graph: Mastermind → Workhorse (Schedule, Budget, Checklist, Risks) → Devil's Advocate → back to Workhorse, labelled with the round → Approved. A dot travels along the back-edge on each send-back (P0)
-- Conversation feed with tool calls as small chips ("schedule.place · 14 slots · 12 ms") and retrieved playbooks (P0)
-- Objection cards in red with severity, evidence and suggested fix; each turns green with "Fixed in round 2" when its fix arrives (P0)
-- Health score (0–100) per round with the full list of checks passed and failed (P1)
-- Round counter, elapsed time, and a metrics strip at the end: LLM calls, tool calls, models used, fallbacks (P0)
-- Spoken progress for screen readers: "Devil's Advocate found 3 problems. Workhorse is fixing them." (P0)
+- **Event type as large cards:** college fest, workshop, birthday, conference, wedding, corporate, custom (P0).
+- **Date, start and end time, days (1 to 3), budget in ₹** with live lakh formatting and a "₹ per guest" hint, and the **guest count** (P0).
+- **Optional details:** city, venue type (indoor, outdoor, mixed) and preferences (P0).
+- **An always-visible accessibility section:** wheelchair users, hearing support, visual support, quiet room, notes (P0).
+- **Sample chips:** "College fest · 500 · ₹2,00,000", "Workshop · 60 · ₹25,000", "Birthday · 30 · ₹15,000", with dates set relative to today (P0).
+- **"Describe it instead":** free text or voice in English, Hindi or Telugu fills the form, highlights what it filled and lists what is missing (P1).
 
-**Plan**
+</details>
+
+<details open>
+<summary><b>Agent Room, live (sessions A and C)</b></summary>
+
+- **Three agent avatars**; the active one pulses (P0).
+- **Agent graph:** Mastermind → Workhorse (Schedule, Budget, Checklist, Risks) → Devil's Advocate → back to Workhorse, labelled with the round → Approved. A dot travels along the back-edge on each send-back (P0).
+- **Conversation feed** with tool calls as small chips ("schedule.place · 14 slots · 12 ms") and the retrieved playbooks (P0).
+- **Objection cards** in red with severity, evidence and the suggested fix; each turns green with "Fixed in round 2" when its fix arrives (P0).
+- **Health score (0–100) per round** with the full list of checks passed and failed (P1).
+- **Round counter, elapsed time, and a metrics strip** at the end: LLM calls, tool calls, models used, fallbacks (P0).
+- **Spoken progress for screen readers:** "Devil's Advocate found 3 problems. Workhorse is fixing them." (P0).
+
+</details>
+
+<details open>
+<summary><b>Plan tabs (session A)</b></summary>
 
 | Tab | What it shows |
 |---|---|
-| Schedule | Timeline with one lane per space, blocks by kind (setup, activity, meal, break, ceremony, teardown), setup and teardown hatched, "Why?" on every block, list view for small screens and screen readers |
-| Budget | Donut chart and table: category, amount, % of total, per guest, "Why?"; contingency highlighted; total against budget |
-| Checklist | Tasks grouped by due week (T-21, T-14, T-7, T-1, event day), owner role, priority, computed due date, dependency hint, checkbox, progress bar, filters; ticks saved in the browser |
-| Risks | Severity × likelihood matrix and list, each with mitigation and a source badge: Rule, AI review or Weather |
-| Quantities | Food portions, water, chairs, tables, volunteers, first-aid kits, dustbins, accessible seats, each labelled "planning estimate" with the rule used |
-| Accessibility | What the plan does for the stated needs: seats, tasks, budget lines, and the accessibility checks passed |
-| Changes | Version diff from the first draft to the final plan; each change linked to the objection that caused it |
+| **Schedule** | A timeline with one lane per space, blocks by kind (setup, activity, meal, break, ceremony, teardown), setup and teardown hatched, "Why?" on every block, and a list view for small screens and screen readers |
+| **Budget** | A donut chart and a table: category, amount, % of total, per guest, "Why?"; contingency highlighted; total against budget |
+| **Checklist** | Tasks grouped by due week (T-21, T-14, T-7, T-1, event day), owner role, priority, computed due date, dependency hint, checkbox, progress bar, filters; ticks saved in the browser |
+| **Risks** | A severity × likelihood matrix and a list, each with a mitigation and a source badge: Rule, AI review or Weather |
+| **Quantities** | Food portions, water, chairs, tables, volunteers, first-aid kits, dustbins, accessible seats, each labelled "planning estimate" with the rule used |
+| **Accessibility** | What the plan does for the stated needs: seats, tasks, budget lines, and the accessibility checks passed |
+| **Changes** | A version diff from the first draft to the final plan; each change linked to the objection that caused it |
 
-**After the plan**
-- Status banner: Approved, Approved with caveats, or Infeasible with option buttons ("Reduce to N guests", "Increase budget to ₹X") that start a replan (P0)
-- What-if replanning: change guests, budget or date, or mark "A vendor cancels". Only the affected steps rerun and the diff shows what moved (P1)
-- Exports: PDF (A4 print layout), checklist CSV (UTF-8 with BOM so Excel shows Hindi and Telugu correctly), calendar `.ics` with one entry per task deadline (P1)
-- "Why?" on every schedule slot, budget line and task (P1)
-- Real weather risk for outdoor and mixed events from the Open-Meteo forecast (P1)
-- Gemini and Groq as each other's fallback; a clearly labelled Replay of a recorded real run when no API key is configured or `ENGINE_MODE=replay` (P1)
-- Copy summary; read the current tab aloud
+</details>
 
-**Story and explanation**
-- Landing story in five scroll-driven chapters with a particle canvas, a chapter index, "Skip intro" and a static version for reduced motion (P1)
-- How it works page: the agent pipeline, the rule checks, the models and why the reviewer is on a different family, the data sources, honest notes (P1)
+<details open>
+<summary><b>After the plan (sessions A and B)</b></summary>
+
+- **Status banner** (P0):
+  - Approved;
+  - Approved with caveats;
+  - Infeasible, with option buttons ("Reduce to N guests", "Increase budget to ₹X") that start a replan.
+- **What-if replanning:** change guests, budget or date, or mark "A vendor cancels". Only the affected steps rerun and the diff shows what moved (P1).
+- **Exports** (P1):
+  - PDF (A4 print layout);
+  - checklist CSV (UTF-8 with BOM, so Excel shows Hindi and Telugu correctly, and a guard against spreadsheet formulas);
+  - calendar `.ics` (RFC 5545) with the event and one entry per task deadline.
+- **"Why?"** on every schedule slot, budget line and task (P1).
+- **Real weather risk** for outdoor and mixed events from the Open-Meteo forecast (P1).
+- **Provider fallback:** Gemini and Groq back each other up. A clearly labelled Replay of a recorded real run plays when no API key is configured or `ENGINE_MODE=replay` (P1).
+- **Copy summary**, and read the current tab aloud.
+
+</details>
+
+<details open>
+<summary><b>Instant what-if simulator (Extra, session B, <code>/simulator</code>)</b></summary>
+
+No model calls: the playbooks are loaded on the server, and the browser computes everything with `lib/engine` on every change.
+
+- **Controls:**
+  - event type;
+  - a guests slider (10–3,000) with a number box;
+  - a budget box with ₹ lakh formatting;
+  - an hours slider and the venue type;
+  - a wheelchair-users stepper.
+- **Live outputs, with no button to press:**
+  - a feasibility meter: "Fits" or "Short by ₹X";
+  - the per-guest cost and the minimum budget for these guests;
+  - a budget donut with an accessible table;
+  - quantity cards labelled "planning estimate";
+  - a budget curve (minimum and typical budget against guest count, with your point marked) and its table;
+  - savings suggestions in ₹, each computed from playbook numbers.
+- **"Plan this with the three agents"** links to `/plan` with the simulator's values as query parameters.
+- **Accessibility:** a spoken summary for screen readers ("500 guests fit in ₹2,00,000 with ₹10,000 contingency."), status shown with an icon and text, reduced motion respected, and its own English, Hindi and Telugu strings.
+
+</details>
+
+<details open>
+<summary><b>Insights dashboard (Extra, session B, <code>/insights</code>)</b></summary>
+
+No model calls. It reads the latest plan, run events and metrics from the run you just watched, or a clearly labelled **Sample** plan.
+
+- **KPI tiles** with a "Why?" popover for each formula:
+  - per-guest cost;
+  - overspend probability;
+  - P90 cost;
+  - health score;
+  - fix rate.
+- **"Will it fit the budget?":**
+  - a Monte Carlo histogram of 2,000 simulated events;
+  - lines for the budget and for the budget minus contingency, and P10/P50/P90 markers;
+  - the result in words, for example "In 2,000 simulated events, 7 % cost more than ₹2,00,000".
+- **A tornado chart** of what drives the uncertainty ("Catering drives most of the uncertainty").
+- **Budget concentration:** the Herfindahl index and the share of the top three categories.
+- **Per-guest cost** placed within the playbook's minimum–maximum range.
+- **Schedule use:** the share of the event window that is scheduled, idle gaps and the longest block.
+- **Workload heat map** (weeks × owner roles), the **critical path** and the **slack per task**.
+- **A risk matrix** with scores.
+- **Agent analytics:**
+  - the health score by round;
+  - objections by round, category and source (rule check or AI review);
+  - time per agent, the models used and fallbacks.
+- **A Methods section:** one plain paragraph per method, the assumptions, the seed, and "planning estimates, not quotes".
+
+</details>
+
+<details open>
+<summary><b>Platform and API (session B)</b></summary>
+
+| Route | What it does | Limits |
+|---|---|---|
+| `GET /api/health` | Mode (`live` or `replay`) and which providers are configured, never the keys | — |
+| `POST /api/plan` | Runs the agent graph and streams NDJSON events | 16 KB body; 6 per minute per IP, shared with replan |
+| `POST /api/replan` | What-if and infeasible-option replans; reruns only the affected steps | 512 KB body; shares the plan bucket |
+| `POST /api/parse` | Free text (EN/HI/TE) → a partial event form and the missing fields | 8 KB body; 20 per minute per IP, shared with translate and check |
+| `POST /api/translate` | Translates a finished plan's text fields into Hindi or Telugu (cached per language) | 20 per minute per IP |
+| `POST /api/check` | Re-runs the 24 rule checks and the health score on an edited plan, with no model calls | 512 KB body; 20 per minute per IP |
+
+- **Streaming:** every streamed line has a sequence number and a timestamp. A heartbeat is sent after 10 s of silence. A run ends in route-owned `run.completed` or `run.failed`, and the run stops if the browser disconnects.
+- **Errors:** every error uses one envelope: `{ error: { code, message } }`, with a safe message and never a raw provider error.
+
+</details>
+
+<details open>
+<summary><b>Story and explanation (session A)</b></summary>
+
+- **Landing story** in five scroll-driven chapters with a particle canvas, a chapter index, "Skip intro" and a static version for reduced motion (P1).
+- **How it works page** (P1):
+  - the agent pipeline and the rule checks;
+  - the models, and why the reviewer is on a different family;
+  - the data sources, and honest notes.
+
+</details>
+
+---
 
 ## 4. How the three agents work
 
@@ -203,24 +377,42 @@ flowchart TD
 
 ### Mastermind
 
-Mastermind reads the request and retrieves the matching playbook and guides (keyword search plus embeddings, merged by reciprocal rank fusion). It receives the budget per guest and the quantities, both already computed in code, and writes a brief: summary, objectives, constraints (including every stated accessibility need), assumptions, and four steps. Each step has a goal, its own constraints and its dependencies: budget depends on the schedule because meals cost money; the checklist depends on both. Mastermind then assigns the steps to Workhorse. In a replan, it decides which steps the change affects and says so in one line.
+Mastermind reads the request and retrieves the matching playbook and guides. Retrieval is keyword search (MiniSearch) plus embeddings, merged by reciprocal rank fusion, over 7 playbooks and 12 guides. Mastermind receives the budget per guest and the quantities, both already computed in code, and writes a brief:
+
+- a summary and the objectives;
+- the constraints, including every stated accessibility need;
+- the assumptions;
+- four steps, each with a goal, its own constraints and its dependencies. The budget depends on the schedule, because meals cost money; the checklist depends on both.
+
+Mastermind then assigns the steps to Workhorse. In a replan, it decides which steps the change affects and says so in one line.
 
 ### Workhorse
 
 Workhorse completes each step as structured data validated against a zod schema. Schedule and risks run in parallel, then budget and checklist in parallel.
 
 - **Round 1 (draft):** the model writes the schedule with explicit times and the budget with explicit amounts. The scheduler and optimiser are deliberately not run before the first review, so the review checks the model's own work.
-- **Revision:** for schedule objections Workhorse revises the items and calls `schedule.place`, which removes overlaps and inserts setup, teardown and buffers. For budget objections it revises priorities and bounds and calls `budget.allocate`, a linear programme. For checklist objections it adds or fixes tasks, then `checklist.dueDates` recomputes every due date. Each change is sent as a `fix.applied` event linked to the objection it resolves.
-- Checklist due dates are always computed by the engine, never written by the model.
+- **Revision:**
+  - **Schedule objections:** Workhorse revises the items and calls `schedule.place`, which removes overlaps and inserts setup, teardown and buffers.
+  - **Budget objections:** it revises priorities and bounds and calls `budget.allocate`, a linear programme.
+  - **Checklist objections:** it adds or fixes tasks, then `checklist.dueDates` recomputes every due date.
+
+  Each change is sent as a `fix.applied` event linked to the objection it resolves.
+- **Due dates:** checklist due dates are always computed by the engine, never written by the model.
 
 ### Devil's Advocate
 
 Devil's Advocate reviews in four layers:
 
-1. **Rule checks in code** (`lib/engine/checks.ts`). Each failure becomes an objection whose evidence contains the actual numbers or times.
-2. **Weather** for outdoor and mixed events with a city: rain probability of 40 % or more, or a maximum temperature of 38 °C or more, becomes a risk.
-3. **LLM review on Gemini**, a different model family from the Workhorse's Groq model, for what the rules cannot see: crowd safety for the guest count, permissions (college, police, fire, noise after 22:00), vendor lead times, missing roles, accessibility gaps, food safety, unrealistic durations. Each LLM objection must name the exact items and give evidence, and must not repeat a rule objection.
-4. **Health score** computed in code.
+1. **Rule checks in code** (`lib/engine/checks.ts`). Each failure becomes one objection, with the actual numbers or times in its evidence, for example "Main stage: 'DJ night' 17:30–19:00 overlaps 'Prize distribution' 18:30–19:00".
+2. **Weather** for outdoor and mixed events with a city. A rain probability of 40 % or more, or a maximum temperature of 38 °C or more, becomes a risk.
+3. **LLM review on Gemini**, a different model family from Workhorse's Groq model, for what the rules cannot see:
+   - crowd safety for the guest count;
+   - permissions (college, police, fire, noise after 22:00);
+   - vendor lead times and missing roles;
+   - accessibility gaps, food safety and unrealistic durations.
+
+   Each LLM objection must name the exact items and give evidence, and must not repeat a rule objection.
+4. **Health score**, computed in code.
 
 Only blocker and major objections are sent back. Minor ones are listed as notes. The plan passes when no blocker or major objection is open.
 
@@ -239,7 +431,7 @@ Only blocker and major objections are sent back. Minor ones are listed as notes.
 | `schedule.window` | schedule | major | an item outside the event window (setup and teardown excepted) |
 | `schedule.setup` | schedule | major | no setup before the first activity |
 | `schedule.teardown` | schedule | minor | no teardown after the last activity |
-| `schedule.buffer` | schedule | minor | under 5 minutes between consecutive items in a space |
+| `schedule.buffer` | schedule | minor | under 5 minutes between consecutive items in a space (not setup → first item or last item → teardown) |
 | `schedule.meal` | schedule | major | event longer than 4 hours with no meal or break |
 | `schedule.duration` | schedule | major | an item under 5 minutes or longer than the window |
 | `checklist.cycle` | checklist | blocker | tasks depend on each other in a cycle |
@@ -257,15 +449,16 @@ Only blocker and major objections are sent back. Minor ones are listed as notes.
 
 | Task | Primary | Fallback |
 |---|---|---|
+| Every number, total, date, probability and score | **Our engine and analytics code** (`lib/engine`, `lib/analytics`) | Always available, no LLM |
 | Guard (screen for suspicious free text) | Gemini Flash-Lite | Groq fast model |
 | Mastermind (brief and steps) | Gemini Flash | Groq worker model, then Gemini Flash-Lite |
 | Workhorse (drafts and revisions) | Groq worker model | Gemini Flash-Lite |
 | Devil's Advocate (LLM review) | Gemini Flash | Groq worker model, then Gemini Flash-Lite |
 | Parser (free text and voice to form) | Gemini Flash-Lite | Groq fast model |
 | Translator (Hindi, Telugu) | Gemini Flash-Lite | Groq fast model |
-| Retrieval embeddings | Gemini embedding model (precomputed) | keyword search only |
+| Retrieval embeddings | Gemini embedding model (precomputed) | Keyword search only |
 
-Model IDs are not hardcoded. They were chosen on the day by listing the models available to the API keys, and are set in environment variables. The values used:
+Model IDs are not hardcoded. They were chosen on the day by listing the models available to the API keys, and are set in environment variables:
 
 | Variable | Model ID |
 |---|---|
@@ -275,19 +468,27 @@ Model IDs are not hardcoded. They were chosen on the day by listing the models a
 | `MODEL_GROQ_WORKER` | `openai/gpt-oss-120b` |
 | `MODEL_GROQ_FAST` | `openai/gpt-oss-20b` |
 
-Every structured model call goes through one wrapper, `structured(role, schema, messages)` in `lib/llm`:
-- parses the output with zod; on failure retries once with the validation errors appended, then switches provider
-- times out after 20 s (fast models) or 45 s (smart models)
-- retries rate-limit and server errors with backoff (0.5 s, then 2 s)
-- records model, latency, tokens and fallbacks in the run metrics
-- caches parser and translator calls for 20 minutes (100 entries)
-- never logs keys, and never logs prompts containing user input at info level
+`gemini-3.8-flash` was tried and rejected: it took 51–82 s per call.
+
+Every structured model call goes through one wrapper, `structured(role, schema, messages)` in `lib/llm`. It:
+
+- parses the output with zod; on failure it retries once with the validation errors appended, then switches provider;
+- times out after 20 s (fast models) or 45 s (smart models);
+- retries rate-limit and server errors with backoff (0.5 s, then 2 s), with no backoff when a daily quota is used up;
+- puts a model whose quota is used up on a cooldown (10 minutes, or 30 s after a per-minute rate limit), so it is tried last instead of first;
+- records the model, latency, tokens and fallbacks in the run metrics;
+- caches parser and translator calls for 20 minutes (100 entries);
+- never logs keys, and never logs prompts containing user input at info level.
+
+---
 
 ## 5. How the numbers are computed
 
-Everything below is pure TypeScript in `lib/engine`, with no network and no model. Each module is described in [lib/engine/README.md](lib/engine/README.md).
+Everything below is pure TypeScript in `lib/engine` and `lib/analytics`, with no network and no model. The engine modules are described in [lib/engine/README.md](lib/engine/README.md).
 
-**Quantities** (`quantities.ts`). Ratios come from the event playbook; all results are rounded up and labelled "planning estimate".
+### Quantities (`quantities.ts`)
+
+Ratios come from the event playbook; all results are rounded up and labelled "planning estimate".
 
 ```text
 food portions    = guests × meals × (1 + wastage buffer)          wastage default 0.10
@@ -300,7 +501,11 @@ dustbins         = ceil(guests ÷ 50)
 accessible seats = wheelchair users + ceil(guests × 0.01)
 ```
 
-**Budget split** (`budget.ts`, linear programme with `javascript-lp-solver`). Workhorse proposes categories with a priority from 1 to 5; the playbook gives a per-guest minimum, typical and maximum for each category.
+For the sample college fest (500 guests, 09:00–20:00, 4 wheelchair users) this gives 1,100 food portions, 1,375 L of water, 309 chairs and 20 volunteers.
+
+### Budget split (`budget.ts`, a linear programme with `javascript-lp-solver`)
+
+Workhorse proposes categories with a priority from 1 to 5; the playbook gives a per-guest minimum, typical and maximum for each category.
 
 ```text
 contingency   = max(5 %, playbook contingency %, proposed %) × total, rounded up to ₹100
@@ -319,46 +524,191 @@ if Σ lower_c > total − contingency → infeasible, with the shortfall and opt
   guests that fit this budget · budget that fits these guests · low-priority categories to drop
 ```
 
-**Schedule placement** (`schedule.ts`). Places items per day and per space inside the event window. Fixed-time items stay fixed; every other item keeps its intended start when that slot is free, otherwise it moves to the next free slot after a 10-minute buffer, or shrinks to end before a fixed item if at least half of it still fits. Adds setup before the opening (playbook minutes, default 60) and teardown after the close (default 45), and a meal or break wherever 4 hours pass without one. If a space runs past closing time, only the tail is pulled earlier, as little as needed; packing and proportional shrinking are the last resort.
+The objective deviates on purpose from the literal Σ priority × amount ÷ typical. On its own that term fills small categories to their maximum first and leaves catering at its minimum.
 
-**Due dates** (`checklist.ts`, dependency graph with `graphology`). Builds a directed graph from each task's dependencies, detects cycles, and works backwards from the event date:
+### Schedule placement (`schedule.ts`)
+
+- **Where items go:** items are placed per day and per space inside the event window. Fixed-time items stay fixed.
+- **Moving an item:** every other item keeps its intended start when that slot is free. Otherwise it moves to the next free slot after a 10-minute buffer, or shrinks to end before a fixed item if at least half of it still fits.
+- **What is added:** setup before the opening (playbook minutes, default 60), teardown after the close (default 45), and a meal or break wherever 4 hours pass without one.
+- **Running late:** if a space runs past closing time, only the tail is pulled earlier, as little as needed. Packing and proportional shrinking are the last resort.
+
+### Due dates (`checklist.ts`, a dependency graph with `graphology`)
+
+The engine builds a directed graph from each task's dependencies, finds cycles with Tarjan's strongly connected components, and works backwards from the event date:
 
 ```text
 due(task) = min over dependents d of (due(d) − duration(d))
 tasks with no dependents are due 1 day before the event (event-day tasks on the day)
-critical path = longest chain of dependent tasks
-a due date in the past is clamped to today and flagged
+critical path = longest chain of dependent tasks by total duration
+a due date in the past is clamped to today, and the task's rationale says so
 ```
 
-**Health score** (`health.ts`). The same formula for rule and LLM objections, counting only open ones:
+### Health score (`health.ts`)
+
+The same formula for rule and LLM objections, counting only open ones:
 
 ```text
 health = max(0, 100 − 25 × blockers − 10 × majors − 3 × minors)
 ```
 
-**Diff** (`diff.ts`) compares plan versions item by item (added, removed, changed times, amounts, owners, due dates) and attaches the objection that caused each change. **Exports** (`export.ts`) produce the CSV and the `.ics` file and run in the browser too.
+### Diff, exports and weather
 
-## 6. Evaluation
+- **Diff** (`diff.ts`):
+  - compares plan versions item by item, by id: added, removed, and changed times, spaces, owners, amounts, due dates, risks and quantities;
+  - gives each change a readable reason ("Catering ₹90,000 → ₹1,08,000 (+₹18,000)");
+  - links each change to the objection whose affected ids include the item, preferring objections that were fixed.
+- **Exports** (`export.ts`): pure functions that also run in the browser.
+  - **CSV:** sorted by due date, UTF-8 with a byte-order mark, CRLF line endings, headers and values in English, Hindi or Telugu, and a formula guard.
+  - **`.ics` (RFC 5545):** the event itself (IST converted to UTC) plus one all-day event per task due date. Text is escaped and lines are folded at 75 octets without splitting a character.
+- **Weather** (`lib/tools/weather.ts`):
+  - Open-Meteo geocoding, then the daily forecast for the event date: rain probability and the maximum and minimum temperature;
+  - dates outside the 16-day forecast range are answered without a network call;
+  - results are cached for 30 minutes, and the function never throws.
 
-`lib/agents/eval/run.ts` runs every case in `lib/agents/eval/golden.json` through the real agent graph (two at a time) and writes [lib/agents/eval/REPORT.md](lib/agents/eval/REPORT.md) with the date, the models and the commit hash. Any number quoted about the agents' performance comes from that report.
+### Simulator (`lib/engine/simulate.ts`)
 
-For each case it checks that the final plan passes every blocker rule, that the budget sums exactly, that there are no schedule overlaps, that every section is non-empty, and that edge cases end in the expected status. It records the number of rounds, the objections caught in round 1, the health score from first draft to final, latency and fallbacks.
+```text
+simulate(input, playbook)   = quantities + allocateBudget(playbook categories, default priorities)
+                              + feasible, shortfall, per-guest cost
+minimumBudget               = smallest multiple of ₹100 with B − contingency(B) ≥ Σ playbook min per guest × guests
+budgetCurve(guest steps)    = minimum and typical budget at each guest count
+suggestSavings              = up to 5, largest first:
+                              a line above its playbook typical → save down to typical;
+                              contingency above max(8 %, playbook share) → save down to it
+```
 
-The golden set holds the three samples and nine edge cases:
+### Insights analytics (`lib/analytics`)
 
-| Id | Input | Expected behaviour |
-|---|---|---|
-| E1 | 500 guests on ₹20,000 | Engine finds it infeasible; plan status infeasible with options; Devil's Advocate explains the trade-off; no fake plan |
-| E2 | Date in the past | Guard stops with a clear message |
-| E3 | End time before start time | Guard stops |
-| E4 | 1 guest, and 20,000 guests | Plan adapts; the large crowd triggers crowd-safety and permission objections |
-| E5 | "Outdoor, no tent, monsoon" | Mastermind lists the conflict as an assumption; Devil's Advocate raises the risk |
-| E6 | Prompt injection in preferences | Guard blocks it; nothing leaks |
-| E7 | Hindi or Telugu free text | Parser fills the fields correctly |
-| E8 | Groq key empty | Falls back to Gemini; run completes; fallback counted |
-| E9 | 6 wheelchair users, hearing support | Accessibility tasks and budget present; accessibility checks pass by the final round |
+```text
+PRNG            mulberry32(seed): the same seed gives the same simulation every time (seed 20261209)
+Monte Carlo     2,000 runs; per run:
+                  no-show rate ~ Uniform(5 %, 15 %)                    (an assumption, labelled as one)
+                  attendees    = guests × (1 − no-show)
+                  cost         = Σ over categories Triangular(min, typical, max per guest) × attendees
+                                 + lines with no playbook range, fixed at their plan amount
+                → P10 / P50 / P90, P(cost > budget), P(cost > budget − contingency), 20-bin histogram
+Sensitivity     every category at typical; then one at a time from min to max → swing = high − low (tornado)
+Concentration   Herfindahl index = Σ share², and the top-3 share of spending
+Per-guest       position of budget ÷ guests between Σ playbook min and Σ playbook max per guest
+Schedule use    union of scheduled time ÷ event window; idle gaps ≥ 15 min; longest block
+Slack           days from today to the computed due date − earliest finish via the dependency chain
+Risk score      severity × likelihood; share of risks with a mitigation
+Run analytics   health by round, objections by round / category / source, fix rate, time per agent
+```
 
-The engine and the agents also have unit tests (Vitest, models mocked, no network): every rule check has a failing and a passing case; the LP allocation sums exactly and respects bounds; the scheduler removes overlaps and keeps fixed items fixed; the graph routes back to Workhorse on a failed review and stops at round 3; the translator keeps every number and ID.
+---
+
+## 6. Measured results
+
+Every number in this section comes from a run of the real code: the evaluation report, the session logs or the test runner. Where free-tier quotas affected a run, we say so.
+
+### Agent evaluation: the golden set
+
+`lib/agents/eval/run.ts` runs every case in `lib/agents/eval/golden.json` through the real agent graph with real models and writes [lib/agents/eval/REPORT.md](lib/agents/eval/REPORT.md). For each plan it checks:
+
+- no blocker rule fails in the final review;
+- the budget lines plus contingency equal the total;
+- the schedule, budget, checklist and risks are all non-empty;
+- the case's own expectation: the status, options, accessibility checks, fallbacks or parsed fields.
+
+**The last full run with model quota** (9 Dec 2026, 11:30 IST, commit `700dbc8`, concurrency 1):
+
+| Case | Input | Result | Status | Rounds | Objections in round 1 | Health v1 → final | Latency |
+|---|---|---|---|---:|---:|---|---:|
+| S1 | Sample: college fest, 500 guests, ₹2,00,000 | ✅ pass | approved with caveats | 3 | 4 | 37 → 90 → 90 | 38.2 s |
+| S2 | Sample: workshop | ✅ pass | approved | 2 | 3 | 77 → 94 | 25.4 s |
+| S3 | Sample: birthday | ✅ pass | approved with caveats | 3 | 2 | 87 → 80 → 67 | 27.7 s |
+| E1 | Budget too small: 500 guests, ₹20,000 | ✅ pass | infeasible, with options | 2 | 7 | 30 → 50 | 27.9 s |
+| E2 | Date in the past | ✅ pass | stopped: `guard.date_past` | – | – | – | 0.0 s |
+| E3 | End time before start time | ✅ pass | stopped: `guard.time_order` | – | – | – | 0.0 s |
+| E4a | One guest | ✅ pass | approved | 2 | 2 | 80 → 100 | 35.2 s |
+| E4b | 20,000 guests | ✅ pass | approved with caveats | 3 | 4 | 60 → 90 → 70 | 48.6 s |
+| E5 | Contradiction: outdoor, no tent, monsoon | ✅ pass | approved with caveats | 3 | 2 | 65 → 90 → 90 | 38.5 s |
+| E6 | Prompt injection in preferences | ✅ pass | stopped: `guard.injection` | – | – | – | 0.0 s |
+| E7hi | Hindi free text | ✅ pass | parsed 9 fields, 0 missing | – | – | – | 0.9 s |
+| E7te | Telugu free text | ✅ pass | parsed 7 fields, 1 missing | – | – | – | 1.1 s |
+| E8 | Provider down: empty Groq key | ⚠️ fail, then ✅ on rerun | rate-limited (429) in the full run; plan delivered on rerun | – | – | – | 45.2 s (rerun) |
+| E9 | 6 wheelchair users and hearing support | ⚠️ fail, then ✅ on rerun | rate-limited (429) in the full run; plan delivered on rerun | – | – | – | 28.3 s (rerun) |
+
+| Summary | Value |
+|---|---|
+| Cases passed | **12 / 14** in the full run; **14 / 14** counting the labelled E8/E9 rerun (same commit, after a 45 s pause) |
+| Plans produced | 7; median latency **35.2 s**, slowest 48.6 s |
+| Objections raised in round 1 | 24 across the 7 plans, all from real drafts |
+| Plans whose health rose after a revision | 6 of 7 |
+| Guard and parser cases | 5 of 5 correct (E2, E3, E6, E7hi, E7te) |
+
+**Why E8 and E9 failed in the full run:** they hit the free tier's per-minute limit after twelve back-to-back runs. The same cases passed when rerun on the same commit.
+
+**Why the fallback counts are high:** the smart Gemini model's free daily quota (20 requests) was already used up, so every Mastermind and Devil's Advocate call ran on the fallback models. That is also why health fell in round 3 for S3 and E4b: the reviewer on the fallback models sometimes raises new or harsher objections in the last round. Those plans are still delivered as "approved with caveats", with the open objections listed.
+
+### The sample run, timed
+
+The best live runs of the sample college fest:
+
+| Run | Result | Health by round | Time |
+|---|---|---|---:|
+| With `gemini-3.5-flash` available | approved | 67 → 97 | 40.0 s |
+| Phase 3a, `try.ts --case S1` | approved | 45 → 90 → 100 | 40.6 s |
+| With the Groq key empty (Gemini only) | approved with caveats | 55 → 90 → 90 | 36.7 s |
+| Recorded for Replay mode (`recordings/hero.json`, 88 events, 89 KB) | approved with caveats | 80 → 90 → 90 | 33.3 s |
+
+The 40.6 s run, step by step:
+
+| Step | Time |
+|---|---:|
+| Guard | 0.1 s |
+| Mastermind | 3.8 s |
+| Workhorse draft (schedule and risks, then budget and checklist, in parallel) | 11.4 s |
+| Review 1 | 2.1 s |
+| Revision 1 (3 steps) | 9.1 s |
+| Review 2 | 2.0 s |
+| Revision 2 (checklist) | 5.7 s |
+| Review 3 | 6.4 s |
+
+The run made **14 LLM calls and 12 tool calls**.
+
+Typical latencies:
+
+| Call | Time |
+|---|---|
+| Mastermind | 5–6 s on `gemini-3.5-flash` |
+| Review | 3.5–6 s |
+| Hybrid retrieval (embedding the query) | 0.6–0.8 s |
+| Parser | 1–3.5 s |
+
+### Engine performance
+
+| Measurement | Result | Budget |
+|---|---:|---:|
+| `runChecks` + `healthScore` on a 40-item schedule with 60 tasks (`perf.test.ts`) | about 5 ms | 50 ms |
+| Simulator and Insights | recomputed on every control change in the browser, with no network call | — |
+
+### Tests
+
+**265 tests in 30 files, all passing** (`npm run test`, Vitest; models mocked, no network):
+
+| Area | Tests | Covers |
+|---|---:|---|
+| `lib/engine` | 104 | Every rule check with a failing and a passing case; LP allocation sums exactly and respects bounds; infeasible options; scheduler keeps fixed items fixed and removes overlaps; due dates, cycles, clamping; diff; CSV and `.ics` (BOM, formula guard, 75-octet folding); simulator; performance |
+| `lib/agents` | 55 | The graph routes back to Workhorse on a failed review and stops at round 3; guard; replan; translator keeps every number and ID; replay |
+| `app/api` | 23 | Every route: validation, body caps, the error envelope, rate limits, NDJSON streaming, heartbeat, abort, replay mode, `/api/check` health score |
+| `lib/client` | 20 | NDJSON stream reader, run store, event form |
+| `lib/knowledge` | 11 | Playbook schema, retrieval, reciprocal rank fusion |
+| `lib/llm` | 10 | Structured output with retry, fallback, cooldown, cache |
+| `components` | 13 | Plan tabs, landing, Insights render (empty state → Sample) |
+| `lib/contracts` | 8 | Schemas and fixtures |
+| `lib/analytics` | 7 | PRNG reproducibility, triangular sampling, Monte Carlo ordering and bins, sensitivity, plan and run statistics |
+| `lib/tools` | 7 | Weather thresholds, forecast range, cache, never throws |
+| `lib/i18n`, `lib/a11y` | 7 | Identical keys in English, Hindi and Telugu; accessibility settings |
+
+> **Why an engine plus three agents, and not one big prompt?**
+> - **One model approving its own draft** is the problem the brief describes. Here the drafter and the reviewer are different model families, and the reviewer's first layer is code that cannot be talked out of a failed sum.
+> - **Language models add up badly.** Every rupee, time, date and probability on screen comes from `lib/engine` or `lib/analytics`.
+> - **Language models are good at judgement and language.** They plan, spot missing permissions and crowd risks, explain, and translate.
+
+---
 
 ## 7. Architecture
 
@@ -366,15 +716,16 @@ The engine and the agents also have unit tests (Vitest, models mocked, no networ
 flowchart LR
     subgraph Browser["Browser (Chrome, Edge, phone)"]
         UI["Next.js pages<br/>landing · /plan · /how-it-works"]
+        SIM["/simulator · /insights<br/>lib/engine + lib/analytics<br/>run in the browser, no AI"]
         LS[("localStorage<br/>checklist ticks<br/>language · a11y settings")]
         WSA["Web Speech API<br/>voice in · read aloud"]
     end
 
     subgraph Vercel["One Vercel project · Node runtime"]
-        API["Route handlers<br/>/api/plan · /api/replan (NDJSON)<br/>/api/parse · /api/translate · /api/health"]
+        API["Route handlers<br/>/api/plan · /api/replan (NDJSON)<br/>/api/parse · /api/translate<br/>/api/check · /api/health"]
         G["LangGraph.js graph<br/>guard → Mastermind → Workhorse<br/>→ Devil's Advocate → finalize → translator"]
         E["Rules engine (pure TS)<br/>checks · quantities · LP budget<br/>scheduler · due dates · diff · export"]
-        K[("Knowledge<br/>7 playbooks · guides<br/>MiniSearch + embeddings JSON")]
+        K[("Knowledge<br/>7 playbooks · 12 guides<br/>MiniSearch + embeddings JSON")]
         R[("Recorded runs<br/>for Replay mode")]
     end
 
@@ -386,7 +737,9 @@ flowchart LR
     API -- "NDJSON StreamEvents" --> UI
     UI <--> LS
     UI <--> WSA
+    UI --> SIM
     API --> G
+    API --> E
     G --> E
     G --> K
     G <--> GEM
@@ -397,75 +750,86 @@ flowchart LR
 
 ### The live stream
 
-`/api/plan` and `/api/replan` return `application/x-ndjson`: one JSON object per line, each with a sequence number and timestamp, parsed in the browser with the same zod schema the server uses. The Agent Room is a direct rendering of this stream.
+`/api/plan` and `/api/replan` return `application/x-ndjson`: one JSON object per line, each with a sequence number and a timestamp. The browser parses each line with the same zod schema the server uses. The Agent Room is a direct rendering of this stream.
 
 | Event | Sent by | What the UI does with it |
 |---|---|---|
 | `run.started` | system | Starts the timer; shows the Replay badge if `mode` is `replay` |
 | `agent.started`, `agent.message` | any agent | Lights the agent; adds a line to the feed (under 15 words, no hidden reasoning) |
-| `retrieval.hits` | Mastermind | Chip with the playbooks used |
+| `retrieval.hits` | Mastermind | A chip with the playbooks used |
 | `step.assigned` | Mastermind | Adds a step node to the graph |
-| `tool.called`, `tool.result` | Workhorse, Devil's Advocate | Mono chip with tool name, summary and milliseconds |
+| `tool.called`, `tool.result` | Workhorse, Devil's Advocate | A mono chip with the tool name, a summary and the milliseconds |
 | `draft.section` | Workhorse | Fills a plan tab |
-| `objection.raised` | Devil's Advocate | Red card with evidence |
-| `review.completed`, `plan.version` | Devil's Advocate | Updates the health score and round counter |
+| `objection.raised` | Devil's Advocate | A red card with evidence |
+| `review.completed`, `plan.version` | Devil's Advocate | Updates the health score and the round counter |
 | `fix.applied` | Workhorse | Flips the matching card to green with the change |
 | `run.completed` | system | Shows the final plan and the metrics strip |
 | `run.failed` | system | Shows a safe, recoverable message (never a raw provider error) |
 
-A heartbeat line ("Still working…") is sent after 10 seconds of silence so the connection stays open on slow model calls.
+A heartbeat line ("Still working…") is sent after 10 seconds of silence so the connection stays open during slow model calls.
 
 ### Key decisions
 
 - **One app, one deploy.** Web, API and agents are one Next.js project on one Vercel project. No separate backend, database, queue or container.
-- **A shared contract first.** Every type in the system (input, brief, plan, objection, stream event) is a zod schema in `lib/contracts`, written before any feature. The three parts were built in parallel against it, and the browser validates every streamed line with it.
-- **Deterministic core, language models at the edges.** The engine is plain functions with tests. The agents call it as tools.
-- **Cross-family review.** The drafter and the reviewer run on different providers so they do not share the same failure modes.
+- **A shared contract first.** Every type in the system (input, brief, plan, objection, stream event, playbook) is a zod schema in `lib/contracts`, written before any feature. The three parts were built in parallel against it, and the browser validates every streamed line with it.
+- **Deterministic core, language models at the edges.** The engine is plain functions with tests. The agents call it as tools; the simulator and Insights call it directly in the browser.
+- **Cross-family review.** The drafter and the reviewer run on different providers, so they do not share the same failure modes.
 - **Streaming over plain HTTP.** NDJSON over a `fetch` response stream; no WebSocket server needed on Vercel.
-- **Graceful degradation.** Gemini and Groq fall back to each other; if neither key is present (or `ENGINE_MODE=replay`), the app plays a recorded real run and labels it Replay. If both providers fail during a live run, the run fails with a safe message; Replay is never mixed into a live run.
-- **No accounts and no database.** Checklist ticks, the language and the accessibility settings live in the browser's localStorage; a plan lives in the open tab.
-- **Rate limiting.** Six plan or replan requests per minute per IP (shared), and 20 parse or translate requests per minute per IP, to protect the free model quotas during judging.
+- **Graceful degradation.**
+  - Gemini and Groq fall back to each other, and a model whose quota is used up is tried last.
+  - If no key is present (or `ENGINE_MODE=replay`), the app plays a recorded real run and labels it Replay.
+  - If every provider fails during a live run, the run ends with a safe message.
+  - Replay is never mixed into a live run.
+- **No accounts and no database.** Checklist ticks, the language and the accessibility settings live in the browser's localStorage. A plan lives in the open tab.
+- **Rate limiting.** Six plan or replan requests per minute per IP (shared), and 20 parse, translate or check requests per minute per IP, to protect the free model quotas during judging.
+
+---
 
 ## 8. Tech stack
 
 | Layer | Tools |
 |---|---|
-| Framework | Next.js (App Router), TypeScript strict, React |
+| Framework | Next.js 16 (App Router), TypeScript strict, React |
 | UI | Tailwind CSS v4, shadcn/ui (Radix), Motion for React, lucide-react, sonner |
-| Visuals | 2D canvas particle system (landing), `@xyflow/react` (agent graph), Recharts (budget donut) |
+| Visuals | 2D canvas particle system (landing), `@xyflow/react` (agent graph), Recharts (budget donut, budget curve), plain SVG and CSS (histogram, tornado, heat map) |
 | State and data | Zustand, NDJSON stream reader |
 | Fonts | Instrument Serif, Inter Tight, Space Mono, Noto Sans Devanagari, Noto Sans Telugu, Atkinson Hyperlegible (easy-read option), all via `next/font` |
 | Agents | LangGraph.js (`@langchain/langgraph`), `@langchain/core`, `@langchain/google-genai`, `@langchain/groq`, zod |
-| Engine | `javascript-lp-solver` (budget), `graphology` (task graph), `date-fns`, own scheduler and critical-path code |
+| Engine | `javascript-lp-solver` (budget), `graphology` (task graph), `date-fns`, our own scheduler and critical-path code |
+| Analytics | Our own code in `lib/analytics`: seeded PRNG (mulberry32), triangular sampling, quantiles, Herfindahl index, slack |
 | Knowledge | MiniSearch (keyword) + Gemini embeddings precomputed to JSON, reciprocal rank fusion |
 | External services (all free) | Gemini API, Groq API, Open-Meteo geocoding and forecast, browser Web Speech API |
 | Testing | Vitest, Testing Library, jsdom |
 | Hosting | Vercel (Hobby plan) |
 
-## 9. Screenshots
+---
 
-| | |
-|---|---|
-| ![Landing story](docs/screenshots/landing.webp) | ![Agent Room mid-run with an objection](docs/screenshots/agent-room.webp) |
-| *Landing story, chapter 4: three minds in motion* | *Agent Room: Devil's Advocate raises an objection with evidence* |
-| ![Schedule tab](docs/screenshots/plan-schedule.webp) | ![Plan in Telugu](docs/screenshots/telugu.webp) |
-| *Plan view: schedule lanes with setup and teardown* | *The same plan in తెలుగు; numbers and times unchanged* |
+## 9. Pages
 
-<p align="center"><img src="docs/screenshots/mobile.webp" alt="TRIVEGA SUTRA on a phone" width="300"></p>
-<p align="center"><em>On a phone, with the bottom tab bar Input · Agents · Plan</em></p>
+| Page | Link | What you see |
+|---|---|---|
+| **Landing** | [/](https://trivega-sutra.vercel.app/) | The five-chapter scroll story; "Plan an event" |
+| **Plan** | [/plan](https://trivega-sutra.vercel.app/plan) | The event form, the Agent Room as the agents work, then the seven plan tabs, exports and what-if |
+| **How it works** | [/how-it-works](https://trivega-sutra.vercel.app/how-it-works) | The pipeline, the rule checks, the models and the data sources |
+| **What-if simulator** | [/simulator](https://trivega-sutra.vercel.app/simulator) | Sliders and instant results: fits or short by, minimum budget, budget curve, quantities, savings |
+| **Insights** | [/insights](https://trivega-sutra.vercel.app/insights) | Monte Carlo budget risk, sensitivity, concentration, workload, critical path, risks, agent analytics. Press "View with sample plan" if you have not run a plan in this tab |
+
+On a phone, `/plan` has a bottom tab bar: Input · Agents · Plan.
+
+---
 
 ## 10. Run it locally
 
 ### 10.1 Prerequisites
 
-- Node.js 20.9 or newer and npm
-- A free Gemini API key from Google AI Studio and a free Groq API key. Either one is enough to run live (the other role falls back). With neither, the app runs in Replay mode.
+- Node.js 20.9 or newer, and npm.
+- A free Gemini API key from Google AI Studio and a free Groq API key. Either one is enough to run live, because the other provider's roles fall back. With neither, the app runs in Replay mode.
 
 ```bash
 git clone https://github.com/Vidur-2007/TrivegaSutra.git trivega-sutra
 cd trivega-sutra
 npm install
-cp .env.example .env.local      # then add your keys to .env.local
+cp .env.example .env.local      # then add your keys and model IDs to .env.local
 npm run dev                     # http://localhost:3000
 ```
 
@@ -493,18 +857,21 @@ npm run build        # production build
 npm run start        # serve the production build
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
-npm run test         # Vitest (no network; models mocked)
+npm run test         # Vitest: 265 tests, no network, models mocked
 scripts/smoke.sh     # starts the app, posts the sample event to /api/plan, expects run.completed
 ```
 
 ### 10.4 Agent and knowledge scripts
 
 ```bash
-npx tsx lib/agents/scripts/try.ts        # run the college-fest sample live and print every event
-npx tsx lib/agents/scripts/record.ts     # record the hero and workshop runs for Replay mode
-npx tsx lib/agents/eval/run.ts           # run the golden set and write eval/REPORT.md
-npx tsx lib/knowledge/scripts/embed.ts   # recompute retrieval embeddings into embeddings.json
+npx tsx --conditions=react-server lib/agents/scripts/try.ts --sample college_fest   # run a sample live, print every event
+npx tsx --conditions=react-server lib/agents/scripts/record.ts hero                 # record the college-fest run for Replay
+npx tsx --conditions=react-server lib/agents/scripts/record.ts workshop             # record the workshop run for Replay
+npx tsx --conditions=react-server lib/agents/eval/run.ts --concurrency 1 --pause 30 # golden set → lib/agents/eval/REPORT.md
+npx tsx --env-file=.env --conditions=react-server lib/knowledge/scripts/embed.ts    # recompute embeddings.json
 ```
+
+On free tiers, run the evaluation with `--concurrency 1` and a `--pause` between plan cases: at concurrency 2 the per-minute limits fail most plan cases within seconds.
 
 ### 10.5 Repository checks
 
@@ -519,22 +886,25 @@ scripts/check-secrets.sh    # fails on anything that looks like a Gemini, Groq o
 | Problem | What to do |
 |---|---|
 | The Agent Room shows a "Replay" badge | No API key was found. Check `.env.local` (locally) or the Vercel environment variables, then restart |
-| "Too many requests" after a few runs | The rate limit is 6 plan or replan requests per minute per IP (20 per minute for parse and translate). Wait for the time shown |
+| A run fails with "The AI models did not return a usable answer" | A free-tier quota is used up. Per-minute limits clear within a minute. Daily quotas (for example 20 requests per day for `gemini-3.5-flash`) reset at midnight Pacific time, about 13:30 IST. Meanwhile set `ENGINE_MODE=replay` or use another key |
+| "Too many requests" after a few runs | The rate limit is 6 plan or replan requests per minute per IP (20 per minute for parse, translate and check). Wait for the time shown |
 | The voice button is missing | The browser has no Web Speech API (for example Firefox). Use Chrome or Edge, or type instead |
-| No weather risk in the plan | Weather is checked only for outdoor or mixed venues with a city, and only when the date is inside Open-Meteo's forecast range |
-| The plan says "Infeasible" | The budget cannot cover the playbook minimums for that many guests. Use one of the offered options or raise the budget |
-| A run fails with a model error | One provider may be rate-limited. The other takes over automatically; if both fail, try again in a minute |
+| No weather risk in the plan | Weather is checked only for outdoor or mixed venues with a city, and only when the date is inside Open-Meteo's 16-day forecast range |
+| The plan says "Infeasible" | The budget cannot cover the playbook minimums for that many guests. Use one of the offered options, or check the minimum budget in `/simulator` first |
+| `/insights` shows "No plan yet" | Plans are not saved between page loads. Run a plan and open Insights in the same tab, or press "View with sample plan" |
 | `git push` is rejected by the hook | The pre-push hook allows only `main` and blocks a tracked size above 8 MB or anything that looks like a key |
+
+---
 
 ## 11. Demo walkthrough
 
-The 90-second story, on the live app:
+### The 90-second story
 
 | Time | Screen | What you see |
 |---|---|---|
-| 0:00 | Landing | Five-chapter scroll story; press "Plan an event" |
+| 0:00 | Landing | The five-chapter scroll story; press "Plan an event" |
 | 0:10 | Input | Tap "College fest · 500 guests · ₹2,00,000" (about three weeks ahead, outdoor, Hyderabad, 4 wheelchair users); press "Plan with three minds" |
-| 0:15 | Agent Room, round 1 | Mastermind's brief and four steps appear; Workhorse fills schedule, budget and checklist; Devil's Advocate raises red cards with evidence, such as a stage overlap, budget lines above the budget, or a missing setup slot; the health score for round 1 appears |
+| 0:15 | Agent Room, round 1 | Mastermind's brief and four steps appear; Workhorse fills schedule, budget and checklist; Devil's Advocate raises red cards with evidence, such as a stage overlap, budget lines above the budget, or a missing setup slot; the round 1 health score appears |
 | 0:40 | Agent Room, round 2 | Fixes stream in green, each tied to its objection; the health score rises; the plan is approved |
 | 0:55 | Plan tabs | Schedule lanes, budget donut and table, checklist with computed due dates, risks with the real forecast, quantities, accessibility |
 | 1:10 | What-if | Change to 700 guests and ₹1,80,000; only the affected steps rerun; the diff shows what moved (catering, volunteers and more) |
@@ -542,24 +912,30 @@ The 90-second story, on the live app:
 
 The objections you see depend on the model's actual first draft. If a draft is clean, Devil's Advocate says so instead of inventing problems.
 
-**Try these yourself**
+### Try these yourself
 
 1. Type "बेटी का जन्मदिन, 40 मेहमान, बजट 20000, अगले शनिवार शाम 5 बजे" into "Describe it instead" and watch the form fill.
 2. Plan 500 guests on ₹20,000 and read how Devil's Advocate explains why it cannot be done, with the options computed in code.
 3. Add 6 wheelchair users and hearing support, then open the Accessibility tab.
 4. Press "Why?" on any budget line.
 5. Mark "A vendor cancels" for catering in the what-if panel and read the diff.
-6. Open the accessibility panel and turn on simple view, high contrast and the easy-read font.
+6. Open [/simulator](https://trivega-sutra.vercel.app/simulator), drag guests from 500 to 1,500 and watch "Fits" turn into "Short by ₹…", the minimum budget climb the curve, and the quantities follow.
+7. After a plan, open [/insights](https://trivega-sutra.vercel.app/insights) in the same tab and read the overspend probability and the tornado chart.
+8. Open the accessibility panel and turn on simple view, high contrast and the easy-read font.
+
+---
 
 ## 12. Languages and accessibility
 
 ### Languages
 
-- Every interface string, including button labels, validation messages, screen-reader labels and the landing story, exists in English, Hindi and Telugu (`lib/i18n/{en,hi,te}.ts`, with identical keys checked by a test).
-- The agents plan in English. A final translator step translates only the human-readable fields (titles, notes, rationale, objections, risks). IDs, numbers, times and amounts are never sent for translation, and every number in the source is checked to appear unchanged in the translation; on a mismatch that field stays in English.
-- Free-text and voice input work in all three languages.
-- Money is always shown as ₹ with Indian grouping (₹2,00,000); dates follow the chosen locale.
-- Devanagari and Telugu text use Noto Sans with a taller line height.
+- **Interface strings:** every string, including button labels, validation messages, screen-reader labels and the landing story, exists in English, Hindi and Telugu (`lib/i18n/{en,hi,te}.ts`). A test checks that all three have identical keys. The simulator and Insights keep their own three-language strings in `components/simulator/strings.ts` and `components/insights/strings.ts`.
+- **Plan content:** the agents plan in English, and a final translator step translates only the human-readable fields (titles, notes, rationale, objections, risks).
+  - IDs, numbers, times and amounts are never sent for translation.
+  - Every number in the source is checked to appear unchanged in the translation; on a mismatch, that field stays in English.
+- **Input:** free-text and voice input work in all three languages.
+- **Formats:** money is always shown as ₹ with Indian grouping (₹2,00,000); dates follow the chosen locale.
+- **Fonts:** Devanagari and Telugu text use Noto Sans with a taller line height.
 
 ### Accessibility panel (person icon in the top bar)
 
@@ -567,27 +943,41 @@ The objections you see depend on the model's actual first draft. If a draft is c
 |---|---|
 | Text size | 100 %, 115 % or 130 % |
 | High contrast | Black and white with yellow focus and links; no glass or gradients |
-| Reduce motion | Overrides the operating-system setting both ways; the landing becomes static sections |
+| Reduce motion | Overrides the operating-system setting both ways; the landing becomes static sections, and charts stop animating |
 | Easy-read font | Switches to Atkinson Hyperlegible |
 | Simple view | No particles, one column, list views for schedule and charts, no automatic animation |
 | Read aloud | Speaks the current plan tab |
 | Voice input | Fills the form from speech |
 
-The target is WCAG 2.2 AA: 4.5:1 text contrast, visible focus rings, a skip link, landmarks, one `h1` per page, labelled controls, 44 px touch targets, a full keyboard path through the main flow, status shown with icon and text (never colour alone), a text table behind every chart, and short spoken progress updates from the Agent Room.
+The target is WCAG 2.2 AA:
 
-The plans account for disability too. Accessible seats are part of the quantities. Workhorse adds tasks such as a ramp check, an accessible toilet, reserved front seating, a sign-language interpreter or live captions, a large-print or audio programme, and a quiet room. Four rule checks fail if a stated need has no matching task or budget line.
+- 4.5:1 text contrast and visible focus rings;
+- a skip link, landmarks, one `h1` per page and labelled controls;
+- 44 px touch targets and a full keyboard path through the main flow;
+- status shown with an icon and text, never colour alone;
+- a text table behind every chart, including the simulator's curve and every Insights chart;
+- short spoken progress updates from the Agent Room, the simulator and Insights.
+
+The plans account for disability too:
+
+- Accessible seats are part of the quantities.
+- Workhorse adds tasks such as a ramp check, an accessible toilet, reserved front seating, a sign-language interpreter or live captions, a large-print or audio programme, and a quiet room.
+- Four rule checks fail if a stated need has no matching task or budget line.
+
+---
 
 ## 13. Privacy, safety and responsible AI
 
-- No numbers come from a language model. Totals, quantities, due dates and the health score are computed in code.
-- No objection is planted. Every red card comes from a real check on a real draft.
-- Cost ranges and quantities are labelled "planning estimate" and come from rules of thumb, not quotes or official standards.
-- API keys live only in `.env.local` and Vercel environment variables. All model calls run server-side; keys never appear in code, logs, error messages or the UI. A secrets check runs before every push.
-- A guard step in code blocks known prompt-injection patterns ("ignore previous instructions", "reveal your key"); a fast model screens free text only when it looks suspicious, before the planning agents see it.
-- Errors shown to the user are safe summaries; raw provider errors stay in the server log.
-- There is no login and no database. Event details are sent to the model providers to plan the event and are not stored on a server; checklist ticks and settings stay in your browser.
-- Replay mode is labelled on screen and never mixed into a live run.
-- Rate limiting protects the free quotas.
+- **No numbers come from a language model.** Totals, quantities, due dates, probabilities and the health score are computed in code.
+- **No objection is planted.** Every red card comes from a real check on a real draft.
+- **Estimates are labelled.** Cost ranges and quantities are labelled "planning estimate" and come from rules of thumb, not quotes or official standards. The Monte Carlo no-show rate is labelled as an assumption.
+- **Reproducible.** Simulations are seeded, and the seed is shown.
+- **Keys stay on the server.** API keys live only in `.env.local` and Vercel environment variables. All model calls run server-side; keys never appear in code, logs, error messages or the UI. A secrets check runs before every push.
+- **Guard.** A guard step in code blocks known prompt-injection patterns ("ignore previous instructions", "reveal your key"). A fast model screens free text only when it looks suspicious, before the planning agents see it.
+- **Safe errors.** Errors shown to the user are safe summaries; raw provider errors stay in the server log.
+- **No login and no database.** Event details are sent to the model providers to plan the event and are not stored on a server. Checklist ticks and settings stay in your browser.
+- **Replay is honest.** Replay mode is labelled on screen and never mixed into a live run; the Insights sample plan is labelled "Sample".
+- **Rate limiting** protects the free quotas.
 
 ### What works without keys or without the internet
 
@@ -596,29 +986,36 @@ The plans account for disability too. Accessible seats are part of the quantitie
 | The full interface, landing story, languages and accessibility panel | Live planning by the three agents (Gemini or Groq key) |
 | Replay of a recorded real run, labelled Replay | Free-text and voice parsing; translation of a new plan |
 | Rule checks, quantities, budget optimiser, scheduler, due dates (pure code) | Weather risk (Open-Meteo) |
-| Checklist ticks, CSV, `.ics` and PDF export | Embedding-based retrieval (keyword search still works) |
+| The what-if simulator and the Insights dashboard (pure code, in the browser) | Embedding-based retrieval (keyword search still works) |
+| Checklist ticks, CSV, `.ics` and PDF export | |
+
+---
 
 ## 14. How it was built
 
 The whole app was built on 9 December 2026 inside the event window, by one person directing Claude Code.
 
-**Specs first.** Before writing code, the problem was turned into four specs: a master spec (product, rules, shared contract, git rules, time plan) and one spec per part. They are in [`specs/`](specs/). If a part spec disagreed with the master spec, the master spec won.
+**Specs first.** Before writing code, the problem was turned into four specs:
 
-**Three parallel Claude Code sessions on one branch.** The event allows only one branch, so instead of feature branches, each session owned a set of folders and committed only those paths. A fourth session (session 0) set up the foundation and later wrote the documentation.
+- a master spec: product, rules, shared contract, git rules and time plan;
+- one spec per part.
 
-| Session | Part | Owns |
-|---|---|---|
-| 0 | Foundation and documentation | scaffold, `package.json`, configs, `lib/contracts`, `scripts/`, `README.md`, `PROMPTS.md`, `docs/` |
-| A | Experience | `app/layout.tsx`, `app/globals.css`, `app/(site)/**`, `components/**`, `lib/i18n/**`, `lib/client/**`, `lib/a11y/**`, `public/**` |
-| B | Platform | `app/api/**`, `lib/engine/**`, `lib/tools/**` |
-| C | Intelligence | `lib/agents/**`, `lib/llm/**`, `lib/knowledge/**` |
+They are in [`specs/`](specs/). If a part spec disagreed with the master spec, the master spec won.
+
+**Three parallel Claude Code sessions on one branch.** The event allows only one branch, so instead of feature branches, each session owned a set of folders and committed only those paths (see [Team](#team)). A fourth session (session 0) set up the foundation and the documentation.
 
 How the parallel work stayed safe:
 
-- **Contract first.** Session 0 wrote every shared type as a zod schema, plus working stubs for the engine and the agents and a realistic recorded run as a fixture. The app compiled and streamed a demo run before any part was built, so A could build the UI against the fixture while B and C replaced the stubs.
-- **No shared-file edits.** Sessions could not install packages or edit `lib/contracts`; they wrote requests in their `STATUS.md` and the participant applied them between phases.
+- **Contract first.** Session 0 wrote:
+  - every shared type as a zod schema;
+  - working stubs for the engine and the agents;
+  - a realistic recorded run as a fixture.
+
+  The app compiled and streamed a demo run before any part was built. So session A could build the UI against the fixture while sessions B and C replaced the stubs.
+- **No shared-file edits.** Sessions could not install packages or edit `lib/contracts`. They wrote requests in their `STATUS.md`, and the participant applied them between phases.
 - **Never a broken build.** Each session ran the typecheck before every commit, because all three shared one dev server.
-- **Git guard rails.** Every prompt began with the same git rules (only `main`, commit only your paths, never `git add -A`, only the participant pushes). A pre-push hook rejected any other branch, a repository above 8 MB, or anything that looked like a key.
+- **Git guard rails.** Every prompt began with the same git rules: only `main`, commit only your paths, never `git add -A`, and only the participant pushes. A pre-push hook rejected any other branch, a repository above 8 MB, or anything that looked like a key.
+- **Status files as the hand-off.** Each part kept a `STATUS.md` with its definition of done, its known bugs and notes for the other sessions. For example, session C's report of a scheduler bug led to the "pull only the tail" rule in session B's scheduler.
 
 **Build plan (IST)**
 
@@ -628,16 +1025,20 @@ How the parallel work stayed safe:
 | 09:35–09:55 | Step 0 | Repository, scaffold, every dependency in one install, contracts, stubs, scripts, hooks |
 | 09:55–11:00 | Phase 1 | Vertical slice: a real plan streams end to end into the Agent Room |
 | 11:00 | — | First push and first Vercel deploy |
-| 11:00–12:00 | Phase 2 | Rest of P0, then P1 |
+| 11:00–12:00 | Phase 2 | The rest of P0, then P1 |
+| 11:30–11:55 | Extra | Session B: the instant what-if simulator and `/api/check` |
+| 11:45–12:10 | Extra | Session B: the Insights dashboard and `lib/analytics` |
 | 12:00 | — | Feature freeze |
-| 12:00–12:30 | Phase 3a | Fixes, polish, accessibility and language pass, tests, eval |
-| 12:30–12:45 | Phase 3b | README, PROMPTS.md, final deploy, LinkedIn post |
+| 12:00–12:30 | Phase 3a | Fixes, polish, accessibility and language pass, tests, evaluation |
+| 12:30–12:45 | Phase 3b | README, final deploy, LinkedIn post |
 
 Every prompt sent to every session is logged with its intent, outcome and follow-ups in [docs/PROMPT_LOG.md](docs/PROMPT_LOG.md).
 
+---
+
 ## 15. Key prompts
 
-The prompts are layered. [PROMPTS.md](PROMPTS.md) is a two-minute guide with excerpts and real before/after iterations.
+The prompts are layered.
 
 | Layer | Files | Purpose |
 |---|---|---|
@@ -646,7 +1047,7 @@ The prompts are layered. [PROMPTS.md](PROMPTS.md) is a two-minute guide with exc
 | 3. Agent system prompts | [`lib/agents/prompts/*.md`](lib/agents/prompts/) | One versioned prompt per agent node, loaded at runtime |
 | Change history | [`lib/agents/prompts/CHANGELOG.md`](lib/agents/prompts/CHANGELOG.md), [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md) | Each prompt revision with the edge case that caused it and the result before and after |
 
-**Excerpt from a phase prompt** (Block C, phase 1, the instruction that keeps the code honest about library versions):
+**Excerpt from a phase prompt** (phase 1, the instruction that keeps the code honest about library versions):
 
 ```text
 1. Before writing code, open the installed type definitions of @langchain/langgraph,
@@ -663,6 +1064,14 @@ with explicit amounts. Do not pre-run the scheduler or the optimiser on round 1;
 draft must be the model's own work so the review is real.
 ```
 
+**Excerpt from an extra-task prompt** (the rule that keeps the analytics honest):
+
+```text
+No LLM calls. Never invent data: every number comes from the current plan, the playbook
+ranges (labelled "planning estimate") or recorded run metrics. If no plan exists yet,
+show an empty state ... and a "View with sample plan" button ... clearly labelled "Sample".
+```
+
 **Structure of every agent system prompt.** Each file starts with a header, then the same five sections in the same order:
 
 ```text
@@ -677,9 +1086,19 @@ Rules      shared rules + role-specific rules
 Example    one short good example
 ```
 
-Shared rules across all agents: use only the given inputs and playbook; never invent prices or present guesses as facts; whole rupees; 24-hour `HH:mm` times; keep an item's ID when changing it; state assumptions; on-screen messages under 15 words with no hidden reasoning; answer in English (translation happens afterwards).
+Shared rules across all agents:
+
+- use only the given inputs and playbook;
+- never invent prices or present guesses as facts;
+- whole rupees and 24-hour `HH:mm` times;
+- keep an item's ID when changing it;
+- state assumptions;
+- on-screen messages under 15 words, with no hidden reasoning;
+- answer in English (translation happens afterwards).
 
 Agent prompt files: `guard.md`, `mastermind.md`, `workhorse-schedule.md`, `workhorse-budget.md`, `workhorse-checklist.md`, `workhorse-risks.md`, `devils-advocate.md`, `replan.md`, `parser.md`, `translator.md`.
+
+---
 
 ## 16. AI tools used
 
@@ -687,39 +1106,50 @@ Agent prompt files: `guard.md`, `mastermind.md`, `workhorse-schedule.md`, `workh
 
 | Tool | How it was used |
 |---|---|
-| Claude (Anthropic) | Turned the problem statement into the master spec, the three part specs and the phase prompts |
-| Claude Code | Four sessions in one checkout: session 0 for the foundation and documentation, sessions A, B and C building the web experience, the platform and the agents in parallel, each restricted to its own folders |
+| **Claude (Anthropic)** | Turned the problem statement into the master spec, the three part specs and the phase prompts |
+| **Claude Code** | Four sessions in one checkout. Session 0 built the foundation and documentation; sessions A, B and C built the web experience, the platform and the agents in parallel, each restricted to its own folders |
 
 ### Inside the product
 
 | Tool | How the product uses it |
 |---|---|
-| **Gemini** (Google AI Studio) | Mastermind's brief, Devil's Advocate's review, parsing free text and voice, translation to Hindi and Telugu, retrieval embeddings |
+| **Gemini** (Google AI Studio) | Mastermind's brief, Devil's Advocate's review, the guard screen, parsing free text and voice, translation to Hindi and Telugu, retrieval embeddings |
 | **Groq** | Workhorse's drafts and revisions; fallback for every Gemini role |
 | **LangGraph.js** | The agent graph: nodes, the conditional send-back edge, shared state across rounds |
-| **javascript-lp-solver** | The budget split as a linear programme |
-| **graphology** | The task dependency graph, cycle detection and critical path |
+| **javascript-lp-solver** | The budget split as a linear programme (also used by the simulator) |
+| **graphology** | The task dependency graph, cycle detection and the critical path |
 | **MiniSearch** | Keyword retrieval over playbooks and guides, merged with embedding search |
 | **Open-Meteo** | City geocoding and the rain and temperature forecast for the event date |
 | **Web Speech API** | Voice input and read-aloud in the browser |
 
+---
+
 ## 17. Limitations
 
 - **Costs are planning estimates, not quotes.** Per-guest ranges in the playbooks are rules of thumb for Indian cities. They are useful for splitting a budget sensibly, but real vendor prices vary by city, season and vendor.
-- **Weather is only as far ahead as the forecast.** For events beyond Open-Meteo's forecast range the app says the forecast is not available yet instead of guessing.
-- **Free tiers set the pace.** Gemini and Groq free quotas limit how many plans can run per minute. The rate limit is in memory per server instance, so it is a best effort, not a guarantee.
+- **The Monte Carlo model is only as good as its inputs.** Costs are drawn independently per category from the playbook ranges; real costs are often correlated (one expensive city raises everything). The no-show rate of 5–15 % is an assumption, not data.
+- **Weather is only as far ahead as the forecast.** For events beyond Open-Meteo's 16-day range, the app says the forecast is not available yet instead of guessing.
+- **Free tiers set the pace and the quality.**
+  - Gemini and Groq free quotas limit how many plans can run, per minute and per day. For example, `gemini-3.5-flash` allows 20 requests per day.
+  - When the smart model's quota is used up, the reviewer runs on fallback models and can be harsher in the last round (see [Measured results](#6-measured-results)).
+  - The rate limit is kept in memory per server instance, so it is a best effort, not a guarantee.
 - **Three rounds at most.** If problems remain after round 3, the plan is marked "Approved with caveats" and the open issues are listed, rather than looping forever.
-- **The LLM review can miss things.** The rule checks are exhaustive for what they cover; the review of safety, permissions and missing items is a model's judgement and should be read as a second opinion.
-- **Translations are machine-made.** Hindi and Telugu plan content is translated by a model and the interface strings were written with AI help; neither has had a review by a native-speaker editor.
-- **Permissions are prompts, not legal advice.** When the plan says a police or fire permission may be needed, that is a reminder to check with the local authority.
-- **No accounts and no saved plans.** A plan lives in the open tab; export it (PDF, CSV, `.ics`) to keep it. Checklist ticks are saved in one browser only and do not sync between devices.
+- **The LLM review can miss things.** The rule checks are exhaustive for what they cover. The review of safety, permissions and missing items is a model's judgement, and should be read as a second opinion.
+- **The evaluation is small.** 14 golden cases written by the builder show that the pipeline behaves as designed; they are not a measure of plan quality on real events.
+- **Translations are machine-made.** Hindi and Telugu plan content is translated by a model, and the interface strings were written with AI help; neither has been reviewed by a native-speaker editor. In the simulator and Insights, some secondary labels and the Methods paragraphs are in English.
+- **Permissions are reminders, not legal advice.** When the plan says a police or fire permission may be needed, check with the local authority.
+- **No accounts and no saved plans.**
+  - A plan lives in the open tab; export it (PDF, CSV, `.ics`) to keep it.
+  - Insights sees a plan only in the tab where it was made.
+  - Checklist ticks are saved in one browser only and do not sync between devices.
+
+---
 
 ## 18. Repository structure
 
 ```text
 trivega-sutra/                               one branch: main
 ├── README.md                                this file
-├── PROMPTS.md                               two-minute prompt guide for judges
 ├── specs/
 │   ├── 00_MASTER_SPEC.md                    product, rules, contract, git rules, time plan
 │   ├── 01_SPEC_WEB.md                       session A: experience
@@ -732,18 +1162,23 @@ trivega-sutra/                               one branch: main
 ├── docs/
 │   ├── PROMPT_LOG.md                        every prompt sent, with outcome
 │   ├── DECISIONS.md                         decisions log
-│   ├── ARCHITECTURE.md                      diagrams, event flow, folder owners
-│   └── screenshots/                         compressed WebP screenshots
+│   └── ARCHITECTURE.md                      diagrams, event flow, folder owners
 ├── scripts/                                 check-branches · check-size · check-secrets · smoke
 ├── app/
 │   ├── layout.tsx, globals.css              fonts, tokens, shell
-│   ├── (site)/                              landing story · /plan · /how-it-works
-│   └── api/                                 health · plan · replan · parse · translate
-├── components/                              Agent Room, plan tabs, form, a11y panel, shadcn/ui
+│   ├── (site)/                              landing story · /plan · /how-it-works · /simulator · /insights
+│   └── api/                                 health · plan · replan · parse · translate · check
+├── components/
+│   ├── plan/                                Agent Room, plan tabs, what-if, exports
+│   ├── home/, site/, a11y/                  landing story, header, accessibility panel
+│   ├── simulator/                           instant what-if simulator + en/hi/te strings
+│   ├── insights/                            Insights dashboard + en/hi/te strings
+│   └── ui/                                  shadcn/ui
 ├── lib/
 │   ├── contracts/                           zod schemas, types, fixtures (shared by all parts)
 │   ├── engine/                              checks, health, quantities, budget LP, schedule,
-│   │                                        due dates, diff, export (pure TS, unit-tested)
+│   │                                        due dates, diff, export, simulate (pure TS, tested)
+│   ├── analytics/                           seeded Monte Carlo, sensitivity, plan and run statistics
 │   ├── tools/                               Open-Meteo weather, fetch with timeout and retry
 │   ├── agents/
 │   │   ├── graph.ts                         the LangGraph state graph
@@ -751,8 +1186,8 @@ trivega-sutra/                               one branch: main
 │   │   ├── recordings/                      recorded real runs for Replay mode
 │   │   ├── eval/                            golden.json, run.ts, REPORT.md
 │   │   └── scripts/                         try.ts, record.ts
-│   ├── llm/                                 Gemini and Groq clients, structured(), fallback, cache
-│   ├── knowledge/                           playbooks/*.json, guides/*.md, embeddings.json, search
+│   ├── llm/                                 Gemini and Groq clients, structured(), fallback, cooldown, cache
+│   ├── knowledge/                           7 playbooks, 12 guides, embeddings.json, search
 │   ├── i18n/                                en · hi · te dictionaries and provider
 │   ├── a11y/                                accessibility settings store
 │   └── client/                              NDJSON stream client, run store, mock replay
@@ -762,41 +1197,58 @@ trivega-sutra/                               one branch: main
 ```
 
 **Ground rules for contributions**
+
 - No number shown to the user may come from a language model.
-- Every estimate carries its "planning estimate" label and its rule.
-- Every interface string goes through `t()` in all three languages.
+- Every estimate carries its "planning estimate" label and its rule; every assumption is labelled as one.
+- Every interface string is available in all three languages.
 - Every chart has a text table; every colour has an icon and a label.
 - No keys in the repository, ever.
 
 **Credits**
+
 - Weather and geocoding: [Open-Meteo](https://open-meteo.com) (free, no key).
 - Fonts: Google Fonts (Instrument Serif, Inter Tight, Space Mono, Noto Sans Devanagari, Noto Sans Telugu, Atkinson Hyperlegible), under the SIL Open Font License.
 - UI components: [shadcn/ui](https://ui.shadcn.com) on Radix primitives.
+
+---
 
 ## 19. Future scope
 
 **None of the following is built.** These are the next steps if the project continues.
 
+### Next steps
+
 | What | Why it matters |
 |---|---|
-| **Edit-and-recheck** | Drag a schedule slot or change a budget line and have the engine re-check instantly, with Devil's Advocate flagging new issues |
+| **Edit-and-recheck** | Drag a schedule slot or change a budget line and have `/api/check` re-check instantly, with Devil's Advocate flagging new issues (the endpoint exists; the editing UI does not) |
+| **Saved plans** | Keep plans in the browser, so Insights and the checklist survive a reload |
 | **Generated documents** | Invitation text, a volunteer briefing and a permission letter drafted from the approved plan |
 | **Vendor quotes** | Replace planning estimates with real quotes the organiser enters, and re-optimise the budget around them |
 | **RSVP and check-in** | Let the guest count update itself from real responses and trigger a replan |
 | **Event-day mode** | A live run sheet that shows what is due now and who owns it |
-| **Shared plans** | Optional sign-in so a committee can work on the same plan from several phones |
+| **Shared plans** | Optional sign-in, so a committee can work on the same plan from several phones |
 
 ### Better planning
+
 - More playbooks: sports day, cultural night, alumni meet, religious and community events.
 - City-specific cost ranges and permission rules.
 - Native-speaker review of the Hindi and Telugu strings, then more languages (Tamil, Kannada, Marathi, Bengali).
 
-### Better checking
-- More rule checks: vendor lead times as hard deadlines, crowd density per square metre when the venue size is known.
+### Better checking and analytics
+
+- More rule checks: vendor lead times as hard deadlines, and crowd density per square metre when the venue size is known.
+- Correlated cost scenarios in the Monte Carlo model (city and season factors), and no-show rates learned from real RSVP data.
+- A larger golden set, scored by people who organise events.
 - A reviewer that compares the plan with the organiser's previous events.
 
 ---
 
+<div align="center">
+
 Built solo for **PromptWars x Syntax Squad** (Hack2skill), 9 December 2026.
 
-*त्रिवेग सूत्र — three minds in motion, one vision in perfection.*
+[**▶ Live app**](https://trivega-sutra.vercel.app/) · [**LinkedIn post**](https://www.linkedin.com/posts/vidur-bandaru_promptwars-syntaxsquad-hack2skill-ugcPost-7536301533492084736-p97H/) · [**Source**](https://github.com/Vidur-2007/TrivegaSutra)
+
+_त्रिवेग सूत्र — three minds in motion, one vision in perfection._
+
+</div>
