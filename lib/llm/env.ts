@@ -52,13 +52,6 @@ export function isConfigured(ref: ModelRef): boolean {
   return apiKey(ref.provider) !== "" && modelId(ref.slot) !== "";
 }
 
-export function providerStatus(): Record<Provider, "configured" | "missing"> {
-  return {
-    gemini: apiKey("gemini") ? "configured" : "missing",
-    groq: apiKey("groq") ? "configured" : "missing",
-  };
-}
-
 /** True when at least one model of any role can run. */
 export function anyProviderConfigured(): boolean {
   return Object.values(ROUTES).some((route) => route.some(isConfigured));
