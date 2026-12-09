@@ -16,6 +16,7 @@ import { AccessibilityTab } from "./AccessibilityTab";
 import { ChangesTab } from "./ChangesTab";
 import { useReplan } from "./useReplan";
 import { ExportBar } from "./ExportBar";
+import { PlanEmpty } from "./PlanEmpty";
 import { useAutoTranslate } from "./useAutoTranslate";
 
 const TABS = ["schedule", "budget", "checklist", "risks", "quantities", "accessibility", "changes"] as const;
@@ -132,7 +133,7 @@ export function PlanView({ input, children }: { input: EventInputDraft | null; c
       {plan && <ExportBar plan={plan} />}
 
       {!hasAny ? (
-        <p className="rounded-2xl border border-dashed border-paper-border p-6 text-muted-ink">{t("plan.empty")}</p>
+        <PlanEmpty />
       ) : (
         <Tabs value={tab} onValueChange={(v) => setTab(v as PlanTab)} className="gap-4">
           <div className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
