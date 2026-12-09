@@ -12,6 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DataSourceBar, type DataSource } from "@/components/site/DataSourceBar";
 import { insT, type InsKey } from "./strings";
 
 const RUNS = 2000;
@@ -56,16 +57,15 @@ export function Insights({ playbooks }: { playbooks: Partial<Record<string, Play
   const livePlan = useRunStore((s) => s.plan);
   const liveEvents = useRunStore((s) => s.events);
   const liveMetrics = useRunStore((s) => s.metrics);
-  const [useSample, setUseSample] = useState(false);
+  const [choice, setChoice] = useState<DataSource>("sample");
 
-  const source = livePlan
-    ? { plan: livePlan, events: liveEvents, metrics: liveMetrics ?? livePlan.metrics ?? null, sample: false }
-    : useSample
-      ? { plan: fixtureRun.plan, events: fixtureRun.events, metrics: fixtureRun.plan.metrics ?? null, sample: true }
-      : null;
+  // sample data by default; the organiser's own plan only when they ask for it
+  const source =
+    choice === "mine" && livePlan
+      ? { plan: livePlan, events: liveEvents, metrics: liveMetrics ?? livePlan.metrics ?? null, sample: false }
+      : { plan: fixtureRun.plan, events: fixtureRun.events, metrics: fixtureRun.plan.metrics ?? null, sample: true };
 
   const data = useMemo(() => {
-    if (!source) return null;
     const pb = (playbooks[source.plan.input.eventType] ?? playbooks.generic) as Playbook;
     return {
       mc: monteCarloBudget(source.plan, pb, RUNS, SEED),
@@ -74,25 +74,8 @@ export function Insights({ playbooks }: { playbooks: Partial<Record<string, Play
       rs: runStats(source.plan, source.events, source.metrics),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source?.plan, source?.events, source?.metrics, playbooks]);
+  }, [source.plan, source.events, source.metrics, playbooks]);
 
-  if (!source || !data) {
-    return (
-      <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-6">
-        <h1 className="font-serif text-3xl text-ivory sm:text-4xl">{t("title")}</h1>
-        <Card className="mt-6">
-          <CardContent className="space-y-3 pt-6">
-            <h2 className="text-lg font-semibold text-ink">{t("emptyTitle")}</h2>
-            <p className="text-muted-ink">{t("emptyBody")}</p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild className="h-11"><Link href="/plan">{t("goPlan")}</Link></Button>
-              <Button variant="outline" className="h-11" onClick={() => setUseSample(true)}>{t("viewSample")}</Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   const { plan } = source;
   const { mc, sens, ps, rs } = data;
@@ -129,7 +112,12 @@ export function Insights({ playbooks }: { playbooks: Partial<Record<string, Play
         {t("title")} {source.sample && <span className="ml-2 rounded-full bg-[#F2A33A] px-3 py-1 align-middle font-sans text-sm text-[#1A1A1A]">{t("sample")}</span>}
       </h1>
       <p className="mt-2 max-w-2xl text-ivory/90">{t("intro")}</p>
-      {source.sample && <p className="mt-1 text-sm text-mist">{t("sampleNote")}</p>}
+      <DataSourceBar
+        source={source.sample ? "sample" : "mine"}
+        hasMine={livePlan !== null}
+        onChange={setChoice}
+        labels={{ sampleNote: t("sampleNote"), mineNote: t("mineNote"), useMine: t("useMine"), useSample: t("useSample"), tryReal: t("tryReal") }}
+      />
       <p className="sr-only" aria-live="polite">{fitSentence}</p>
 
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

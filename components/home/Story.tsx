@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { TourButton } from "@/components/tour/Tour";
 import { StoryScrub } from "./story/StoryScrub";
 import { StoryStatic } from "./story/StoryStatic";
 
@@ -26,6 +27,7 @@ function Outro() {
           <Link href="/how-it-works" className="pill border border-white/20 text-ivory hover:bg-white/8">
             {t("home.cta.how")}
           </Link>
+          <TourButton />
         </div>
         <dl className="mx-auto mt-14 grid max-w-lg grid-cols-3 gap-3">
           {[

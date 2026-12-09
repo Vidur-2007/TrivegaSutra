@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   Briefcase,
   Cake,
@@ -21,6 +21,7 @@ import { useLang, useT } from "@/lib/i18n";
 import type { DictKey } from "@/lib/i18n/en";
 import { EMPTY_FORM, FIELD_LABEL, fromEventInput, mergeParsed, toEventInput, validateForm, type FormErrors, type FormField, type FormValues } from "@/lib/client/eventForm";
 import { DescribeIt } from "./DescribeIt";
+import { onTourAction } from "@/lib/client/tour";
 import { formatINR, groupDigits, todayYmd } from "@/lib/client/format";
 
 const TYPES: { value: EventType; icon: LucideIcon }[] = [
@@ -132,6 +133,21 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
     setFilled(new Set());
     setMissing(null);
   };
+
+  // The guided tour fills the college-fest sample.
+  useEffect(
+    () =>
+      onTourAction((a) => {
+        if (a !== "sample") return;
+        const sample = makeSampleInputs().college_fest;
+        setV(fromEventInput(sample));
+        setErrors({});
+        setMore(Boolean(sample.city || sample.preferences));
+        setFilled(new Set());
+        setMissing(null);
+      }),
+    [],
+  );
 
   const onParsed = (r: ParseResult) => {
     const { values, filled: got } = mergeParsed(v, r.input);

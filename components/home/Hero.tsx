@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { TourButton } from "@/components/tour/Tour";
 import { AgentOrbit } from "./AgentOrbit";
 
 const reveal = (delay: number) => ({
@@ -38,6 +39,7 @@ export function Hero() {
             <Link href="/how-it-works" className="pill border border-white/20 text-ivory hover:bg-white/8">
               {t("home.cta.how")}
             </Link>
+            <TourButton />
           </motion.div>
           <motion.dl {...reveal(0.38)} className="mt-12 grid max-w-lg grid-cols-3 gap-4">
             {[

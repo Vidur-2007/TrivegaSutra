@@ -6,6 +6,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { AlertTriangle, ArrowDown, ArrowRight, ChevronsDown } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { TourButton } from "@/components/tour/Tour";
 import type { DictKey } from "@/lib/i18n/en";
 import { formatINR, formatNumber } from "@/lib/client/format";
 import { useReducedMotion } from "@/components/site/Providers";
@@ -114,6 +115,7 @@ export function StoryScrub() {
               <Link href="/how-it-works" className="pill border border-white/20 text-ivory hover:bg-white/8">
                 {t("home.cta.how")}
               </Link>
+              <TourButton />
             </div>
           </div>
         </Layer>

@@ -14,11 +14,23 @@ const isAbort = (err: unknown) => err instanceof DOMException && err.name === "A
  * If the API is not reachable (endpoint missing, server down), replays the recorded demo run
  * and marks the run source as "fallback" so the UI labels it honestly.
  */
-export async function startPlanRun(input: EventInputDraft, opts: { onFallback?: () => void } = {}) {
+export async function startPlanRun(input: EventInputDraft, opts: { onFallback?: () => void; demo?: boolean } = {}) {
   controller?.abort();
   const ctrl = new AbortController();
   controller = ctrl;
   const store = useRunStore.getState();
+  if (opts.demo) {
+    // The guided tour replays the recorded sample run in the browser (labelled as a sample), so it never spends API quota.
+    store.start("mock");
+    try {
+      await mockStream((e) => useRunStore.getState().apply(e), ctrl.signal, 2.5);
+    } catch (e) {
+      if (!ctrl.signal.aborted && !isAbort(e)) useRunStore.getState().fail({ code: "client_error", message: String(e), recoverable: true });
+    } finally {
+      if (controller === ctrl) controller = null;
+    }
+    return;
+  }
   store.start(mocksEnabled() ? "mock" : "live");
   const apply = (e: Parameters<typeof store.apply>[0]) => useRunStore.getState().apply(e);
 

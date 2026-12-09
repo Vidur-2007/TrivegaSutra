@@ -11,6 +11,7 @@ import { useRunStore } from "@/lib/client/runStore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { DataSourceBar, type DataSource } from "@/components/site/DataSourceBar";
 
 const box = "rounded-xl border border-border bg-card p-4 text-ink";
 const lbl = "mb-1 block text-sm font-medium text-ink";
@@ -39,8 +40,10 @@ function Bar({ pct }: { pct: number }) {
 
 export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playbook>> }) {
   const livePlan = useRunStore((s) => s.plan);
-  const [useSample, setUseSample] = useState(false);
-  const plan: Plan | null = livePlan ?? (useSample ? fixtureRun.plan : null);
+  const [choice, setChoice] = useState<DataSource>("sample");
+  // sample data by default; the organiser's own plan only when they ask for it
+  const sample = !(choice === "mine" && livePlan);
+  const plan: Plan | null = sample ? fixtureRun.plan : livePlan;
 
   const [done, setDone] = useState<Set<string>>(new Set());
   const [today, setToday] = useState(todayYmd());
@@ -67,20 +70,14 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
     return { leaks: I.budgetLeaks(plan), a11y: I.accessibilityIntel(plan), evidence: I.quantityEvidence(plan), green: I.sustainability(plan, pb), crowd: I.crowdBySlot(plan) };
   }, [plan, pb]);
 
-  if (!plan || !pb || !memo) {
-    return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-        <h1 className="font-serif text-3xl text-ivory sm:text-4xl">Event Intelligence Suite</h1>
-        <div className={`${box} mt-6 space-y-3`}>
-          <p>No plan yet. Plan an event first, or explore the suite with the sample plan.</p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild className="h-11"><Link href="/plan">Plan an event</Link></Button>
-            <Button variant="outline" className="h-11" onClick={() => setUseSample(true)}>Explore with sample plan</Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (!plan || !pb || !memo) return null; // the sample plan and a playbook are always bundled
+
+  const switchSource = (next: DataSource) => {
+    // ticks and actuals belong to the plan they were entered on
+    setChoice(next);
+    setDone(new Set());
+    setActual({});
+  };
 
   const ready = I.readiness(plan, done);
   const auto = I.autopilot(plan, today, done);
@@ -100,11 +97,17 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
   return (
     <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-6">
       <h1 className="font-serif text-3xl text-ivory sm:text-4xl">
-        Event Intelligence Suite {!livePlan && <span className="ml-2 rounded-full bg-[#F2A33A] px-3 py-1 align-middle font-sans text-sm text-[#1A1A1A]">Sample</span>}
+        Event Intelligence Suite {sample && <span className="ml-2 rounded-full bg-[#F2A33A] px-3 py-1 align-middle font-sans text-sm text-[#1A1A1A]">Sample</span>}
       </h1>
       <p className="mt-2 max-w-3xl text-ivory/90">
         24 event-intelligence tools around one plan, in partial form. Everything is computed in code from the plan, the playbook (planning estimates) or what you type in. No AI calls and no invented data; assumptions are labelled.
       </p>
+      <DataSourceBar
+        source={sample ? "sample" : "mine"}
+        hasMine={livePlan !== null}
+        onChange={switchSource}
+        labels={{ sampleNote: "Showing sample data. Try it with a real event of your own.", mineNote: "Showing your own plan.", useMine: "Use my plan", useSample: "Back to sample data", tryReal: "Plan a real event" }}
+      />
       <p className="sr-only" aria-live="polite">Readiness {ready.score} of 100. Check-in wait about {queue.waitMin} minutes with {counters} counters.</p>
 
       <h2 className="mt-8 text-lg font-semibold text-ivory">Before the event</h2>

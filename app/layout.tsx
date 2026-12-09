@@ -9,6 +9,7 @@ import {
 } from "next/font/google";
 import { Providers } from "@/components/site/Providers";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { Tour } from "@/components/tour/Tour";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SkipLink } from "@/components/site/SkipLink";
 import "./globals.css";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
+          <Tour />
         </Providers>
       </body>
     </html>

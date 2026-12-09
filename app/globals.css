@@ -381,3 +381,10 @@ html[data-contrast="high"] [class*="bg-mastermind/"] { background-color: #000 !i
 html[data-contrast="high"] .hatched { background-image: none !important; }
 html[data-contrast="high"] canvas.fx { display: none !important; }
 html[data-contrast="high"] *:focus-visible { outline: 3px solid #ffd400 !important; outline-offset: 2px; }
+
+/* guided tour: outline the element the current step is about */
+[data-tour-focus] {
+  outline: 2px solid var(--color-workhorse);
+  outline-offset: 6px;
+  border-radius: var(--radius-card);
+}

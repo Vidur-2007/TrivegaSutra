@@ -78,7 +78,7 @@ export function WhatIf() {
   const errId = `${id}-err`;
 
   return (
-    <section aria-labelledby={`${id}-title`} className="paper-card flex flex-col gap-3 rounded-2xl p-4 text-ink">
+    <section data-tour="whatif" aria-labelledby={`${id}-title`} className="paper-card flex flex-col gap-3 rounded-2xl p-4 text-ink">
       <h3 id={`${id}-title`} className="flex items-center gap-2 font-serif text-2xl">
         <FlaskConical aria-hidden className="size-5 text-mastermind-ink" />
         {t("whatif.title")}

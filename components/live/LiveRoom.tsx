@@ -12,6 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DataSourceBar, type DataSource } from "@/components/site/DataSourceBar";
 import { liveT, type LiveKey } from "./strings";
 
 const STATUSES: ItemStatus[] = ["planned", "in_progress", "done", "delayed", "blocked", "cancelled"];
@@ -32,12 +33,13 @@ export function LiveRoom({ playbooks }: { playbooks: Partial<Record<string, Play
   const t = (k: LiveKey, p?: Record<string, string | number>) => liveT(lang, k, p);
   const ids = useId();
   const livePlan = useRunStore((s) => s.plan);
-  const [useSample, setUseSample] = useState(false);
+  const [choice, setChoice] = useState<DataSource>("sample");
   const [working, setWorking] = useState<Plan | null>(null);
 
-  const basePlan = livePlan ?? (useSample ? fixtureRun.plan : null);
+  // sample data by default; the organiser's own plan only when they ask for it
+  const sample = !(choice === "mine" && livePlan);
+  const basePlan = sample ? fixtureRun.plan : livePlan;
   const plan = working ?? basePlan;
-  const sample = !livePlan && useSample;
 
   const playbook = plan ? ((playbooks[plan.input.eventType] ?? playbooks.generic) as Playbook) : null;
   const schedule = useMemo(() => (plan ? [...plan.schedule].sort((a, b) => a.day - b.day || a.start.localeCompare(b.start)) : []), [plan]);
@@ -53,23 +55,18 @@ export function LiveRoom({ playbooks }: { playbooks: Partial<Record<string, Play
   const [applied, setApplied] = useState<Applied | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
-  if (!plan || !playbook) {
-    return (
-      <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-6">
-        <h1 className="font-serif text-3xl text-ivory sm:text-4xl">{t("title")}</h1>
-        <Card className="mt-6">
-          <CardContent className="space-y-3 pt-6">
-            <h2 className="text-lg font-semibold text-ink">{t("emptyTitle")}</h2>
-            <p className="text-muted-ink">{t("emptyBody")}</p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild className="h-11"><Link href="/plan">{t("goPlan")}</Link></Button>
-              <Button variant="outline" className="h-11" onClick={() => setUseSample(true)}>{t("viewSample")}</Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  if (!plan || !playbook) return null; // the sample plan and a playbook are always bundled
+
+  const switchSource = (next: DataSource) => {
+    // a recovery belongs to the plan it was made on: start fresh on the other plan
+    setChoice(next);
+    setWorking(null);
+    setStatuses({});
+    setResult(null);
+    setIncident(null);
+    setApplied(null);
+    setItemId("");
+  };
 
   const target = schedule.find((s) => s.id === itemId) ?? schedule.find((s) => s.kind === "meal") ?? schedule[0];
   const analyse = () => {
@@ -112,8 +109,13 @@ export function LiveRoom({ playbooks }: { playbooks: Partial<Record<string, Play
       <p className="mt-2 max-w-3xl text-ivory/90">{t("intro")}</p>
       <p className="mt-1 text-sm text-mist">
         {plan.input.title ?? plan.input.eventType} · {plan.input.date} · {plan.input.guests} · {t("version", { v: plan.version })}
-        {sample && ` · ${t("sampleNote")}`}
       </p>
+      <DataSourceBar
+        source={sample ? "sample" : "mine"}
+        hasMine={livePlan !== null}
+        onChange={switchSource}
+        labels={{ sampleNote: t("sampleNote"), mineNote: t("mineNote"), useMine: t("useMine"), useSample: t("useSample"), tryReal: t("tryReal") }}
+      />
       <p className="sr-only" aria-live="polite">{summary}</p>
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

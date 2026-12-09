@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Bot, ClipboardList, PenLine } from "lucide-react";
-import type { EventInputDraft } from "@/lib/contracts";
+import { makeSampleInputs, type EventInputDraft } from "@/lib/contracts";
+import { onTourAction } from "@/lib/client/tour";
 import { useT } from "@/lib/i18n";
 import { startPlanRun } from "@/lib/client/run";
 import { useRunStore } from "@/lib/client/runStore";
@@ -37,6 +38,23 @@ export function PlanApp() {
     requestAnimationFrame(() => document.getElementById("room-title")?.focus({ preventScroll: true }));
     void startPlanRun(i, { onFallback: () => toast.info(t("room.apiFallback")) });
   };
+
+  // The guided tour drives this page: play the sample run, then show the room and the plan.
+  useEffect(
+    () =>
+      onTourAction((a) => {
+        if (a === "sample") setTab("input");
+        if (a === "room") setTab("agents");
+        if (a === "plan") setTab("plan");
+        if (a === "run") {
+          const i = makeSampleInputs().college_fest;
+          setInput(i);
+          setTab("agents");
+          void startPlanRun(i, { demo: true });
+        }
+      }),
+    [],
+  );
 
   const mobile = (k: MobileTab) => (tab === k ? "block" : "hidden");
   const tabs: { k: MobileTab; label: string; icon: typeof Bot }[] = [
