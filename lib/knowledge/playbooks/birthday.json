@@ -1,0 +1,59 @@
+{
+  "id": "pb-birthday",
+  "eventType": "birthday",
+  "title": "Birthday party playbook",
+  "description": "Evening party at home, a banquet hall or a restaurant for 15 to 100 guests, with cake cutting, a meal, music and games. All numbers are planning rules of thumb for Indian cities, not official standards.",
+  "setupMinutes": 60,
+  "teardownMinutes": 45,
+  "bufferMinutes": 10,
+  "mealsByDuration": [
+    { "minHours": 0, "meals": 0 },
+    { "minHours": 2, "meals": 1 },
+    { "minHours": 7, "meals": 2 }
+  ],
+  "scheduleBlocks": [
+    { "title": "Decoration and setup", "kind": "setup", "durationMin": 60, "space": "Party hall", "ownerRole": "Host" },
+    { "title": "Guests arrive, welcome drinks", "kind": "activity", "durationMin": 30, "space": "Party hall", "ownerRole": "Host" },
+    { "title": "Games and music", "kind": "activity", "durationMin": 60, "space": "Party hall", "ownerRole": "Entertainer" },
+    { "title": "Cake cutting", "kind": "ceremony", "durationMin": 20, "space": "Party hall", "ownerRole": "Host" },
+    { "title": "Dinner buffet", "kind": "meal", "durationMin": 60, "space": "Dining area", "ownerRole": "Caterer" },
+    { "title": "Return gifts and goodbyes", "kind": "activity", "durationMin": 20, "space": "Party hall", "ownerRole": "Host" },
+    { "title": "Clean-up", "kind": "teardown", "durationMin": 45, "space": "Party hall", "ownerRole": "Host" }
+  ],
+  "budgetCategories": [
+    { "category": "Venue", "perGuestMin": 0, "perGuestTypical": 150, "perGuestMax": 400, "priority": 3, "note": "planning rule of thumb: zero when hosted at home" },
+    { "category": "Food and cake", "perGuestMin": 250, "perGuestTypical": 400, "perGuestMax": 700, "priority": 5, "note": "planning rule of thumb: dinner buffet plus cake" },
+    { "category": "Decoration", "perGuestMin": 30, "perGuestTypical": 80, "perGuestMax": 200, "priority": 3, "note": "planning rule of thumb: balloons, backdrop, lights" },
+    { "category": "Entertainment", "perGuestMin": 0, "perGuestTypical": 80, "perGuestMax": 200, "priority": 3, "note": "planning rule of thumb: games host, music" },
+    { "category": "Return gifts", "perGuestMin": 30, "perGuestTypical": 60, "perGuestMax": 150, "priority": 2, "note": "planning rule of thumb" },
+    { "category": "Photography", "perGuestMin": 0, "perGuestTypical": 50, "perGuestMax": 150, "priority": 2, "note": "planning rule of thumb" }
+  ],
+  "contingencyPct": 0.05,
+  "cateringCategory": "Food and cake",
+  "minCostPerPortion": 200,
+  "guestsPerVolunteer": 20,
+  "seatedRatio": 0.8,
+  "seatsPerTable": 6,
+  "waterLitresPerPersonPerHour": 0.2,
+  "wastageBuffer": 0.1,
+  "tasks": [
+    { "id": "t-guestlist", "title": "Finalise guest list and send invitations", "category": "Entertainment", "ownerRole": "Host", "durationDays": 3, "dependsOn": [], "priority": "high" },
+    { "id": "t-venue", "title": "Book the venue or prepare the home space", "category": "Venue", "ownerRole": "Host", "durationDays": 2, "dependsOn": [], "priority": "high" },
+    { "id": "t-cake", "title": "Order the cake", "category": "Food and cake", "ownerRole": "Host", "durationDays": 2, "dependsOn": ["t-guestlist"], "priority": "high" },
+    { "id": "t-food", "title": "Book caterer for the dinner buffet", "category": "Food and cake", "ownerRole": "Host", "durationDays": 3, "dependsOn": ["t-guestlist"], "priority": "high" },
+    { "id": "t-decor", "title": "Buy or book decorations", "category": "Decoration", "ownerRole": "Family helper", "durationDays": 2, "dependsOn": ["t-venue"], "priority": "medium" },
+    { "id": "t-games", "title": "Plan games and music playlist", "category": "Entertainment", "ownerRole": "Family helper", "durationDays": 2, "dependsOn": [], "priority": "medium" },
+    { "id": "t-gifts", "title": "Buy return gifts", "category": "Return gifts", "ownerRole": "Family helper", "durationDays": 2, "dependsOn": ["t-guestlist"], "priority": "low" },
+    { "id": "t-setup", "title": "Set up decoration on the day", "category": "Decoration", "ownerRole": "Host", "durationDays": 0, "dependsOn": ["t-decor"], "priority": "high", "eventDay": true }
+  ],
+  "risks": [
+    { "title": "Cake or food arrives late", "category": "vendor", "severity": 3, "likelihood": 2, "mitigation": "Ask for delivery one hour before serving; keep the vendor's phone number at hand" },
+    { "title": "Food allergies among children", "category": "food safety", "severity": 4, "likelihood": 2, "mitigation": "Ask parents about allergies; label nut and egg dishes" },
+    { "title": "Music disturbs neighbours late at night", "category": "permissions", "severity": 2, "likelihood": 3, "mitigation": "Lower the volume after 22:00" }
+  ],
+  "permissions": ["Society or building permission for using common areas, if needed"],
+  "notes": [
+    "planning rule of thumb: every number in this playbook is an estimate for planning, not an official standard",
+    "per-guest costs are rough ranges for Indian cities in rupees"
+  ]
+}

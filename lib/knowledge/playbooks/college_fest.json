@@ -1,0 +1,79 @@
+{
+  "id": "pb-college_fest",
+  "eventType": "college_fest",
+  "title": "College fest playbook",
+  "description": "One- to three-day campus festival with technical and cultural events, a main stage, food stalls or catering, and an evening concert or DJ. Crowds peak in the evening. All numbers are planning rules of thumb for Indian cities, not official standards.",
+  "setupMinutes": 120,
+  "teardownMinutes": 90,
+  "bufferMinutes": 10,
+  "mealsByDuration": [
+    { "minHours": 0, "meals": 0 },
+    { "minHours": 3, "meals": 1 },
+    { "minHours": 6, "meals": 2 }
+  ],
+  "scheduleBlocks": [
+    { "title": "Stage, sound and stall setup", "kind": "setup", "durationMin": 120, "space": "Main stage", "ownerRole": "Logistics lead" },
+    { "title": "Registration and help desk opens", "kind": "activity", "durationMin": 60, "space": "Entrance", "ownerRole": "Registration lead" },
+    { "title": "Inauguration", "kind": "ceremony", "durationMin": 30, "space": "Main stage", "ownerRole": "Fest convenor" },
+    { "title": "Technical events", "kind": "activity", "durationMin": 180, "space": "Seminar halls", "ownerRole": "Technical events lead" },
+    { "title": "Lunch", "kind": "meal", "durationMin": 60, "space": "Food court", "ownerRole": "Hospitality lead" },
+    { "title": "Cultural events", "kind": "activity", "durationMin": 150, "space": "Main stage", "ownerRole": "Cultural events lead" },
+    { "title": "Battle of the bands", "kind": "activity", "durationMin": 90, "space": "Main stage", "ownerRole": "Cultural events lead" },
+    { "title": "Evening snacks", "kind": "meal", "durationMin": 30, "space": "Food court", "ownerRole": "Hospitality lead" },
+    { "title": "Prize distribution", "kind": "ceremony", "durationMin": 45, "space": "Main stage", "ownerRole": "Fest convenor" },
+    { "title": "DJ night", "kind": "activity", "durationMin": 90, "space": "Main stage", "ownerRole": "Cultural events lead" },
+    { "title": "Teardown and clean-up", "kind": "teardown", "durationMin": 90, "space": "Main stage", "ownerRole": "Logistics lead" }
+  ],
+  "budgetCategories": [
+    { "category": "Venue and stage", "perGuestMin": 40, "perGuestTypical": 70, "perGuestMax": 120, "priority": 4, "note": "planning rule of thumb: stage, tent, barricades, power backup" },
+    { "category": "Sound and lighting", "perGuestMin": 40, "perGuestTypical": 70, "perGuestMax": 120, "priority": 4, "note": "planning rule of thumb: PA, stage lights, DJ console hire" },
+    { "category": "Catering", "perGuestMin": 120, "perGuestTypical": 180, "perGuestMax": 300, "priority": 5, "note": "planning rule of thumb: lunch plus evening snacks and water" },
+    { "category": "Decor", "perGuestMin": 10, "perGuestTypical": 25, "perGuestMax": 50, "priority": 2, "note": "planning rule of thumb" },
+    { "category": "Security and first aid", "perGuestMin": 15, "perGuestTypical": 25, "perGuestMax": 40, "priority": 5, "note": "planning rule of thumb: guards, first-aid post, fire extinguishers" },
+    { "category": "Accessibility", "perGuestMin": 5, "perGuestTypical": 12, "perGuestMax": 25, "priority": 5, "note": "planning rule of thumb: ramps, accessible toilet, interpreter or captions" },
+    { "category": "Prizes and certificates", "perGuestMin": 15, "perGuestTypical": 30, "perGuestMax": 60, "priority": 3, "note": "planning rule of thumb" },
+    { "category": "Marketing and printing", "perGuestMin": 5, "perGuestTypical": 15, "perGuestMax": 30, "priority": 2, "note": "planning rule of thumb: posters, banners, passes" },
+    { "category": "Logistics and transport", "perGuestMin": 10, "perGuestTypical": 20, "perGuestMax": 40, "priority": 3, "note": "planning rule of thumb: vendor transport, generator fuel" },
+    { "category": "Volunteer kit", "perGuestMin": 5, "perGuestTypical": 10, "perGuestMax": 20, "priority": 2, "note": "planning rule of thumb: T-shirts, ID cards, volunteer meals" }
+  ],
+  "contingencyPct": 0.05,
+  "cateringCategory": "Catering",
+  "minCostPerPortion": 50,
+  "guestsPerVolunteer": 25,
+  "seatedRatio": 0.6,
+  "seatsPerTable": 8,
+  "waterLitresPerPersonPerHour": 0.25,
+  "wastageBuffer": 0.1,
+  "tasks": [
+    { "id": "t-approval", "title": "Get written approval from college administration", "category": "Permissions", "ownerRole": "Fest convenor", "durationDays": 5, "dependsOn": [], "priority": "high" },
+    { "id": "t-police", "title": "Inform local police about the crowd and timings", "category": "Permissions", "ownerRole": "Fest convenor", "durationDays": 3, "dependsOn": ["t-approval"], "priority": "high" },
+    { "id": "t-sound", "title": "Book sound, lighting and DJ vendor", "category": "Sound and lighting", "ownerRole": "Logistics lead", "durationDays": 3, "dependsOn": ["t-approval"], "priority": "high" },
+    { "id": "t-stage", "title": "Book stage, tent and power backup", "category": "Venue and stage", "ownerRole": "Logistics lead", "durationDays": 4, "dependsOn": ["t-approval"], "priority": "high" },
+    { "id": "t-caterer", "title": "Confirm caterer, menu and headcount", "category": "Catering", "ownerRole": "Hospitality lead", "durationDays": 3, "dependsOn": ["t-approval"], "priority": "high" },
+    { "id": "t-ramp", "title": "Check ramps and accessible toilet on the route", "category": "Accessibility", "ownerRole": "Accessibility lead", "durationDays": 1, "dependsOn": ["t-stage"], "priority": "high" },
+    { "id": "t-captions", "title": "Book sign-language interpreter or live captions", "category": "Accessibility", "ownerRole": "Accessibility lead", "durationDays": 3, "dependsOn": ["t-approval"], "priority": "medium" },
+    { "id": "t-firstaid", "title": "Arrange first-aid post and nearby ambulance contact", "category": "Security and first aid", "ownerRole": "Safety lead", "durationDays": 2, "dependsOn": ["t-approval"], "priority": "high" },
+    { "id": "t-volunteers", "title": "Recruit and brief volunteers", "category": "Volunteer kit", "ownerRole": "Volunteer lead", "durationDays": 5, "dependsOn": [], "priority": "medium" },
+    { "id": "t-publicity", "title": "Design and print posters and passes", "category": "Marketing and printing", "ownerRole": "Publicity lead", "durationDays": 4, "dependsOn": ["t-approval"], "priority": "medium" },
+    { "id": "t-prizes", "title": "Order trophies and certificates", "category": "Prizes and certificates", "ownerRole": "Fest convenor", "durationDays": 5, "dependsOn": [], "priority": "medium" },
+    { "id": "t-waste", "title": "Place dustbins and plan waste pickup", "category": "Logistics and transport", "ownerRole": "Logistics lead", "durationDays": 1, "dependsOn": ["t-stage"], "priority": "low" },
+    { "id": "t-helpdesk", "title": "Run registration and help desk", "category": "Volunteer kit", "ownerRole": "Registration lead", "durationDays": 0, "dependsOn": ["t-volunteers"], "priority": "high", "eventDay": true }
+  ],
+  "risks": [
+    { "title": "Rain or extreme heat at an outdoor venue", "category": "weather", "severity": 4, "likelihood": 3, "mitigation": "Book a tent or covered backup area; keep water and shade points" },
+    { "title": "Crowd surge at the main stage during the concert", "category": "crowd safety", "severity": 5, "likelihood": 3, "mitigation": "Barricades, separate entry and exit, volunteers at the front, announced capacity" },
+    { "title": "Power failure during stage events", "category": "operations", "severity": 3, "likelihood": 3, "mitigation": "Generator backup with fuel for the full evening" },
+    { "title": "Loudspeakers running past the allowed hour", "category": "permissions", "severity": 3, "likelihood": 3, "mitigation": "End amplified sound by 22:00; check local rules with the administration" },
+    { "title": "Food safety problems at stalls", "category": "food safety", "severity": 4, "likelihood": 2, "mitigation": "Licensed caterer, covered food, safe drinking water, hand-wash point" }
+  ],
+  "permissions": [
+    "Written approval from the college administration",
+    "Intimation to the local police for large gatherings (check local rules)",
+    "Fire safety check for tents and temporary structures (check local rules)",
+    "Amplified sound timing and limits (check local rules; usually not after 22:00)"
+  ],
+  "notes": [
+    "planning rule of thumb: every number in this playbook is an estimate for planning, not an official standard",
+    "per-guest costs are rough ranges for Indian cities in rupees"
+  ]
+}

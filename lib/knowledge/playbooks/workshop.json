@@ -1,0 +1,63 @@
+{
+  "id": "pb-workshop",
+  "eventType": "workshop",
+  "title": "Workshop playbook",
+  "description": "Hands-on learning session for 20 to 150 people in one room, with a speaker or trainer, tea breaks and usually lunch. All numbers are planning rules of thumb for Indian cities, not official standards.",
+  "setupMinutes": 45,
+  "teardownMinutes": 30,
+  "bufferMinutes": 10,
+  "mealsByDuration": [
+    { "minHours": 0, "meals": 0 },
+    { "minHours": 4, "meals": 1 },
+    { "minHours": 8, "meals": 2 }
+  ],
+  "scheduleBlocks": [
+    { "title": "Room, projector and Wi-Fi setup", "kind": "setup", "durationMin": 45, "space": "Workshop hall", "ownerRole": "Coordinator" },
+    { "title": "Registration", "kind": "activity", "durationMin": 30, "space": "Entrance", "ownerRole": "Volunteer" },
+    { "title": "Welcome and introduction", "kind": "ceremony", "durationMin": 15, "space": "Workshop hall", "ownerRole": "Coordinator" },
+    { "title": "Session 1", "kind": "activity", "durationMin": 90, "space": "Workshop hall", "ownerRole": "Trainer" },
+    { "title": "Tea break", "kind": "break", "durationMin": 15, "space": "Lobby", "ownerRole": "Volunteer" },
+    { "title": "Lunch", "kind": "meal", "durationMin": 45, "space": "Dining area", "ownerRole": "Coordinator" },
+    { "title": "Session 2 (hands-on)", "kind": "activity", "durationMin": 90, "space": "Workshop hall", "ownerRole": "Trainer" },
+    { "title": "Q&A and certificates", "kind": "ceremony", "durationMin": 30, "space": "Workshop hall", "ownerRole": "Coordinator" },
+    { "title": "Teardown", "kind": "teardown", "durationMin": 30, "space": "Workshop hall", "ownerRole": "Coordinator" }
+  ],
+  "budgetCategories": [
+    { "category": "Venue", "perGuestMin": 60, "perGuestTypical": 120, "perGuestMax": 250, "priority": 4, "note": "planning rule of thumb: hall hire for one day" },
+    { "category": "Catering", "perGuestMin": 150, "perGuestTypical": 220, "perGuestMax": 350, "priority": 5, "note": "planning rule of thumb: lunch and two tea breaks" },
+    { "category": "Speaker honorarium", "perGuestMin": 30, "perGuestTypical": 80, "perGuestMax": 200, "priority": 4, "note": "planning rule of thumb" },
+    { "category": "AV and equipment", "perGuestMin": 20, "perGuestTypical": 40, "perGuestMax": 80, "priority": 4, "note": "planning rule of thumb: projector, mic, extension boards" },
+    { "category": "Materials and printing", "perGuestMin": 20, "perGuestTypical": 50, "perGuestMax": 100, "priority": 3, "note": "planning rule of thumb: handouts, stationery" },
+    { "category": "Certificates", "perGuestMin": 5, "perGuestTypical": 15, "perGuestMax": 30, "priority": 2, "note": "planning rule of thumb" },
+    { "category": "Accessibility", "perGuestMin": 5, "perGuestTypical": 10, "perGuestMax": 20, "priority": 5, "note": "planning rule of thumb" }
+  ],
+  "contingencyPct": 0.07,
+  "cateringCategory": "Catering",
+  "minCostPerPortion": 120,
+  "guestsPerVolunteer": 15,
+  "seatedRatio": 1,
+  "seatsPerTable": 6,
+  "waterLitresPerPersonPerHour": 0.15,
+  "wastageBuffer": 0.1,
+  "tasks": [
+    { "id": "t-venue", "title": "Book the hall with projector and Wi-Fi", "category": "Venue", "ownerRole": "Coordinator", "durationDays": 3, "dependsOn": [], "priority": "high" },
+    { "id": "t-speaker", "title": "Confirm trainer, topic and slides", "category": "Speaker honorarium", "ownerRole": "Coordinator", "durationDays": 5, "dependsOn": [], "priority": "high" },
+    { "id": "t-registration", "title": "Open registration and share joining details", "category": "Materials and printing", "ownerRole": "Coordinator", "durationDays": 4, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-catering", "title": "Order lunch and tea for the confirmed headcount", "category": "Catering", "ownerRole": "Coordinator", "durationDays": 2, "dependsOn": ["t-registration"], "priority": "high" },
+    { "id": "t-av", "title": "Test projector, mic and power points", "category": "AV and equipment", "ownerRole": "Volunteer", "durationDays": 1, "dependsOn": ["t-venue"], "priority": "medium" },
+    { "id": "t-print", "title": "Print handouts and name tags", "category": "Materials and printing", "ownerRole": "Volunteer", "durationDays": 2, "dependsOn": ["t-speaker"], "priority": "medium" },
+    { "id": "t-access", "title": "Check step-free access and seating near the door", "category": "Accessibility", "ownerRole": "Coordinator", "durationDays": 1, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-certs", "title": "Prepare certificates", "category": "Certificates", "ownerRole": "Coordinator", "durationDays": 2, "dependsOn": ["t-registration"], "priority": "low" },
+    { "id": "t-desk", "title": "Run the registration desk", "category": "Materials and printing", "ownerRole": "Volunteer", "durationDays": 0, "dependsOn": ["t-print"], "priority": "high", "eventDay": true }
+  ],
+  "risks": [
+    { "title": "Projector or Wi-Fi fails", "category": "operations", "severity": 3, "likelihood": 3, "mitigation": "Spare HDMI adapter, offline copy of slides, mobile hotspot" },
+    { "title": "Low turnout after free registration", "category": "attendance", "severity": 2, "likelihood": 3, "mitigation": "Reminder message the day before; small refundable deposit" },
+    { "title": "Trainer cancels late", "category": "vendor", "severity": 4, "likelihood": 2, "mitigation": "Name a backup trainer and keep recorded material ready" }
+  ],
+  "permissions": ["Hall booking confirmation from the venue"],
+  "notes": [
+    "planning rule of thumb: every number in this playbook is an estimate for planning, not an official standard",
+    "per-guest costs are rough ranges for Indian cities in rupees"
+  ]
+}

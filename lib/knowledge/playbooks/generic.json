@@ -1,0 +1,58 @@
+{
+  "id": "pb-generic",
+  "eventType": "generic",
+  "title": "General event playbook",
+  "description": "Fallback playbook for any event type without its own playbook: one venue, a programme with activities, a meal and a closing. All numbers are planning rules of thumb for Indian cities, not official standards.",
+  "setupMinutes": 60,
+  "teardownMinutes": 45,
+  "bufferMinutes": 10,
+  "mealsByDuration": [
+    { "minHours": 0, "meals": 0 },
+    { "minHours": 3, "meals": 1 },
+    { "minHours": 7, "meals": 2 }
+  ],
+  "scheduleBlocks": [
+    { "title": "Setup", "kind": "setup", "durationMin": 60, "space": "Main hall", "ownerRole": "Organiser" },
+    { "title": "Welcome", "kind": "ceremony", "durationMin": 20, "space": "Main hall", "ownerRole": "Organiser" },
+    { "title": "Main programme", "kind": "activity", "durationMin": 120, "space": "Main hall", "ownerRole": "Programme lead" },
+    { "title": "Meal", "kind": "meal", "durationMin": 60, "space": "Dining area", "ownerRole": "Hospitality lead" },
+    { "title": "Second programme block", "kind": "activity", "durationMin": 90, "space": "Main hall", "ownerRole": "Programme lead" },
+    { "title": "Closing", "kind": "ceremony", "durationMin": 20, "space": "Main hall", "ownerRole": "Organiser" },
+    { "title": "Teardown", "kind": "teardown", "durationMin": 45, "space": "Main hall", "ownerRole": "Organiser" }
+  ],
+  "budgetCategories": [
+    { "category": "Venue", "perGuestMin": 50, "perGuestTypical": 120, "perGuestMax": 300, "priority": 4, "note": "planning rule of thumb" },
+    { "category": "Catering", "perGuestMin": 150, "perGuestTypical": 250, "perGuestMax": 500, "priority": 5, "note": "planning rule of thumb" },
+    { "category": "Sound and AV", "perGuestMin": 20, "perGuestTypical": 50, "perGuestMax": 100, "priority": 3, "note": "planning rule of thumb" },
+    { "category": "Decor", "perGuestMin": 10, "perGuestTypical": 40, "perGuestMax": 100, "priority": 2, "note": "planning rule of thumb" },
+    { "category": "Safety and first aid", "perGuestMin": 5, "perGuestTypical": 15, "perGuestMax": 30, "priority": 5, "note": "planning rule of thumb" },
+    { "category": "Accessibility", "perGuestMin": 5, "perGuestTypical": 10, "perGuestMax": 25, "priority": 5, "note": "planning rule of thumb" },
+    { "category": "Printing and signage", "perGuestMin": 5, "perGuestTypical": 15, "perGuestMax": 40, "priority": 2, "note": "planning rule of thumb" }
+  ],
+  "contingencyPct": 0.07,
+  "cateringCategory": "Catering",
+  "minCostPerPortion": 120,
+  "guestsPerVolunteer": 20,
+  "seatedRatio": 0.8,
+  "seatsPerTable": 8,
+  "waterLitresPerPersonPerHour": 0.2,
+  "wastageBuffer": 0.1,
+  "tasks": [
+    { "id": "t-venue", "title": "Book the venue", "category": "Venue", "ownerRole": "Organiser", "durationDays": 3, "dependsOn": [], "priority": "high" },
+    { "id": "t-catering", "title": "Book caterer and confirm headcount", "category": "Catering", "ownerRole": "Hospitality lead", "durationDays": 3, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-av", "title": "Arrange sound and projector", "category": "Sound and AV", "ownerRole": "Organiser", "durationDays": 2, "dependsOn": ["t-venue"], "priority": "medium" },
+    { "id": "t-decor", "title": "Arrange decoration", "category": "Decor", "ownerRole": "Organiser", "durationDays": 2, "dependsOn": ["t-venue"], "priority": "low" },
+    { "id": "t-safety", "title": "Prepare first-aid kit and emergency contacts", "category": "Safety and first aid", "ownerRole": "Organiser", "durationDays": 1, "dependsOn": [], "priority": "high" },
+    { "id": "t-access", "title": "Check step-free access and accessible toilet", "category": "Accessibility", "ownerRole": "Organiser", "durationDays": 1, "dependsOn": ["t-venue"], "priority": "high" },
+    { "id": "t-print", "title": "Print signage and programme", "category": "Printing and signage", "ownerRole": "Organiser", "durationDays": 2, "dependsOn": [], "priority": "low" }
+  ],
+  "risks": [
+    { "title": "Vendor cancels close to the date", "category": "vendor", "severity": 4, "likelihood": 2, "mitigation": "Keep a second vendor's number; confirm two days before" },
+    { "title": "Guests arrive more than expected", "category": "crowd safety", "severity": 3, "likelihood": 2, "mitigation": "Registration cut-off and 10 % food buffer" }
+  ],
+  "permissions": ["Venue booking confirmation", "Local permissions for large public gatherings (check local rules)"],
+  "notes": [
+    "planning rule of thumb: every number in this playbook is an estimate for planning, not an official standard",
+    "per-guest costs are rough ranges for Indian cities in rupees"
+  ]
+}
