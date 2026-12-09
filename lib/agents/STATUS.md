@@ -29,6 +29,67 @@ Installed: `@langchain/langgraph` 1.7.7, `@langchain/core` 1.5.3, `@langchain/go
 **Structured output pipeline** (`@langchain/core/dist/language_models/structured_output.js`)
 - With `includeRaw: true` the runnable returns `{ raw: AIMessage, parsed }`. `parsed` is `null` when the provider parser fails, and no exception is thrown. `structured()` then extracts the JSON from `raw` (tool-call args or content) and validates it with zod itself, so it can send the zod issues back in the repair retry.
 
+## Phase 3a (feature freeze) — 9 Dec, 11:40–12:00 IST
+
+### Agent graph (copied from README.md)
+
+```mermaid
+flowchart TD
+    IN["Event input<br/>type · date · budget · guests<br/>city · venue · accessibility"] --> G{"Guard<br/>(code + fast-model screen)"}
+    G -- "past date, end before start,<br/>zero guests or budget, injection" --> STOP["Stop with a<br/>helpful message"]
+    G -- "valid" --> M["Mastermind<br/>retrieve playbook · brief · 4 steps"]
+    M -- "computeQuantities()" --> Q[("Quantities<br/>shared by all steps")]
+    M --> WS["Workhorse · Schedule"]
+    M --> WR["Workhorse · Risks"]
+    WS --> WB["Workhorse · Budget"]
+    WS --> WC["Workhorse · Checklist"]
+    WB --> D
+    WC --> D
+    WR --> D
+    D["Devil's Advocate<br/>1. 24 rule checks (code)<br/>2. Weather (Open-Meteo)<br/>3. LLM review (Gemini)<br/>4. Health score (code)"]
+    D -- "blocker or major open,<br/>rounds 1-2" --> REV["Workhorse revision<br/>only failing steps<br/>schedule.place · budget.allocate · checklist.dueDates"]
+    REV --> D
+    D -- "passed" --> F["Finalize<br/>approved"]
+    D -- "round 3, majors open" --> F2["Finalize<br/>approved with caveats"]
+    D -- "budget infeasible" --> F3["Finalize<br/>infeasible + options"]
+    F --> T["Translator<br/>(if Hindi or Telugu)"]
+    F2 --> T
+    F3 --> T
+    T --> OUT["Plan"]
+```
+
+Replan enters the same loop: `START → replan (Mastermind: affected-steps map) → Workhorse (only those steps) → Devil's Advocate → … → finalize`, diff from the previous version.
+
+### Hero timings (live, `try.ts --case S1`, 11:42 IST)
+The Gemini smart model's free-tier quota (20 requests per day) was used up, so every call ran on the fallbacks.
+- **Approved, health 45 → 90 → 100, 40.6 s total**: guard 0.1 s; Mastermind 3.8 s; Workhorse draft 11.4 s (schedule and risks, then budget and checklist, in parallel); review 1: 2.1 s; revision 1 (3 steps): 9.1 s; review 2: 2.0 s; revision 2 (checklist): 5.7 s; review 3: 6.4 s. 14 LLM calls, 12 tool calls.
+- Under 60 s without further changes. The time saved this phase came from the cooldown: a model whose quota is used up is tried last instead of first, which removes about 3 s of failed calls per agent call. The Groq output cap fell from 8,192 to 4,000 tokens because Groq counts input plus `max_tokens` against its 8,000 tokens per minute, so every Groq request was refused as too large (413).
+- Re-recorded hero (`recordings/hero.json`, 11:55): approved with caveats, 80 → 90 → 90, 33.3 s, 88 events, 89 KB.
+
+### One provider missing
+- `GROQ_API_KEY` empty: **completes through the fallback**. "Groq is not configured; using Gemini." Approved with caveats, 55 → 90 → 90, 36.7 s, 12 fallbacks, all on gemini-3.5-flash-lite.
+- `GEMINI_API_KEY` empty: **fails cleanly**. `run.failed` gets `llm_failed` with the safe message "The AI models did not return a usable answer. Please try again in a moment." The cause: Groq's free-tier **daily** limit for gpt-oss-120b (200,000 tokens) was used up by today's runs ("tokens per day (TPD): Limit 200000, Used 198858"). With Groq tokens available, a Groq-only run uses the same code path as the Groq-primary Workhorse calls that succeeded all morning.
+
+### Prompt review
+All 10 prompts read: header (`version`, `role`, `output`), Role, Inputs, Output, Rules, Example. Inputs checked against the JSON each node sends. `workhorse-budget` and `workhorse-checklist` did not list `brief`, which they receive; both are now v2, and the checklist prompt now says how event-day tasks set due dates (CHANGELOG). The other prompts matched their payloads field for field.
+
+### Eval (final)
+`lib/agents/eval/REPORT.md`: the main table is the last full run with model quota (11:30, commit `700dbc8`): **12/14, and 14/14 with the labelled E8/E9 rerun**; median plan latency 35.2 s. Two phase 3a re-runs (11:47, 8/14; 11:52, 5/14) are listed below it with their commits. Both were stopped by **daily** free-tier quotas, not by plan quality: gemini-3.5-flash 20/20 requests, gemini-3.5-flash-lite 500/500 requests, Groq gpt-oss-120b about 199k/200k tokens. The quotas reset at about 13:30 IST.
+
+**Participant: until about 13:30 IST no live AI run can succeed with these keys, and the live app is affected too if Vercel uses the same keys.** For the judges, either set Replay mode (`ENGINE_MODE=replay`, which streams `recordings/hero.json`), add a key with quota or billing, or wait for the reset. Failed live runs end cleanly with `llm_failed` and a safe message.
+
+### Definition of done (master §12 + spec 03 §10)
+- [x] `npx tsc --noEmit -p .` passes; the 76 tests in lib/agents, lib/llm and lib/knowledge pass. Full suite: 264/265 at 11:55; the one failure was A's `plan.test.tsx` arrow-key test timing out at 21 s while the eval ran in parallel, and it passes alone (8/8).
+- [x] P0 items work against the other parts' real code: B's route calls `runPlan`, `runReplan`, `replayRun`, `parseRequest` and `translatePlan` (B's route tests pass); A's UI renders the live events.
+- [x] STATUS.md current (this file).
+- [x] `git log --name-only` for session C commits shows only `lib/agents/**`, `lib/llm/**`, `lib/knowledge/**` (checked at 11:50).
+- [x] `scripts/check-branches.sh`, `check-size.sh` (.git 3.4 MB) and `check-secrets.sh` pass.
+- [x] Hero input completes live in under 60 s with real objections fixed (45 → 90 → 100 in 40.6 s; fixes linked by `fix.applied`).
+- [x] E1–E9 behave as specified: each passed through `try.ts --case` (phase 2) and in the 11:30 eval with the labelled rerun; the phase 3a re-runs were stopped by quota (see above).
+- [x] Recordings saved: hero and workshop, each under 300 KB; `replayRun` streams the hero recording.
+- [x] `lib/agents/eval/REPORT.md` exists, with date, models and commit hash.
+- [x] Prompts and CHANGELOG clean: 10 prompts with headers; every CHANGELOG entry names the failure and its before/after.
+
 ## Done (phase 1)
 - **lib/llm**: clients from env (`MODEL_*`, never hardcoded); role → primary/fallback table (spec 03 §2); `structured()` with zod validation plus semantic checks, one repair retry carrying the zod issues, provider fallback, 429/5xx backoff (0.5 s, 2 s), timeouts (fast 20 s, smart 45 s), metrics (model, ms, tokens, fallbacks, cache hits), LRU cache (100 entries, 20 min) for parser and translator. Errors carry only a safe message.
 - **lib/knowledge**: playbooks `college_fest`, `workshop`, `birthday`, `generic` (every number labelled a planning rule of thumb; the hero numbers match the fixture: 1,100 portions, 1,375 L water, 309 chairs, 20 volunteers); 6 guides; MiniSearch retrieval (top 4). Types without a playbook use `generic`.

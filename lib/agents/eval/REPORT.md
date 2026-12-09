@@ -43,3 +43,18 @@ Checks per plan: no blocker rule fails in the final review, budget lines + conti
 - **Concurrency 1.** At concurrency 2 the free tier's per-minute limits failed most plan cases within seconds, so this run used `--concurrency 1`.
 - **E8 and E9 rerun** (`run.ts --only E9,E8 --concurrency 1`, 11:36 IST, after a 45 s pause, same commit): **both pass**, E9 in 28.3 s and E8 in 45.2 s. In the full run above they hit per-minute 429s after twelve back-to-back runs. Both also passed through `try.ts --case` at 11:1x. Counting the reruns, all 14 cases pass.
 - **Health falling in round 3** (S3 87 → 80 → 67, E4b 60 → 90 → 70): with the smart model unavailable, the reviewer on the fallback models sometimes raises new or harsher objections in the last round. The plans are still delivered as approved with caveats, and the open objections are listed.
+
+## Phase 3a re-runs (9 Dec, 11:47–11:53 IST) — limited by daily free-tier quotas
+
+The agents were re-run after the phase 3a changes (Groq `max_tokens` 8,192 → 4,000, prompts workhorse-budget and workhorse-checklist v2, quota cooldown). Both re-runs were cut short by **daily** free-tier quotas, not by plan quality:
+
+| Run | Commit | Settings | Passed | What failed and why |
+|---|---|---|---|---|
+| 11:47 | `0d905a5` | concurrency 1 | **8/14**: S1 (42.3 s), S2 (23.5 s), E8 (28.8 s) plans pass; E2, E3, E6 stop correctly; E7hi, E7te parse correctly | S3, E1, E4a, E4b, E5, E9: `llm_failed`, 429 on every model. gemini-3.5-flash daily quota (20 requests) and Groq gpt-oss-120b daily tokens (200,000) were used up, so every call landed on gemini-3.5-flash-lite and its per-minute limit |
+| 11:52 | `0b5e3a5` (agents code as of `de43c06`) | concurrency 1, 30 s pause | 5/14 (only the guard and parser cases) | every plan case `llm_failed`: gemini-3.5-flash-lite then hit its own **daily** quota (500 requests per day) |
+
+Quota state at 11:55 IST: gemini-3.5-flash 20/20 used, gemini-3.5-flash-lite 500/500 used (both reset at midnight Pacific, about 13:30 IST); Groq gpt-oss-120b about 199,000 of 200,000 tokens per day used.
+
+Live runs that completed in phase 3a, through `try.ts`, on the same code: hero **approved, 45 → 90 → 100, 40.6 s** (11:42); hero with the Groq key empty, approved with caveats, 55 → 90 → 90, 36.7 s; hero re-recorded at 11:55, approved with caveats, 80 → 90 → 90, 33.3 s.
+
+The results table at the top of this file is the last full run with quota available (11:30, commit `700dbc8`). README numbers should come from that table and its labelled E8/E9 rerun.
