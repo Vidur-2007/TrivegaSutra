@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DataSourceBar, type DataSource } from "@/components/site/DataSourceBar";
+import { CheckInDesk, CompanionReminders, DayTimeline, HistoryLessons, ParetoCompare, QuoteReader, VendorEmails } from "./SuiteExtras";
 
 const box = "rounded-xl border border-border bg-card p-4 text-ink";
 const lbl = "mb-1 block text-sm font-medium text-ink";
@@ -100,7 +101,7 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
         Event Intelligence Suite {sample && <span className="ml-2 rounded-full bg-[#F2A33A] px-3 py-1 align-middle font-sans text-sm text-[#1A1A1A]">Sample</span>}
       </h1>
       <p className="mt-2 max-w-3xl text-ivory/90">
-        24 event-intelligence tools around one plan, in partial form. Everything is computed in code from the plan, the playbook (planning estimates) or what you type in. No AI calls and no invented data; assumptions are labelled. For 32 forecasting, queueing, Monte Carlo and risk models, open the <Link className="underline" href="/lab">Data Lab</Link>.
+        24 event-intelligence tools around one plan. Everything is computed in code from the plan, the playbook (planning estimates) or what you type in. No AI calls and no invented data; assumptions are labelled. For 32 forecasting, queueing, Monte Carlo and risk models, open the <Link className="underline" href="/lab">Data Lab</Link>.
       </p>
       <DataSourceBar
         source={sample ? "sample" : "mine"}
@@ -176,7 +177,7 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
             </div>
           ))}
           <p className="font-mono text-2xl">{obj.total} / 100 <span className="font-sans text-sm text-muted-ink">weighted plan score</span></p>
-          <p className="text-xs text-muted-ink">Scores this plan against your weights. Comparing several plans on a Pareto chart is future work.</p>
+          <ParetoCompare plan={plan} weights={weights} />
         </F>
 
         <F n={6} title="Budget leak detector">
@@ -219,8 +220,9 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
           {neg ? (<>
             <p>{neg.abovePct > 0 ? `⚠ ${neg.abovePct} % above target` : "✓ Within target"} · target {formatINR(neg.target)} · maximum {formatINR(neg.max)}</p>
             <p className="rounded-md bg-muted p-2">{neg.message}</p>
-            <p className="text-xs text-muted-ink">{neg.basis}. Reading a quotation PDF or WhatsApp message is future work.</p>
+            <p className="text-xs text-muted-ink">{neg.basis}.</p>
           </>) : <p>No playbook range for this category.</p>}
+          <QuoteReader categories={plan.budget.lines.map((l) => l.category)} onUse={(c, a) => { if (c) setQuoteCat(c); setQuote(a); }} />
         </F>
 
         <F n={11} title="Smart resource reallocation and live recovery" tag="see /live">
@@ -241,7 +243,8 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
         <F n={13} title="Personalised event companion">
           <p>Each attendee&apos;s day, by space. Share a space&apos;s slots as their personal schedule:</p>
           <ul>{[...new Set(plan.schedule.map((s) => s.space))].map((sp) => <li key={sp}><b>{sp}</b>: {plan.schedule.filter((s) => s.space === sp && s.kind !== "setup" && s.kind !== "teardown").map((s) => `${s.start} ${s.title}`).join(" · ")}</li>)}</ul>
-          <p className="text-xs text-muted-ink">Navigation inside the venue and reminders are future work; the calendar export on /plan gives reminders today.</p>
+          <CompanionReminders plan={plan} />
+          <p className="text-xs text-muted-ink">Reminders work in any calendar app. Navigation inside the venue needs a venue map, which the plan does not have.</p>
         </F>
 
         <F n={14} title="Attendee sentiment radar" tag="paste feedback">
@@ -254,8 +257,9 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
           <p className="text-xs text-muted-ink">Keyword-based (English, a few Hindi and Telugu words), not a trained model.</p>
         </F>
 
-        <F n={15} title="Smart check-in" tag="see 04">
-          <p>Peak check-in load, wait time and counters are estimated in CrowdFlow (04). QR scanning is future work.</p>
+        <F n={15} title="Smart check-in" tag="guest codes">
+          <CheckInDesk plan={plan} />
+          <p className="text-xs text-muted-ink">Counters and expected wait are in CrowdFlow (04).</p>
         </F>
       </div>
 
@@ -279,14 +283,16 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
         <F n={18} title="Event DNA: learn from past events" tag="paste notes">
           <Textarea aria-label="Notes from a past event" placeholder="e.g. Registration took 20 minutes; food ran out at 2 pm" value={past} onChange={(e) => setPast(e.target.value)} rows={3} />
           {dna.map((d) => <p key={d.issue}>⚠ <b>{d.issue}</b> → {d.fix}</p>)}
-          <p className="text-xs text-muted-ink">Pattern-matched lessons; learning vendor and budget patterns across many events needs saved history (future work).</p>
+          <p className="text-xs text-muted-ink">Pattern-matched lessons from your notes.</p>
+          <HistoryLessons />
         </F>
 
-        <F n={19} title="Research, tools and integrations" tag="partial">
+        <F n={19} title="Research, tools and integrations">
           <ul className="list-disc pl-5">
             <li>Research: the plan already checks the real Open-Meteo forecast for outdoor events and retrieves playbooks and guides with sources.</li>
-            <li>Tools: calendar (.ics), spreadsheet (CSV), PDF and WhatsApp share are built in. Sending email or booking vendors would need approval and is not built.</li>
+            <li>Tools: calendar (.ics), spreadsheet (CSV), PDF and WhatsApp share are built in, and vendor emails below. You send every email yourself; nothing is sent or booked automatically.</li>
           </ul>
+          <VendorEmails plan={plan} />
         </F>
       </div>
 
@@ -312,8 +318,9 @@ export function Suite({ playbooks }: { playbooks: Partial<Record<string, Playboo
           <p className="text-xs text-muted-ink">From the plan&apos;s quantities. CO₂ figures need emission factors we have not sourced, so none are shown.</p>
         </F>
 
-        <F n={23} title="Event replay" tag="see Agent Room">
-          <p>The Agent Room replays a recorded real planning run step by step, and each recovery on <Link className="underline" href="/live">/live</Link> is kept as a new plan version with its diff. A planned-vs-actual timeline of the event day is future work.</p>
+        <F n={23} title="Event replay: the day, planned vs actual">
+          <DayTimeline plan={plan} />
+          <p className="text-xs text-muted-ink">The Agent Room replays the planning run step by step, and each recovery on <Link className="underline" href="/live">/live</Link> is kept as a new plan version with its diff.</p>
         </F>
 
         <F n={24} title="Recovery from disruptions" tag="see /live">

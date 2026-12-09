@@ -54,9 +54,21 @@ Hero demo (§1.1): landing → Plan an event → sample → Agent Room → 7 pla
 4. `git log --name-only` shows only my paths: yes.
 5. check-branches, check-size, check-secrets: run at the end of 3a; all passed.
 
+## Finishing partial features (2026-12-09)
+Every "future work" note on /suite is now a working tool. The logic is pure code in `lib/client/suiteTools.ts` (15 tests) with no model calls.
+- **Recent plans (P2)**: `lib/client/history.ts` keeps up to 6 finished plans in this browser (`tv-history`; a full localStorage is ignored, never an error). Each what-if version replaces the older one. The recorded demo plan is not saved. /plan lists them under the form; **Open** restores the plan as a finished run, so the tabs, exports and what-if work again; **Remove** deletes it. Strings are in en, hi and te.
+- **05 Pareto comparison**: this plan against the saved plans on the five goals, with the Pareto front marked and the plan that beats each other plan named.
+- **10 Quotation reader**: paste a quotation or WhatsApp message. It reads ₹/Rs/INR, k, lakh and /- amounts, works out per-plate × guests, and guesses the budget category. **Use this quote** fills the negotiator.
+- **13 Companion reminders**: an .ics for one space's programme with a reminder N minutes before each item. Times are IST converted to UTC, and lines are folded at 75 octets. Venue navigation is still not modelled (the plan has no venue map).
+- **15 Check-in desk**: paste a guest list to get stable 6-character codes (`TV-XXXXXX`) and a CSV. Check in by typing a code (a USB scanner types it) or with the camera through `BarcodeDetector` where the browser has it. Shows arrivals per minute and flags duplicates and unknown codes. The list never leaves the page.
+- **18 Event DNA from history**: per guest spend, contingency and health by event type, the budget share of each category, and the objections the Devil's Advocate raised in two or more saved plans.
+- **19 Vendor emails**: a quotation request built from the plan for each budget line. It opens in the organiser's own mail app (mailto) or can be copied. Nothing is sent or booked automatically.
+- **23 Event day, planned vs actual**: type actual start times to see the drift per item, the number of late items, and the projected finish.
+- **Hindi and Telugu**: agent names are now English everywhere (Mastermind, Workhorse, Devil's Advocate), and "health" is हेल्थ स्कोर / హెల్త్ స్కోర్ instead of सेहत / ఆరోగ్యం.
+- Checked in headless Chrome against the dev server at 1280 and 375 px, with two saved plans seeded: the recent list opens a plan with all 7 tabs; the Pareto table, the quote (₹350 × 500 → ₹1,75,000, Catering), check-in rejects an unknown code, the lessons, mailto, and the timeline (+25 min → projected finish moves). No horizontal overflow and no console errors. Typecheck and lint are clean, and all 309 tests pass.
+
 ## Not done / next
 - Lighthouse not measured. The landing page renders both story variants in the HTML (CSS picks one), which costs some DOM size.
-- Recent plans list (P2) not built.
 - Hindi and Telugu `/api/parse` and voice dictation not tried on a real device (headless Chrome has no microphone).
 - Dev-only note: `next dev` refuses its dev resources to `127.0.0.1` (the page never hydrates there); use `http://localhost:3000` for browser checks.
 

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Bot, ClipboardList, PenLine } from "lucide-react";
 import { makeSampleInputs, type EventInputDraft } from "@/lib/contracts";
+import { fixtureRun } from "@/lib/contracts/fixtures";
+import { useHistory } from "@/lib/client/history";
 import { onTourAction } from "@/lib/client/tour";
 import { useT } from "@/lib/i18n";
 import { startPlanRun } from "@/lib/client/run";
@@ -15,6 +17,7 @@ import { PlanView } from "./view/PlanView";
 import { WhatIf } from "./view/WhatIf";
 import { PrintPlan } from "./view/PrintPlan";
 import { RunAnnouncer } from "./room/RunAnnouncer";
+import { RecentPlans } from "./RecentPlans";
 
 type MobileTab = "input" | "agents" | "plan";
 
@@ -38,6 +41,15 @@ export function PlanApp() {
     requestAnimationFrame(() => document.getElementById("room-title")?.focus({ preventScroll: true }));
     void startPlanRun(i, { onFallback: () => toast.info(t("room.apiFallback")) });
   };
+
+  // Every finished plan (and each what-if version) is kept in this browser's recent plans.
+  // The recorded demo plan is not: it is the sample, not the organiser's event.
+  const addToHistory = useHistory((s) => s.add);
+  useEffect(() => {
+    if (status !== "completed" || !plan || plan.id === fixtureRun.plan.id) return;
+    if (!useHistory.persist.hasHydrated()) void useHistory.persist.rehydrate();
+    addToHistory(plan);
+  }, [status, plan, addToHistory]);
 
   // The guided tour drives this page: play the sample run, then show the room and the plan.
   useEffect(
@@ -70,6 +82,9 @@ export function PlanApp() {
         <div className="flex flex-col gap-6">
           <div className={`${mobile("input")} lg:block`}>
             <EventForm running={status === "running"} onSubmit={submit} />
+          </div>
+          <div className={`${mobile("input")} lg:block`}>
+            <RecentPlans onOpen={() => setTab("plan")} />
           </div>
           <div className={`${mobile("agents")} lg:block`}>
             <AgentRoom onRetry={input ? () => submit(input) : undefined} />

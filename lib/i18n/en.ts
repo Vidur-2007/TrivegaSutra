@@ -253,6 +253,11 @@ export const en = {
   "mobile.input": "Input",
   "mobile.agents": "Agents",
   "mobile.plan": "Plan",
+  "recent.title": "Recent plans",
+  "recent.meta": "{date} · {budget} · health score {score}",
+  "recent.saved": "saved {when}",
+  "recent.remove": "Remove {name} from recent plans",
+  "recent.note": "Saved only in this browser, up to 6 plans. Open one to see it again, export it or try a change.",
 
   // how it works
   "how.title": "How it works",
