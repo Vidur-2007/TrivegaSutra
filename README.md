@@ -22,7 +22,11 @@ Built solo on 9 December 2026 for PromptWars x Syntax Squad (Hack2skill), "The A
 |---|---|---|
 | ![Insights dashboard on sample data](docs/screenshots/insights.webp) | ![Live mode: incident report and recovery](docs/screenshots/live.webp) | ![Event Intelligence Suite on sample data](docs/screenshots/suite.webp) |
 
-Screenshots are from the production build. The Agent Room and What-if shots replay a recorded real run (labelled "Replay" on screen). Insights, Live and Suite open on sample data, with a switch to your own plan.
+| Data Lab |
+|---|
+| ![Data Lab: 32 data-science models on sample data](docs/screenshots/lab.webp) |
+
+Screenshots are from the production build, except the Data Lab shot, which is from the dev server. The Agent Room and What-if shots replay a recorded real run (labelled "Replay" on screen). Insights, Live, Suite and Data Lab open on sample data, with a switch to your own plan.
 
 ## The problem
 
@@ -87,6 +91,7 @@ Full diagrams (system, agent graph, NDJSON event flow, fallback and replay): [do
   - `/insights`: Monte Carlo budget risk, sensitivity, critical path.
   - `/live`: event-day incident recovery.
   - `/suite`: 24 partial event-intelligence tools.
+  - `/lab`: Data Lab, 32 data-science models for forecasting, queues, cost, vendors, engagement and risk.
   - `/how-it-works`: the pipeline explained.
 
 **Languages.** English, हिन्दी and తెలుగు:
@@ -104,6 +109,58 @@ Full diagrams (system, agent graph, NDJSON event flow, fallback and replay): [do
 - voice input.
 
 The target is WCAG 2.2 AA: a skip link, landmarks, labelled controls, 44 px touch targets, a keyboard path through the main flow, status shown with an icon and text, and a table behind every chart. Agent colours measure 4.69–8.81:1 on the dark theme, 5.45–6.43:1 on the light theme and 9.28–12.96:1 in high contrast (`app/(site)/STATUS.md`).
+
+## Data Lab
+
+`/lab` holds 32 predictive, optimisation and anomaly-detection models that help an organiser decide before and during an event. They are plain TypeScript in [lib/datasci/index.ts](lib/datasci/index.ts) and run in the browser in milliseconds:
+- no AI calls and no server round trip;
+- inputs are the plan (the sample plan by default, or your own) and numbers you type;
+- Monte Carlo runs use a fixed seed, so the same inputs give the same answer.
+
+| # | Model | Method |
+|---|---|---|
+| **Attendance & demand** | | |
+| 1 | Attendance prediction ("expected 489, likely 464–513") | Binomial no-show model plus the variance of past no-show rates; 80 % range |
+| 2 | Registration velocity | 3-day moving average, least-squares trend, z-score change points, days to capacity, best channel |
+| 3 | No-show risk by segment | Logistic model on paid, reminded and days ahead; totals only, never per person |
+| 4 | Session demand | Interest-weighted share of the crowd across parallel sessions vs room capacity |
+| 5 | Walk-in estimate | Event-type rate × public promotion × open entry |
+| **Crowd, queue & venue** | | |
+| 6 | Queue waiting time and counters needed | M/M/c queueing (Erlang C) |
+| 7 | Crowd density heatmap | Zone × 30-minute occupancy grid from the schedule |
+| 8 | Venue utilisation | Average, peak and idle share per zone, with plain-language alerts |
+| 9 | Crowd movement | Markov chain between session, food, networking and exit |
+| 10 | Entrance and exit load | Triangular arrival curve into a fluid queue; gates needed, exit rush |
+| **Budget & finance** | | |
+| 11 | Expense anomalies | Robust z-score (median absolute deviation), playbook range, duplicate entries |
+| 12 | Final cost prediction | Estimate at completion: blend of plan and burn rate by % done; overrun drivers |
+| 13 | Budget risk simulator | Monte Carlo, 2,000 runs, with catering, overtime and transport shocks; P(over budget) |
+| 14 | Vendor price benchmark | Price per guest placed within a range; percentile and verdict |
+| 15 | Revenue and sponsorship forecast | Low, expected and high attendance × tickets, expected sponsorship, stalls |
+| 16 | Break-even analysis | Cost-volume-profit: tickets needed, margin, cost and revenue per attendee, days to break even |
+| **Vendors & logistics** | | |
+| 17 | Vendor reliability | Beta-Binomial posterior for late and cancelled jobs; short histories trusted less |
+| 18 | Delivery delay | Empirical median and 90th percentile; "ask for delivery by" date |
+| 19 | Inventory demand | Per-guest rate × attendance with 95 % safety stock |
+| 20 | Food consumption and waste | Monte Carlo newsvendor: expected waste, chance of running short |
+| 21 | Volunteer allocation | Greedy assignment by skill and availability, no overlapping shifts, balanced hours |
+| **Attendee behaviour & engagement** | | |
+| 22 | Engagement score | Weighted, normalised index per session and overall |
+| 23 | Session drop-off | Logistic score on length, the slot after a meal, and closeness to the end |
+| 24 | Satisfaction predictor | Linear model; shows each factor's contribution |
+| 25 | Feedback topics | Term-frequency clustering of free-text feedback |
+| 26 | Sentiment trend | Lexicon sentiment by hour; flags sudden drops |
+| 27 | Attendee journey clusters | k-means on visits to workshops, talks, competitions, performances and food |
+| **Risk & operations** | | |
+| 28 | Event risk probability | Likelihood 1–5 mapped to a probability; P(at least one risk) |
+| 29 | Risk propagation | Breadth-first search over the task dependency graph; slack absorbed off the critical path |
+| 30 | Critical-path risk | PERT durations (triangular 0.8×, 1×, 1.6×), Monte Carlo, 1,500 runs; P(not ready), most-often-critical tasks |
+| 31 | Weather impact | Rain chance × outdoor share: attendance, cover needed, indoor-plan trigger |
+| 32 | Incident pattern mining | Frequency by category × time of day; recurring problems flagged |
+
+**Honest about inputs.** A plan does not contain daily registrations, vendor history, past delays, feedback or incident logs. Those cards start with sample values marked "Sample input: replace it with your own numbers". Priors, such as no-show and walk-in rates, Markov transition odds, satisfaction weights and the likelihood-to-probability map, are exported constants and labelled on each card. The models are not trained on real event data.
+
+The Data Lab is linked from the header, the empty plan panel, Insights and Suite. Tests: [lib/datasci/datasci.test.ts](lib/datasci/datasci.test.ts) and [components/lab/Lab.test.tsx](components/lab/Lab.test.tsx).
 
 ## Accuracy: what is computed and what is estimated
 
@@ -200,7 +257,7 @@ npm run dev                  # http://localhost:3000
 
 ```bash
 npm run typecheck   # tsc --noEmit
-npm run test        # Vitest: 280 tests in 35 files, models mocked, no network
+npm run test        # Vitest: 294 tests in 37 files, models mocked, no network
 npm run build && npm run start
 scripts/smoke.sh    # posts the sample event to /api/plan, expects run.completed
 ```
@@ -217,3 +274,4 @@ scripts/smoke.sh    # posts the sample event to /api/plan, expects run.completed
 - **Translations are machine-made.** Hindi and Telugu have not been reviewed by a native-speaker editor. In Hindi plans, some budget categories and checklist titles can stay in English.
 - **No accounts and no saved plans.** A plan lives in the open tab; export it to keep it.
 - **Weather** only within the 16-day forecast range.
+- **Data Lab models use labelled assumptions**, not models trained on past events. Their outputs are decision aids until you replace the sample inputs with your own records. The Data Lab and Suite are in English only.
