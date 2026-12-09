@@ -838,7 +838,7 @@ Typical latencies:
 
 ### Tests
 
-**341 tests in 42 files, all passing** (`npm run test`, Vitest; models mocked, no network; counted on 9 Dec 2026 at 10:12 IST):
+**341 tests in 42 files, all passing** (`npm run test`, Vitest; models mocked, no network; counted on 9 Dec 2026):
 
 | Area | Tests | Covers |
 |---|---:|---|
