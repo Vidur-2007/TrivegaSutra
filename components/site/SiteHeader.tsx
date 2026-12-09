@@ -12,12 +12,16 @@ export function SiteHeader() {
   const path = usePathname();
   const links = [
     { href: "/plan", label: t("nav.plan") },
+    { href: "/simulator", label: t("nav.simulator") },
+    { href: "/insights", label: t("nav.insights") },
+    { href: "/live", label: t("nav.live") },
+    { href: "/suite", label: t("nav.suite") },
     { href: "/how-it-works", label: t("nav.how") },
   ] as const;
 
   const nav = (className: string) => (
     <nav aria-label={t("nav.label")} className={className}>
-      <ul className="flex items-center gap-1">
+      <ul className="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
         {links.map((l) => {
           const active = path === l.href;
           return (
