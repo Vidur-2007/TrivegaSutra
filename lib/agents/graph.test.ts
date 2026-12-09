@@ -29,6 +29,9 @@ vi.mock("@/lib/engine", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/engine")>();
   return { ...actual, runChecks: vi.fn(actual.runChecks), placeSchedule: vi.fn(actual.placeSchedule) };
 });
+// the first graph run pays for module loading; under the full parallel suite that can pass 5 s
+vi.setConfig({ testTimeout: 20_000 });
+
 const runChecksMock = vi.mocked(engine.runChecks);
 const placeScheduleMock = vi.mocked(engine.placeSchedule);
 let actualEngine: typeof import("@/lib/engine");
