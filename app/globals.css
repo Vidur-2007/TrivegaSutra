@@ -335,3 +335,14 @@ html[data-contrast="high"] [class*="bg-gradient"] { background-image: none !impo
   .print-foot { margin-top: 16pt; font-size: 8.5pt; color: #333; }
 }
 
+
+/* landing story: scroll-scrubbed by default; static chapters for reduced motion or simple view */
+.story-static { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .story-scrub { display: none; }
+  html:not([data-motion="full"]) .story-static { display: block; }
+}
+html[data-motion="reduced"] .story-scrub,
+html[data-view="simple"] .story-scrub { display: none; }
+html[data-motion="reduced"] .story-static,
+html[data-view="simple"] .story-static { display: block; }
