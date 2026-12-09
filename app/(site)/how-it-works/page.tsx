@@ -1,1 +1,5 @@
-export default function HowItWorksPage() { return <main><h1>How it works</h1></main>; }
+import { HowItWorks } from "@/components/home/HowItWorks";
+
+export default function HowItWorksPage() {
+  return <HowItWorks />;
+}
