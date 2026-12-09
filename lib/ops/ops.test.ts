@@ -121,6 +121,7 @@ Generator fuel will be charged at actuals. The vendor is not liable for damage c
   it("pulls obligations with times and quantities, and flags risky clauses", () => {
     const r = O.readContract(contract);
     expect(r.obligations[0]).toMatchObject({ time: "07:00", quantity: "4 wireless microphones" });
+    expect(O.readContract("Lighting will be run by 2 technicians until 8 PM.").obligations[0].quantity).toBe("2 technicians");
     const kinds = r.risks.map((x) => x.kind);
     expect(kinds).toEqual(expect.arrayContaining(["Cancellation penalty", "Non-refundable advance", "Open-ended charges", "Liability excluded"]));
     expect(r.gaps).toContain("No refund terms.");

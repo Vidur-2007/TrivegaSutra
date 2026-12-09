@@ -41,7 +41,7 @@ export function Paperwork({ plan, sample }: { plan: Plan; sample: boolean }) {
     <>
       <h2 className="mt-8 text-lg font-semibold text-ivory">Paperwork and messages</h2>
       {sample && <p className="mt-1 text-sm text-ivory/80">The boxes start with sample text written for the sample fest. Clear them and paste your own.</p>}
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="mt-3 grid items-start gap-4 md:grid-cols-2">
         <Tool n={8} title="Contract obligations and risky clauses" tag="review aid, not legal advice" open>
           <Paste id="ops-contract" label="Vendor contract or quote terms" value={contract} onChange={(v) => { setContract(v); setKept(new Set()); }} />
           {c.obligations.length > 0 && (

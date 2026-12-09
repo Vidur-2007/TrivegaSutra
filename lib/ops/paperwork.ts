@@ -28,6 +28,8 @@ export interface ClauseRisk {
   why: string;
 }
 
+// words that end a quantity phrase ("2 technicians until 8 PM" → "2 technicians")
+const QTY_STOP = new Set(["until", "till", "by", "for", "and", "at", "in", "on", "of", "to", "before", "after", "from", "per", "each", "will", "shall", "must"]);
 const OBLIGATION = /\b(must|shall|will|agrees? to|is responsible for|responsible for|to provide|to deliver|guarantees?|ensure)\b/i;
 const RISKS: { kind: string; level: Level; re: RegExp; why: string }[] = [
   { kind: "Cancellation penalty", level: "high", re: /(cancel\w*).*(forfeit|penalt|non[- ]?refundable|full amount|100\s?%)|(forfeit|penalt|non[- ]?refundable).*(cancel\w*)/i, why: "You could lose money if plans change." },
@@ -48,7 +50,8 @@ export function readContract(text: string): { obligations: Obligation[]; risks: 
   const obligations = ss.filter((s) => OBLIGATION.test(s)).map((s, i) => {
     const t = allClocks(s)[0];
     const q = s.match(/\b(\d[\d,]*)\s+(?!(?:am|pm|a\.m|p\.m|hours?|hrs?|days?|minutes?|mins?)\b)([a-z][a-z-]+(?:\s[a-z-]+)?)/i);
-    return { id: `o${i + 1}`, text: s, time: t === undefined ? null : toHm(t), quantity: q ? `${q[1]} ${q[2]}` : null };
+    const noun = q ? q[2].split(" ").filter((w, k) => k === 0 || !QTY_STOP.has(w.toLowerCase())).slice(0, 2).join(" ") : "";
+    return { id: `o${i + 1}`, text: s, time: t === undefined ? null : toHm(t), quantity: q ? `${q[1]} ${noun}` : null };
   });
   const risks: ClauseRisk[] = [];
   for (const s of ss) {

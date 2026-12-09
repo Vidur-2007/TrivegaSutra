@@ -73,7 +73,7 @@ export function Ops() {
       </p>
 
       <h2 className="mt-8 text-lg font-semibold text-ivory">Is the plan sound?</h2>
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="mt-3 grid items-start gap-4 md:grid-cols-2">
         <Tool n={1} title="Plan feasibility validator" tag={`${checks.feas.length} finding(s)`} open>
           <p className="text-muted-ink">Clashes in one space, one person in two places, tasks due before what they need, work after the event, venue too small, budget that does not add up.</p>
           {checks.feas.length === 0 ? <Empty>Nothing impossible found.</Empty> : (
@@ -131,7 +131,7 @@ export function Ops() {
       </div>
 
       <h2 className="mt-8 text-lg font-semibold text-ivory">Team and coordination</h2>
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="mt-3 grid items-start gap-4 md:grid-cols-2">
         <Tool n={5} title="Priority reminders and bottlenecks" tag={`${queue.length} open`} open>
           <label className={lbl} htmlFor="ops-today">Today</label>
           <input id="ops-today" type="date" className={field} value={today} onChange={(e) => setToday(e.target.value || todayYmd())} />

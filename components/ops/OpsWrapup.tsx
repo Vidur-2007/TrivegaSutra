@@ -39,7 +39,7 @@ export function WrapUp({ plan, today, done }: { plan: Plan; today: string; done:
   return (
     <>
       <h2 className="mt-8 text-lg font-semibold text-ivory">Promises, decisions and handover</h2>
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="mt-3 grid items-start gap-4 md:grid-cols-2">
         <Tool n={11} title="Sponsor fulfilment monitor" tag={`${sp.owed} owed`} open>
           <label className={lbl} htmlFor="ops-sponsors">One sponsor per line: “Name: benefit; benefit”</label>
           <Textarea id="ops-sponsors" rows={4} value={sponsorText} onChange={(e) => { setSponsorText(e.target.value); setDelivered(new Set()); }} />
