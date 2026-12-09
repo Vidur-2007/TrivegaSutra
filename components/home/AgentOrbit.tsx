@@ -1,8 +1,11 @@
+import { useId } from "react";
+
 /**
  * Static hero illustration: three agents orbiting one plan. Pure SVG, no animation, so it is
  * the same in reduced-motion and simple view. Used by the static story and How it works.
  */
 export function AgentOrbit({ label, names }: { label: string; names: [string, string, string] }) {
+  const core = `core${useId().replace(/:/g, "")}`;
   const agents = [
     { name: names[0], color: "#6E7BFF", x: 200, y: 52, glyph: "M" },
     { name: names[1], color: "#F2A33A", x: 328, y: 274, glyph: "W" },
@@ -11,7 +14,7 @@ export function AgentOrbit({ label, names }: { label: string; names: [string, st
   return (
     <svg viewBox="0 0 400 400" role="img" aria-label={label} className="h-auto w-full">
       <defs>
-        <radialGradient id="core" cx="50%" cy="50%" r="50%">
+        <radialGradient id={core} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#F5F2EA" stopOpacity="0.95" />
           <stop offset="100%" stopColor="#F5F2EA" stopOpacity="0" />
         </radialGradient>
@@ -22,7 +25,7 @@ export function AgentOrbit({ label, names }: { label: string; names: [string, st
       <path d="M200 52 A150 150 0 0 1 328 274" fill="none" stroke="#6E7BFF" strokeOpacity="0.6" strokeWidth="2" />
       <path d="M328 274 A150 150 0 0 1 72 274" fill="none" stroke="#F2A33A" strokeOpacity="0.6" strokeWidth="2" />
       <path d="M72 274 Q200 220 328 274" fill="none" stroke="#F0686D" strokeOpacity="0.7" strokeWidth="2" strokeDasharray="5 6" />
-      <circle cx="200" cy="200" r="70" fill="url(#core)" opacity="0.25" />
+      <circle cx="200" cy="200" r="70" fill={`url(#${core})`} opacity="0.25" />
       {/* the plan */}
       <g transform="translate(160 165)">
         <rect width="80" height="70" rx="10" fill="#F5F2EA" />

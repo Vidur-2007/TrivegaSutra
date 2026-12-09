@@ -26,6 +26,34 @@ Owner: session A. Paths: `app/layout.tsx`, `app/globals.css`, `app/(site)/**`, `
 - **Live hero flow checked end to end in headless Chrome** (real `/api/plan`, college-fest sample, 360/375 px): completed in 25–47 s, approved or approved with caveats, health 65–100 depending on the run.
 - Tests: 38 web tests (components, lib/client, lib/i18n, lib/a11y) pass; whole-repo typecheck and lint on my paths are clean at 11:19.
 
+## Phase 3a (feature freeze) — 2026-12-09
+Hero demo (§1.1): landing → Plan an event → sample → Agent Room → 7 plan tabs → what-if 700 → language switch → PDF, CSV, ICS.
+- 375 px, live API: **en** all steps pass (46 s run, approved v3, health 55→80, what-if 34 s, ICS 18 events, 493 KB PDF). **hi** all steps pass (53 s, approved v3, health 77→100).
+- 375 px **te**, live API: **not verified**. The run failed with `llm_failed` because the Groq daily token quota is used up (see lib/agents/STATUS.md). The UI kept the draft and showed the translated alert with Try again.
+- 1280 px, production build (mock API): en, hi and te all pass every step. Zero console errors or warnings. CSV and ICS download; PDF prints. Desktop against the live API was **not run** (quota). With the mock, the what-if plan does not contain 700, because the mock returns a fixed fixture.
+- Fixed in 3a:
+  - Translated: schedule spaces and timeline lanes, objection cards, check labels, Changes-tab path labels, what-if categories, Why labels, risk-matrix tooltips, checklist "After" dependencies.
+  - Failed runs and re-plans: the error now shows in the reader's language, with a Try again button.
+  - Removed unused i18n keys.
+  - The SVG gradient id is now unique.
+- Dead ends: no console.log, "coming soon" or TODO in my paths. Every button has an action; the only buttons without onClick are Radix triggers.
+- Production build (`next build` of HEAD in a scratch copy, since the shared .next is in use by the dev server): compiles clean. /, /plan and /how-it-works log zero console errors and React warnings.
+- Accessibility:
+  - Probe of /, /how-it-works and /plan: no unlabelled buttons, links or inputs; no images without alt.
+  - Contrast: agent colours on navy are 4.69–8.81. The -ink variants are 5.45–6.43 on paper and ivory, and 9.28–12.96 in high contrast. All pass AA.
+  - The donut has a table. The risk matrix is a table. The flow diagram is aria-hidden and the agent list is its text version.
+  - The keyboard flow was covered by the plan tests. A full keyboard-only walk of the hero was **not redone** in 3a.
+- Hindi and Telugu wording review (step 5): **partial**. Error strings were added. Agent names are still transliterated in some story, how and what-if strings, and "health" reads as सेहत/ఆరోగ్యం. Both are left for a later pass.
+- Live Hindi plan translation coverage (budget categories and checklist titles sometimes stay English): the capture was blocked by quota. Session C is asked to check that translations[hi] covers `budget.lines.*.category` and `checklist.*.title`.
+- Other sessions: `lib/agents/nodes/workhorse.ts` (uncommitted) had a dev compile error ("type" modifier inside an import type). `lib/intel/index.ts:281` (uncommitted) fails the typecheck. Neither is in my paths, and I have not touched them.
+
+### Definition of done (master §12)
+1. Typecheck and tests: my paths are clean; vitest components, lib/client and lib/i18n give 39/39. The full `tsc` currently fails only in `lib/intel/index.ts` (another session, uncommitted).
+2. P0 against real code: yes for en and hi at 375 px. te and desktop live are blocked by LLM quota; they pass on the production build with the mock.
+3. STATUS current: yes (this section).
+4. `git log --name-only` shows only my paths: yes.
+5. check-branches, check-size, check-secrets: run at the end of 3a; all passed.
+
 ## Not done / next
 - Lighthouse not measured. The landing page renders both story variants in the HTML (CSS picks one), which costs some DOM size.
 - Recent plans list (P2) not built.
