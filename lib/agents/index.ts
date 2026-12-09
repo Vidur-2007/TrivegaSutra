@@ -9,6 +9,7 @@ import "server-only";
 import type { ParseRequestFn, ReplayRun, RunPlan, RunReplan, TranslatePlan } from "@/lib/contracts";
 import { anyProviderConfigured } from "@/lib/llm/env";
 import { runPlanGraph, runReplanGraph } from "./graph";
+import { parseEventText } from "./parse";
 import { replayFixture } from "./replay";
 import { translatableFields, translateFields } from "./translate";
 
@@ -22,27 +23,8 @@ export const runReplan: RunReplan = (req, ctx) => (anyProviderConfigured() ? run
 
 export const replayRun: ReplayRun = (ctx) => replayFixture(ctx, "replay");
 
-/** Naive regex parser: guests, budget, and a few event-type keywords. Phase 2 replaces it. */
-export const parseRequest: ParseRequestFn = async (text) => {
-  const input: Awaited<ReturnType<ParseRequestFn>>["input"] = {};
-  const guests = text.match(/(\d[\d,]*)\s*(guests|people|students|log|మంది|लोग)/i);
-  if (guests) input.guests = Number(guests[1].replace(/,/g, ""));
-  const budget = text.match(/(?:₹|rs\.?|inr)\s*(\d[\d,]*)/i);
-  if (budget) input.budget = Number(budget[1].replace(/,/g, ""));
-  const types = ["college_fest", "workshop", "birthday", "conference", "wedding", "corporate"] as const;
-  const kw: Record<(typeof types)[number], RegExp> = {
-    college_fest: /fest/i,
-    workshop: /workshop/i,
-    birthday: /birthday/i,
-    conference: /conference/i,
-    wedding: /wedding/i,
-    corporate: /corporate|offsite/i,
-  };
-  const t = types.find((k) => kw[k].test(text));
-  if (t) input.eventType = t;
-  const required = ["eventType", "date", "startTime", "endTime", "budget", "guests", "venueType"] as const;
-  return { input, missing: required.filter((k) => input[k] === undefined) };
-};
+/** Free text (English, Hindi, Telugu) → form fields + missing; code-only reading without a provider. */
+export const parseRequest: ParseRequestFn = (text, language) => parseEventText(text, language);
 
 /** Translates the plan's text fields (ids and numbers preserved, English kept per field on mismatch). */
 export const translatePlan: TranslatePlan = async (plan, language) => {

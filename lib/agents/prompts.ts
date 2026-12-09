@@ -14,6 +14,7 @@ export const PROMPT_NAMES = [
   "workhorse-risks",
   "devils-advocate",
   "replan",
+  "parser",
   "translator",
 ] as const;
 export type PromptName = (typeof PROMPT_NAMES)[number];

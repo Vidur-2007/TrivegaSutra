@@ -155,3 +155,28 @@ export const ReplanOut = z.object({
   message: z.string().describe("one live-feed message, under 40 words"),
 });
 export type ReplanOut = z.infer<typeof ReplanOut>;
+
+/** Free-text parse. No optional fields (Groq strict mode): "" / 0 / false / "unknown" mean "not said". */
+export const ParseOut = z.object({
+  eventType: z.enum(["college_fest", "workshop", "birthday", "conference", "wedding", "corporate", "custom", "unknown"]),
+  customType: z.string(),
+  title: z.string(),
+  date: z.string().describe("YYYY-MM-DD or empty"),
+  startTime: z.string().describe("HH:mm 24 h or empty"),
+  endTime: z.string().describe("HH:mm 24 h or empty"),
+  days: z.number(),
+  budget: z.number().describe("whole rupees, 0 if not said"),
+  guests: z.number(),
+  city: z.string(),
+  venueType: z.enum(["indoor", "outdoor", "mixed", "unknown"]),
+  venueCapacity: z.number(),
+  preferences: z.string(),
+  accessibility: z.object({
+    wheelchairUsers: z.number(),
+    hearingSupport: z.boolean(),
+    visualSupport: z.boolean(),
+    quietRoom: z.boolean(),
+    notes: z.string(),
+  }),
+});
+export type ParseOut = z.infer<typeof ParseOut>;
