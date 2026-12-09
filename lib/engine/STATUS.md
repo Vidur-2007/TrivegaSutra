@@ -34,8 +34,7 @@ Verified with `curl -N`: events arrive one by one, 200–500 ms apart (Step-0 ag
 - Thrown errors in agents: give them `code` (`[a-z_.]`) and `safeMessage` to pass a user-facing message through `run.failed`; anything else becomes a generic message.
 
 ## Blocked
-- Nothing in my paths.
-- **Typecheck currently fails in session A's folder**: `components/plan/room/AgentGraph.tsx(117)`: `colorMode` is not a prop of `ReactFlow` in the installed @xyflow/react. Not touched.
+- Nothing. (Around 10:00 the typecheck briefly failed in session A's `components/plan/room/AgentGraph.tsx`; it was green again by 10:12.)
 
 ## Contract requests
 1. `Task.dueClamped?: boolean` (optional, additive) so the UI can flag a clamped due date without parsing the rationale.
