@@ -80,7 +80,7 @@ function bound(input: EventInput, proposal: Parameters<AllocateBudget>[1]["lines
   return proposal.map((p) => {
     const cat = findCategory(playbook, p.category);
     const g = input.guests;
-    let lo = Math.max(0, p.minAmount ?? 0, cat ? cat.perGuestMin * g : 0);
+    const lo = Math.max(0, p.minAmount ?? 0, cat ? cat.perGuestMin * g : 0);
     let hi = Math.min(p.maxAmount ?? Infinity, cat ? cat.perGuestMax * g : Infinity);
     const guess = p.amount && p.amount > 0 ? p.amount : available / n;
     if (!Number.isFinite(hi)) hi = Math.max(lo, guess * 1.5);
