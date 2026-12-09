@@ -16,7 +16,7 @@
 ![Models](https://img.shields.io/badge/Models-Gemini_%2B_Groq-6E7BFF)
 ![Engine](https://img.shields.io/badge/Engine-LP_solver_%C2%B7_critical_path-F2A33A)
 ![Analytics](https://img.shields.io/badge/Analytics-Monte_Carlo_%C2%B7_sensitivity-B07CF2)
-![Tests](https://img.shields.io/badge/Tests-275_passing-2FB67C)
+![Tests](https://img.shields.io/badge/Tests-280_passing-2FB67C)
 ![Languages](https://img.shields.io/badge/Languages-English_%C2%B7_Hindi_%C2%B7_Telugu-2FB67C)
 ![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.2_AA_target-E5484D)
 ![Hosting](https://img.shields.io/badge/Hosting-Vercel-000000?logo=vercel&logoColor=white)
@@ -108,7 +108,7 @@ The whole app works in English, हिन्दी and తెలుగు.
 | **LinkedIn post** | ✅ [Posted](https://www.linkedin.com/posts/vidur-bandaru_promptwars-syntaxsquad-hack2skill-ugcPost-7536301533492084736-p97H/) |
 | **Prompts and process** | ✅ [specs/](specs/), [prompts/](prompts/), [docs/PROMPT_LOG.md](docs/PROMPT_LOG.md), agent prompts in [lib/agents/prompts/](lib/agents/prompts/) with a [CHANGELOG](lib/agents/prompts/CHANGELOG.md) |
 | **Free tiers only** | ✅ ₹0 to run: Gemini and Groq free keys, Open-Meteo, Vercel Hobby |
-| **Tested** | ✅ 275 automated tests in 33 files, plus a golden-set evaluation of the agents with real models ([results](#6-measured-results)) |
+| **Tested** | ✅ 280 automated tests in 35 files, plus a golden-set evaluation of the agents with real models ([results](#6-measured-results)) |
 
 ### Real-world uses
 
@@ -339,6 +339,23 @@ _"When one thing goes wrong, the entire plan adapts."_ No model calls: the recov
 - **Devil's Advocate · validation:** every option goes through the same 24 rule checks, plus hard limits (a backup must fit the contingency; the day may not run an hour past close). New blocker or hard limit → rejected; new major → passes with caveats. A comparison table shows extra cost, how much later the day ends, items moved, guest clash, health before → after and the verdict, and recommends the best passing option.
 - **Approve:** the plan becomes a new version, with a list of what changed, and a ready-to-send message for each affected owner role (copy, or share on WhatsApp).
 - Example on the sample fest: lunch 45 minutes late at 12:30 → "Serve Lunch in batches over 30 min" is recommended (no cost, nothing else moves, 30 min of overlap with the stage instead of 90); a backup caterer would cost ₹60,000 from a ₹10,000 contingency and is rejected.
+
+</details>
+
+<details open>
+<summary><b>Event Intelligence Suite (Extra, partial, session B, <code>/suite</code>)</b></summary>
+
+24 event-intelligence tools around one plan, in partial form, computed in code (`lib/intel`) from the plan, the playbook or what the organiser types in. No AI calls and no invented data; every assumption is labelled.
+
+| Group | Tools (what works today) |
+|---|---|
+| Before the event | Readiness score (tasks, vendor confirmations, risk mitigation, rule checks, accessibility); AutoPilot (overdue tasks, blocked dependents, next best actions, escalation, approval-based); Event Twin (attendance slider → quantities, minimum budget, counters, busiest half hour); CrowdFlow and check-in queue (queueing model: wait, peak queue, counters needed; guests per active space every half hour); multi-objective score with your weights; budget leak detector (GST, transport, setup, power, deposits, overtime, last-minute); accessibility intelligence (stated vs covered vs unknown); confidence and evidence for every quantity |
+| Vendors | Reliability score from your vendor data (on-time %, cancellations, rating, price); negotiator (target and maximum from the budget line and playbook band, % above target, a ready message); reallocation → live recovery |
+| Attendees | Concierge that answers only from the plan; per-space personal schedule; sentiment radar over pasted feedback (topics and alerts); check-in estimate |
+| Agents and knowledge | Debate timeline from the reviews; memory graph (related owners, dependencies, budget lines, risks, same-space items); Event DNA lessons from pasted notes of past events; research and tools already in the plan (weather, retrieval, .ics, CSV, PDF, WhatsApp) |
+| After the event | Actual vs planned; a Markdown event report; sustainability (food buffer, bottles avoided with refill stations, wet and dry bin pairs); replay and recovery → Agent Room and `/live` |
+
+**Not built yet:** venue maps and layouts, camera crowd density, QR check-in, quotation PDF reading, saved vendor and event history, Pareto comparison of several plans, CO₂ factors, sending email or bookings. The suite's text is in English only.
 
 </details>
 
@@ -727,7 +744,7 @@ Typical latencies:
 
 ### Tests
 
-**275 tests in 33 files, all passing** (`npm run test`, Vitest; models mocked, no network):
+**280 tests in 35 files, all passing** (`npm run test`, Vitest; models mocked, no network):
 
 | Area | Tests | Covers |
 |---|---:|---|
@@ -737,9 +754,10 @@ Typical latencies:
 | `lib/client` | 20 | NDJSON stream reader, run store, event form |
 | `lib/knowledge` | 11 | Playbook schema, retrieval, reciprocal rank fusion |
 | `lib/llm` | 10 | Structured output with retry, fallback, cooldown, cache |
-| `components` | 14 | Plan tabs, landing, Insights render (empty state → Sample), live recovery flow (sample → incident → approve) |
+| `components` | 15 | Plan tabs, landing, Insights render (empty state → Sample), live recovery flow (sample → incident → approve), Intelligence Suite render |
 | `lib/contracts` | 8 | Schemas and fixtures |
 | `lib/recovery` | 6 | Lunch delay → shift, compress and backup; owner and space cascade; a backup above contingency is rejected; cancellation options; nothing that already happened moves; applying gives a new version, diff and notices |
+| `lib/intel` | 4 | Readiness, AutoPilot, check-in queue, vendor score, negotiation, leaks, concierge, sentiment, Event DNA, accessibility, report, sustainability |
 | `lib/analytics` | 7 | PRNG reproducibility, triangular sampling, Monte Carlo ordering and bins, sensitivity, plan and run statistics |
 | `lib/tools` | 7 | Weather thresholds, forecast range, cache, never throws |
 | `lib/i18n`, `lib/a11y` | 7 | Identical keys in English, Hindi and Telugu; accessibility settings |
@@ -854,6 +872,7 @@ A heartbeat line ("Still working…") is sent after 10 seconds of silence so the
 | **How it works** | [/how-it-works](https://trivega-sutra.vercel.app/how-it-works) | The pipeline, the rule checks, the models and the data sources |
 | **What-if simulator** | [/simulator](https://trivega-sutra.vercel.app/simulator) | Sliders and instant results: fits or short by, minimum budget, budget curve, quantities, savings |
 | **Live recovery** | [/live](https://trivega-sutra.vercel.app/live) | Event live mode, incident report, impact graph, validated recovery options, approval and messages for each owner. Press "Try with sample plan" if you have not run a plan in this tab |
+| **Intelligence Suite** | [/suite](https://trivega-sutra.vercel.app/suite) | 24 partial event-intelligence tools: readiness, AutoPilot, Event Twin, crowd and queue, vendors, concierge, sentiment, report and more. Press "Explore with sample plan" if you have not run a plan in this tab |
 | **Insights** | [/insights](https://trivega-sutra.vercel.app/insights) | Monte Carlo budget risk, sensitivity, concentration, workload, critical path, risks, agent analytics. Press "View with sample plan" if you have not run a plan in this tab |
 
 On a phone, `/plan` has a bottom tab bar: Input · Agents · Plan.
@@ -899,7 +918,7 @@ npm run build        # production build
 npm run start        # serve the production build
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
-npm run test         # Vitest: 275 tests, no network, models mocked
+npm run test         # Vitest: 280 tests, no network, models mocked
 scripts/smoke.sh     # starts the app, posts the sample event to /api/plan, expects run.completed
 ```
 
@@ -1218,6 +1237,7 @@ trivega-sutra/                               one branch: main
 │   ├── simulator/                           instant what-if simulator + en/hi/te strings
 │   ├── insights/                            Insights dashboard + en/hi/te strings
 │   ├── live/                                event live mode and recovery + en/hi/te strings
+│   ├── suite/                               Event Intelligence Suite (24 partial tools)
 │   └── ui/                                  shadcn/ui
 ├── lib/
 │   ├── contracts/                           zod schemas, types, fixtures (shared by all parts)
@@ -1225,6 +1245,7 @@ trivega-sutra/                               one branch: main
 │   │                                        due dates, diff, export, simulate (pure TS, tested)
 │   ├── analytics/                           seeded Monte Carlo, sensitivity, plan and run statistics
 │   ├── recovery/                            incident impact, recovery options, validation, apply
+│   ├── intel/                               readiness, autopilot, queueing, vendors, concierge, sentiment, report…
 │   ├── tools/                               Open-Meteo weather, fetch with timeout and retry
 │   ├── agents/
 │   │   ├── graph.ts                         the LangGraph state graph
