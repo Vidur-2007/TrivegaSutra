@@ -30,3 +30,9 @@ Edge cases: all of E1–E9 ran through `try.ts --case` (E7 through the parser). 
 Before (E4b): 65 → 90 → 75, the vendor-on-event-day objection open in every round.
 After (E4b): 65 → 90 → 90; no task is due on the event day; what remains is the reviewer's judgment that police intimation two days ahead is late for 20,000 people, a real caveat.
 Note: these runs used fallbacks, because the free-tier daily quota of gemini-3.5-flash (20 requests per model per day) was used up during the morning; the Mastermind and reviewer ran on Groq gpt-oss-120b or gemini-3.5-flash-lite.
+
+## 2026-12-09 · workhorse-budget v1 → v2, workhorse-checklist v1 → v2
+Failure found in the prompt review (phase 3a): both steps receive `brief` (the Mastermind's summary, constraints and assumptions) in their input JSON, but neither prompt listed it, so the model was given a field it was told nothing about. The checklist prompt also did not say how due dates follow from event-day tasks, which made the reviewer's "vendor due on the event day" objections hard to act on (see the E1–E9 entry).
+Change: `brief` added to Inputs in both prompts; the checklist rule on due dates now says each task is due as late as its dependents allow, prerequisites of an event-day task are due the day before at the latest, and bookings, permissions and purchases should be dependencies of the event-day task that needs them.
+Before: documented inputs did not match the payload sent by `nodes/workhorse.ts`.
+After: Inputs match the payload field for field. Live hero run after the change: see STATUS.md "Phase 3a timings".
