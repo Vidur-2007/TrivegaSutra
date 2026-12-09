@@ -22,7 +22,7 @@ export function toOptions(labels: string[]): PlanOption[] {
 
 function planFrom(s: GraphState, d: Draft, version: number, healthScore: number, status: PlanStatus): Plan {
   return {
-    id: s.runId,
+    id: s.planId,
     version,
     input: s.input,
     brief: s.brief!,
@@ -64,10 +64,11 @@ export async function finalizeNode(state: GraphState, config: LangGraphRunnableC
   if (state.infeasible) plan.options = toOptions(state.infeasible.options);
   if (state.criticalPath.length) plan.criticalPath = state.criticalPath;
 
-  if (state.firstDraft && state.version > 1) {
-    const v1 = planFrom(state, state.firstDraft, 1, state.reviews[0]?.healthScore ?? health, status);
-    const engineDiff = diffPlans(v1, plan, state.allObjections);
-    plan.diff = mergeDiff(engineDiff, state.fixes, 1, state.version);
+  // a new plan diffs v1 → final; a replan diffs the previous plan → final
+  const base = state.basePlan ?? (state.firstDraft ? planFrom(state, state.firstDraft, 1, state.reviews[0]?.healthScore ?? health, status) : null);
+  if (base && state.version > base.version) {
+    const engineDiff = diffPlans(base, plan, state.allObjections);
+    plan.diff = mergeDiff(engineDiff, state.fixes, base.version, state.version);
   }
   plan.metrics = ctx.metrics.snapshot(state.round);
 

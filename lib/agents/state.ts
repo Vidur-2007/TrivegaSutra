@@ -31,6 +31,8 @@ export type Infeasible = { shortfall: number; options: string[] };
 
 export const PlanState = Annotation.Root({
   runId: Annotation<string>,
+  /** plan identity: the run id for a new plan, the previous plan id for a replan */
+  planId: Annotation<string>,
   mode: Annotation<"plan" | "replan">,
   input: Annotation<EventInput>,
   guardNotes: Annotation<string[]>,
@@ -54,6 +56,10 @@ export const PlanState = Annotation.Root({
   status: Annotation<PlanStatus | null>,
   plan: Annotation<Plan | null>,
   replanChange: Annotation<ReplanChange | null>,
+  /** replan: steps the Mastermind sent back to the Workhorse, with what changed */
+  replanItems: Annotation<Objection[]>,
+  /** replan: the previous plan; finalize diffs against it */
+  basePlan: Annotation<Plan | null>,
 });
 
 export type GraphState = typeof PlanState.State;
@@ -64,6 +70,7 @@ export const emptyDraft = (): Draft => ({ schedule: [], budget: null, checklist:
 export function initialState(runId: string, input: EventInput, mode: "plan" | "replan" = "plan"): GraphState {
   return {
     runId,
+    planId: runId,
     mode,
     input,
     guardNotes: [],
@@ -83,5 +90,7 @@ export function initialState(runId: string, input: EventInput, mode: "plan" | "r
     status: null,
     plan: null,
     replanChange: null,
+    replanItems: [],
+    basePlan: null,
   };
 }

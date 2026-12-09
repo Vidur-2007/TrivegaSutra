@@ -147,3 +147,11 @@ export const GuardOut = z.object({
   reason: z.string().describe("one short sentence for the user"),
 });
 export type GuardOut = z.infer<typeof GuardOut>;
+
+export const ReplanOut = z.object({
+  steps: z.array(StepKind).describe("steps to redo; copy defaultSteps unless the change is custom"),
+  summary: z.string().describe("the plan summary rewritten for the new facts"),
+  instructions: z.array(z.object({ step: StepKind, what: z.string().describe("one actionable sentence naming the items or numbers") })),
+  message: z.string().describe("one live-feed message, under 40 words"),
+});
+export type ReplanOut = z.infer<typeof ReplanOut>;

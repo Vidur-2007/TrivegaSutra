@@ -8,7 +8,7 @@
 import "server-only";
 import type { ParseRequestFn, ReplayRun, RunPlan, RunReplan, TranslatePlan } from "@/lib/contracts";
 import { anyProviderConfigured } from "@/lib/llm/env";
-import { runPlanGraph } from "./graph";
+import { runPlanGraph, runReplanGraph } from "./graph";
 import { replayFixture } from "./replay";
 import { translatableFields, translateFields } from "./translate";
 
@@ -17,8 +17,8 @@ export { AgentRunError } from "./errors";
 /** The real LangGraph run; the recorded replay only when no provider is configured at all. */
 export const runPlan: RunPlan = (input, ctx) => (anyProviderConfigured() ? runPlanGraph(input, ctx) : replayFixture(ctx, "replay"));
 
-/** Phase 2 replaces this with the affected-steps replan (spec 03 §3). */
-export const runReplan: RunReplan = (_req, ctx) => replayFixture(ctx, "replan");
+/** Affected-steps replan (spec 03 §3); the recorded replay only when no provider is configured. */
+export const runReplan: RunReplan = (req, ctx) => (anyProviderConfigured() ? runReplanGraph(req, ctx) : replayFixture(ctx, "replan"));
 
 export const replayRun: ReplayRun = (ctx) => replayFixture(ctx, "replay");
 

@@ -248,6 +248,20 @@ async function writeChecklist(ctx: AgentCtx, s: GraphState, mode: Mode, schedule
   return { tasks: due.tasks, criticalPath: due.criticalPath, fixes: data.fixes, message: data.message };
 }
 
+/** Replan after a date change: the tasks stay, only the engine recomputes the due dates (no model call). */
+function redateChecklist(ctx: AgentCtx, s: GraphState) {
+  const tasks: Task[] = s.draft.checklist.map(({ dueDate: _d, ...t }) => t);
+  const due = runTool(
+    ctx,
+    "workhorse",
+    "checklist.dueDates",
+    { tasks: tasks.length, eventDate: s.input.date },
+    () => computeDueDates(s.input, tasks),
+    (r) => `Due dates set for ${r.tasks.length} tasks; critical path ${r.criticalPath.length} tasks`,
+  );
+  return { tasks: due.tasks, criticalPath: due.criticalPath, fixes: [] as Fixes, message: `Moved every due date to fit the new event date ${s.input.date}.` };
+}
+
 // ───────────────────────────── fixes → changes ─────────────────────────────
 
 type Item = { id: string };
@@ -344,12 +358,25 @@ async function draftAll(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate> {
   return { draft, firstDraft: draft, version, criticalPath: chk.criticalPath };
 }
 
-async function reviseFailing(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate> {
+/** Replan items are change notes, not objections: they never get fix.applied events. */
+const isChangeItem = (o: Objection) => o.id.startsWith("change-");
+
+/** Budget categories in `before` that have no line (or a ₹0 line) in `after`. */
+export function droppedCategories(before: Draft, after: Draft["budget"]): string[] {
+  const kept = new Set((after?.lines ?? []).filter((l) => l.amount > 0).map((l) => l.category.toLowerCase()));
+  return (before.budget?.lines ?? []).filter((l) => l.amount > 0 && !kept.has(l.category.toLowerCase())).map((l) => l.category);
+}
+
+async function reviseFailing(ctx: AgentCtx, s: GraphState, objections: Objection[]): Promise<GraphUpdate> {
   const version = s.version + 1;
-  const objections = s.openObjections;
   const forStep = (k: StepKind) => objections.filter((o) => o.step === k);
   const steps = (["schedule", "budget", "checklist", "risks"] as StepKind[]).filter((k) => forStep(k).length > 0);
-  started(ctx, "workhorse", `Fixing ${objections.length} objection${objections.length === 1 ? "" : "s"} in ${steps.join(", ")}`);
+  const real = objections.filter((o) => !isChangeItem(o)).length;
+  started(
+    ctx,
+    "workhorse",
+    real > 0 ? `Fixing ${real} objection${real === 1 ? "" : "s"} in ${steps.join(", ")}` : `Updating ${steps.join(", ")} for the change`,
+  );
 
   const next: Draft = { ...s.draft };
   const modelFixes: Fixes = [];
@@ -389,12 +416,35 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate>
   throwIfAborted(ctx);
 
   const stateForB: GraphState = { ...s, draft: next };
-  const [bud, chk] = await Promise.all([
+  const checklistItems = forStep("checklist");
+  const datesOnly = checklistItems.length > 0 && checklistItems.every((o) => o.checkId === "change.date");
+  const [bud, firstChk] = await Promise.all([
     steps.includes("budget") ? reviseBudget(ctx, stateForB, forStep("budget")) : null,
-    steps.includes("checklist")
-      ? writeChecklist(ctx, stateForB, "revision", next.schedule, (next.budget?.lines ?? []).map((l) => l.category), forStep("checklist"))
-      : null,
+    !steps.includes("checklist")
+      ? null
+      : datesOnly
+        ? redateChecklist(ctx, stateForB)
+        : writeChecklist(ctx, stateForB, "revision", next.schedule, (next.budget?.lines ?? []).map((l) => l.category), checklistItems),
   ]);
+  let chk = firstChk;
+  // replan, budget change: when budget categories drop, the checklist follows (spec 03 §3)
+  const dropped = bud && !chk && s.mode === "replan" ? droppedCategories(s.draft, bud.budget) : [];
+  if (dropped.length > 0) {
+    const item: Objection = {
+      id: "change-checklist",
+      round: 1,
+      checkId: "change.budget",
+      severity: "major",
+      step: "checklist",
+      title: "Budget categories dropped",
+      evidence: `The new budget no longer covers: ${dropped.join(", ")}.`,
+      affectedIds: [],
+      suggestedFix: `Remove or replace the tasks for ${dropped.join(", ")}.`,
+      source: "rule",
+      status: "open",
+    };
+    chk = await writeChecklist(ctx, { ...s, draft: { ...next, budget: bud!.budget } }, "revision", next.schedule, bud!.budget.lines.map((l) => l.category), [item]);
+  }
   if (bud) {
     next.budget = bud.budget;
     infeasible = bud.infeasible;
@@ -415,6 +465,7 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate>
   const fixes: FixRecord[] = [];
   const claimed = new Set<string>();
   for (const o of objections) {
+    if (isChangeItem(o)) continue;
     const reason = modelFixes.find((f) => f.objectionId === o.id)?.what?.trim() || o.suggestedFix;
     const change = changeFor(o, s.draft, next, reason, modelChanged, claimed);
     if (!change) continue;
@@ -429,5 +480,6 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate>
 export async function workhorseNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
   const ctx = ctxOf(config);
   throwIfAborted(ctx);
-  return state.round === 0 ? draftAll(ctx, state) : reviseFailing(ctx, state);
+  if (state.mode === "replan" && state.round === 0) return reviseFailing(ctx, state, state.replanItems);
+  return state.round === 0 ? draftAll(ctx, state) : reviseFailing(ctx, state, state.openObjections);
 }
