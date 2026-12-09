@@ -105,7 +105,7 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [more, setMore] = useState(false);
-  const [describe, setDescribe] = useState(false);
+  const [describe, setDescribe] = useState(true);
   const [filled, setFilled] = useState<Set<FormField>>(new Set());
   const [missing, setMissing] = useState<string[] | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);

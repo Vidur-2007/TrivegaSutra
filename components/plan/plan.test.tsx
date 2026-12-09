@@ -97,7 +97,7 @@ describe("describe it instead", () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ input: { guests: 120, budget: 60000 }, missing: ["date", "eventType"] }), { status: 200, headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     render(<EventForm running={false} onSubmit={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Describe it instead" }));
+    expect(screen.getByRole("button", { name: "Close description" })).toHaveAttribute("aria-expanded", "true");
     fireEvent.change(screen.getByRole("textbox", { name: /Describe your event/ }), { target: { value: "Farewell for 120 students, 60k" } });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Fill the form" }));
