@@ -61,6 +61,28 @@ export function runTool<T>(
   }
 }
 
+/** Async variant of runTool, for tools that call the network (weather). */
+export async function runToolAsync<T>(
+  ctx: AgentCtx,
+  agent: Agent,
+  tool: string,
+  args: unknown,
+  fn: () => Promise<T>,
+  summarize: (r: T) => string,
+): Promise<T> {
+  ctx.emit({ type: "tool.called", agent, data: { tool, args } });
+  const t0 = performance.now();
+  ctx.metrics.recordTool();
+  try {
+    const r = await fn();
+    ctx.emit({ type: "tool.result", agent, data: { tool, ok: true, summary: summarize(r), ms: Math.round(performance.now() - t0) } });
+    return r;
+  } catch (e) {
+    ctx.emit({ type: "tool.result", agent, data: { tool, ok: false, summary: "The tool failed.", ms: Math.round(performance.now() - t0) } });
+    throw e;
+  }
+}
+
 /** structured() options for a node: signal, metrics and a feed line when a provider falls back. */
 export function llmOpts<T>(ctx: AgentCtx, agent: Agent, name: string, extra: Partial<StructuredOptions<T>> = {}): StructuredOptions<T> {
   const label = (p: string) => (p === "gemini" ? "Gemini" : "Groq");

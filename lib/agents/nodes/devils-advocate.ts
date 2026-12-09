@@ -1,15 +1,16 @@
 /**
- * devils_advocate (spec 03 §3.4): (a) deterministic rule checks (engine), (c) an LLM review on a
- * different model family for what rules cannot see, (d) the health score. Objection ids stay
- * stable across rounds, so the UI can turn the same card green when it is fixed.
- * Weather risk (b) arrives with lib/tools in phase 2.
+ * devils_advocate (spec 03 §3.4): (a) deterministic rule checks (engine), (b) real weather from
+ * Open-Meteo for outdoor or mixed events with a city, (c) an LLM review on a different model
+ * family for what rules cannot see, (d) the health score. Objection ids stay stable across
+ * rounds, so the UI can turn the same card green when it is fixed.
  */
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import type { LangGraphRunnableConfig } from "@langchain/langgraph";
 import type { CheckResult, Objection, PlanDraft, Review } from "@/lib/contracts";
 import { healthScore, runChecks } from "@/lib/engine";
 import { structured } from "@/lib/llm/structured";
-import { ctxOf, llmOpts, runTool, say, started, throwIfAborted, type AgentCtx } from "../context";
+import { getWeatherRisk, type WeatherRisk } from "@/lib/tools";
+import { ctxOf, llmOpts, runTool, runToolAsync, say, started, throwIfAborted, type AgentCtx } from "../context";
 import { renderPrompt } from "../prompts";
 import { ReviewOut } from "../schemas";
 import type { Draft, GraphState, GraphUpdate } from "../state";
@@ -32,12 +33,36 @@ function compactDraft(d: Draft) {
   };
 }
 
-async function llmReview(ctx: AgentCtx, s: GraphState, round: number, failed: CheckResult[]) {
+/** Real forecast for outdoor or mixed venues with a city (cached 30 min by the tool). */
+async function weatherFor(ctx: AgentCtx, s: GraphState): Promise<WeatherRisk | null> {
+  const i = s.input;
+  if (i.venueType === "indoor" || !i.city?.trim()) return null;
+  try {
+    return await runToolAsync(
+      ctx,
+      "devils_advocate",
+      "weather.forecast",
+      { city: i.city, date: i.date },
+      () => getWeatherRisk(i.city!, i.date, { venueType: i.venueType, today: ctx.today, signal: ctx.signal }),
+      (w) => (w.available ? w.summary : w.note),
+    );
+  } catch (e) {
+    if (ctx.signal.aborted) throw e;
+    return null;
+  }
+}
+
+async function llmReview(ctx: AgentCtx, s: GraphState, round: number, failed: CheckResult[], weather: WeatherRisk | null) {
   const { text } = renderPrompt("devils-advocate", { round, maxRounds: ctx.maxRounds });
   const payload = {
     event: s.input,
     brief: { constraints: s.brief?.constraints ?? [], assumptions: s.brief?.assumptions ?? [] },
     draft: compactDraft(s.draft),
+    weather: weather
+      ? weather.available
+        ? { source: "Open-Meteo", summary: weather.summary, rainProbabilityPct: weather.precipitationProbabilityMax, maxTempC: weather.temperatureMax }
+        : { available: false, note: weather.note }
+      : { available: false, note: "Indoor venue or no city given; no forecast used." },
     ruleResults: failed.map((c) => ({ id: c.id, label: c.label, evidence: c.evidence })),
     previousObjections: s.allObjections
       .filter((o) => o.source === "llm")
@@ -115,9 +140,19 @@ export async function devilsAdvocateNode(state: GraphState, config: LangGraphRun
   const ctx = ctxOf(config);
   throwIfAborted(ctx);
   const round = state.round + 1;
-  const d = state.draft;
   started(ctx, "devils_advocate", `Checking draft v${state.version} (round ${round} of ${ctx.maxRounds})`);
   if (round === 1) say(ctx, "devils_advocate", "Reviewing on a different model so I don't share the Workhorse's blind spots.");
+
+  // (b) real weather: the forecast risk joins the plan's risks once
+  const weather = await weatherFor(ctx, state);
+  let d = state.draft;
+  if (weather?.available && weather.risk && !d.risks.some((r) => r.source === "weather")) {
+    d = { ...d, risks: [...d.risks, { ...weather.risk, source: "weather" as const }] };
+    ctx.emit({ type: "draft.section", agent: "devils_advocate", data: { section: "risks", version: state.version, value: d.risks } });
+    say(ctx, "devils_advocate", `Forecast risk added: ${weather.summary}`);
+  } else if (round === 1 && weather && !weather.available) {
+    say(ctx, "devils_advocate", `No forecast yet: ${weather.note}`);
+  }
 
   const planDraft: PlanDraft = {
     version: state.version,
@@ -140,7 +175,7 @@ export async function devilsAdvocateNode(state: GraphState, config: LangGraphRun
   );
   const ruleObjs = rules.objections.map((o) => ({ ...o, round, source: "rule" as const, status: "open" as const }));
 
-  const review = await llmReview(ctx, state, round, rules.checks.filter((c) => !c.passed));
+  const review = await llmReview(ctx, { ...state, draft: d }, round, rules.checks.filter((c) => !c.passed), weather);
   const fromLlm = review ? llmObjections(review, round, d, ruleObjs) : [];
   const { current, all } = reconcile(state.allObjections, [...ruleObjs, ...fromLlm].sort(bySeverity), round);
 
@@ -172,7 +207,7 @@ export async function devilsAdvocateNode(state: GraphState, config: LangGraphRun
     say(ctx, "devils_advocate", `${sentBack.length} objection${sentBack.length === 1 ? "" : "s"}; sending ${steps} back to the Workhorse.`);
   }
 
-  return { round, reviews: [...state.reviews, result], openObjections: sentBack, allObjections: all };
+  return { round, reviews: [...state.reviews, result], openObjections: sentBack, allObjections: all, draft: d };
 }
 
 /** Conditional edge after the review (spec 03 §3). */
