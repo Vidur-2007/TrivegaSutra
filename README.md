@@ -16,8 +16,9 @@
 ![Models](https://img.shields.io/badge/Models-Gemini_%2B_Groq-6E7BFF)
 ![Engine](https://img.shields.io/badge/Engine-LP_solver_%C2%B7_critical_path-F2A33A)
 ![Analytics](https://img.shields.io/badge/Analytics-Monte_Carlo_%C2%B7_sensitivity-B07CF2)
-![Tests](https://img.shields.io/badge/Tests-294_passing-2FB67C)
+![Tests](https://img.shields.io/badge/Tests-334_passing-2FB67C)
 ![Data Lab](https://img.shields.io/badge/Data_Lab-32_models-B07CF2)
+![Ops Desk](https://img.shields.io/badge/Ops_Desk-13_tools-F2A33A)
 ![Security](https://img.shields.io/badge/Security-CSP_%C2%B7_HSTS_%C2%B7_server--only_keys-1C3C43)
 ![Languages](https://img.shields.io/badge/Languages-English_%C2%B7_Hindi_%C2%B7_Telugu-2FB67C)
 ![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.2_AA_target-E5484D)
@@ -40,12 +41,13 @@ Workhorse fixes it and Devil's Advocate checks again, for up to three rounds. Wh
 - quantities for food, water, chairs and volunteers;
 - a risk list that includes the real weather forecast.
 
-Around the agents there are five pages that need no AI at all. Insights, Live, Suite and the Data Lab open on a clearly labelled **sample plan**, with a switch to your own:
+Around the agents there are six pages that need no AI at all. Insights, Live, Suite, the Ops Desk and the Data Lab open on a clearly labelled **sample plan**, with a switch to your own:
 
 - an **instant what-if simulator** that answers as you drag a slider;
 - an **Insights** dashboard with Monte Carlo budget risk, sensitivity, workload and critical-path analysis;
 - a **live event recovery** page for the event day: report "catering is 45 minutes late", see what it knocks on, compare validated recovery options, approve one, and tell the people affected;
 - an **Event Intelligence Suite** of 24 tools around one plan: readiness score, AutoPilot, check-in queue, vendor scores, a concierge and more;
+- an **Operations Desk** of 13 tools for the team running the event: a plan feasibility validator, prioritised reminders, department briefings, change impact, contract and meeting-note reading, a conflicting-instructions detector, sponsor fulfilment, a decision log and a handover report;
 - a **Data Lab** of 32 data-science models: attendance prediction, queueing, budget-risk simulation, vendor reliability, critical-path risk and more.
 
 The whole app works in English, हिन्दी and తెలుగు.
@@ -93,7 +95,7 @@ The whole app works in English, हिन्दी and తెలుగు.
 | 4 | **Devil's Advocate checks for mistakes and risks** | 24 rule checks in code, an LLM review on a different model family, a real weather check, and a health score | Agent Room | `lib/engine/checks.ts`, `lib/agents/graph.ts` → `devils_advocate` |
 | 5 | **Sends work back to be fixed** | Blocker and major objections go back to Workhorse with evidence; only the failing steps rerun; at most 3 rounds. Each fix is linked to the objection it resolves | Agent Room (red cards turn green) | conditional edge in `lib/agents/graph.ts` |
 | 6 | **Schedule, budget split and checklist** | Plan tabs: Schedule, Budget, Checklist, plus Risks, Quantities, Accessibility and Changes | `/plan` | `components/plan` |
-| 7 | **Practical, checked, ready to use** | A tickable checklist saved in the browser; PDF, CSV and calendar `.ics` exports; what-if replanning; the instant simulator; the Insights dashboard; live recovery on the event day; the Intelligence Suite; the Data Lab | `/plan`, `/simulator`, `/insights`, `/live`, `/suite`, `/lab` | `lib/engine/export.ts`, `lib/analytics`, `lib/recovery`, `lib/intel`, `lib/datasci` |
+| 7 | **Practical, checked, ready to use** | A tickable checklist saved in the browser; PDF, CSV and calendar `.ics` exports; what-if replanning; the instant simulator; the Insights dashboard; live recovery on the event day; the Intelligence Suite; the Operations Desk; the Data Lab | `/plan`, `/simulator`, `/insights`, `/live`, `/suite`, `/ops`, `/lab` | `lib/engine/export.ts`, `lib/analytics`, `lib/recovery`, `lib/intel`, `lib/ops`, `lib/datasci` |
 | 8 | **Built and deployed** | One Next.js app on one Vercel project | [trivega-sutra.vercel.app](https://trivega-sutra.vercel.app/) | — |
 
 ### Event constraints we built to
@@ -419,6 +421,35 @@ _"When one thing goes wrong, the entire plan adapts."_ No model calls: the recov
 **Honest about inputs.** A plan does not contain daily registrations, vendor history, past delays, feedback or incident logs. Those cards start with sample values marked "Sample input: replace it with your own numbers". Priors, such as no-show and walk-in rates, Markov transition odds, satisfaction weights and the likelihood-to-probability map, are exported constants and labelled on each card. The models are not trained on real event data.
 
 The Data Lab is linked from the header, the empty plan panel, Insights and Suite. Tests: [lib/datasci/datasci.test.ts](lib/datasci/datasci.test.ts) and [components/lab/Lab.test.tsx](components/lab/Lab.test.tsx).
+
+</details>
+
+<details open>
+<summary><b>Operations Desk (Extra, session C, <code>/ops</code>)</b></summary>
+
+`/ops` is for the people running the event in the weeks before it. Its 13 tools turn the plan and the organiser's own paperwork into actions: what is impossible, who must act first, what each department needs to know, what the contracts and messages really say, what sponsors are still owed, and a handover anyone can pick up. They are pure functions in [lib/ops](lib/ops):
+- no AI calls and no network; everything runs in the browser;
+- the page opens on the labelled sample fest, with sample contract, meeting notes, messages and sponsor deals written for it; every box has "Clear to paste your own", and **Use my plan** switches to your plan.
+
+| # | Tool | What it does |
+|---:|---|---|
+| 1 | Plan feasibility validator | Two items in one space at once, one owner in two places, setup that ends too close to the first activity (under 15 min), items outside event hours, tasks due before what they depend on can finish, tasks due after the event, missing dependencies, guests over venue capacity, budget lines plus contingency over budget |
+| 2 | Data quality monitor | Missing venue capacity or city, tasks or items without an owner or due date, zero-amount budget lines, risks without mitigation, guest counts in task titles that disagree with the plan; a 0–100 score |
+| 3 | Assumption auditor | Every assumption the plan rests on (from the brief, the quantity estimates, full turnout, outdoor weather), each with the question that would confirm it, ticked off as verified |
+| 4 | Risk-based contingency | 3 % base + likelihood × severity ÷ 25 × 4 % per risk + 2 % outdoors + 1 % per extra day, clamped to 3–20 %, compared with the plan's reserve |
+| 5 | Priority reminders and bottlenecks | Open tasks ranked by deadline, the number of tasks waiting on each one (transitively), the critical path and priority; tiers: critical, blocking, soon, later |
+| 6 | Department briefings | One ready-to-send briefing per owner role: their items on the day, tasks with due dates, the budget lines they manage and the risks to watch |
+| 7 | Change impact | Move a schedule item to a new time and see new clashes and exactly who to tell: its owner, the neighbouring items in the same space, food service, the setup crew, and guests if it is on the public programme |
+| 8 | Contract obligations and risky clauses | Pulls every promise out of pasted contract text (with time and quantity) as a day-of checklist; flags cancellation penalties, non-refundable advances, open-ended charges, excluded liability, one-sided discretion, full payment upfront and vague delivery; lists what is missing (times, force majeure, refunds, backup). A review aid, not legal advice |
+| 9 | Meeting notes to actions | Decisions, action items with owner (a plan role, @name or "Name will…") and due date, and open questions; actions with no owner or date are flagged; decisions can go straight into the decision log |
+| 10 | Conflicting instructions detector | Reads pasted messages line by line and flags any time that disagrees with the plan or with another message about the same item |
+| 11 | Sponsor fulfilment monitor | "Sponsor: benefit; benefit" lines become a checklist, with a delivered share and what is still owed |
+| 12 | Decision log and recommendation tracker | Record decisions and why; after the event, mark each "worked" or "did not work" and see the hit rate. Saved in this browser's localStorage only |
+| 13 | Handover report | One Markdown document: status, open tasks by urgency, owners, vendors and money, risks, plan problems, assumptions to confirm and decisions taken; copy or download |
+
+On the sample fest it finds the 10-minute setup change-over before the inauguration, the teardown running past 20:00, the principal's approval blocking 13 tasks, three messages whose times disagree with the plan or each other, and five risky clauses in the sample sound-vendor contract.
+
+Tests: [lib/ops/ops.test.ts](lib/ops/ops.test.ts) and [components/ops/Ops.test.tsx](components/ops/Ops.test.tsx). The page text is in English; the header link is in all three languages.
 
 </details>
 
@@ -807,17 +838,18 @@ Typical latencies:
 
 ### Tests
 
-**294 tests in 37 files, all passing** (`npm run test`, Vitest; models mocked, no network; counted on 9 Dec 2026 at 13:50 IST):
+**334 tests in 40 files, all passing** (`npm run test`, Vitest; models mocked, no network; counted on 9 Dec 2026 at 15:30 IST):
 
 | Area | Tests | Covers |
 |---|---:|---|
 | `lib/engine` | 104 | Every rule check with a failing and a passing case; LP allocation sums exactly and respects bounds; infeasible options; scheduler keeps fixed items fixed and removes overlaps; due dates, cycles, clamping; diff; CSV and `.ics` (BOM, formula guard, 75-octet folding); simulator; performance |
 | `lib/agents` | 55 | The graph routes back to Workhorse on a failed review and stops at round 3; guard; replan; translator keeps every number and ID; replay |
 | `app/api` | 25 | Every route: validation, body caps, the error envelope, rate limits, NDJSON streaming, heartbeat, abort, replay mode, `/api/check` health score, `/api/recover` options |
-| `lib/client` | 20 | NDJSON stream reader, run store, event form |
+| `lib/client` | 35 | NDJSON stream reader, run store, event form, saved plan history, Suite helpers (Pareto, quote reader, check-in codes, reminders, day drift) |
 | `lib/knowledge` | 11 | Playbook schema, retrieval, reciprocal rank fusion |
 | `lib/llm` | 10 | Structured output with retry, fallback, cooldown, cache |
-| `components` | 20 | Plan tabs, landing, Insights (sample by default, switch to your plan and back), live recovery flow (sample → incident → approve; switch plans), Intelligence Suite render and switch, Data Lab render |
+| `components` | 26 | Plan tabs, landing, Insights (sample by default, switch to your plan and back), live recovery flow (sample → incident → approve; switch plans), Intelligence Suite render and switch, Data Lab render, Ops Desk (all 13 tools, change impact, decision log, sponsors, switch plans) |
+| `lib/ops` | 19 | Ops Desk: clock parsing, feasibility (clashes, task order, capacity, budget), data quality, assumptions, contingency, reminder ranking, briefings, change impact, contract reading, meeting actions, message conflicts, sponsors, decisions, handover |
 | `lib/datasci` | 9 | Data Lab models: attendance range, queueing (Erlang C), anomalies, Monte Carlo budget risk, vendor reliability, critical-path risk and the rest, with fixed seeds |
 | `lib/contracts` | 8 | Schemas and fixtures |
 | `lib/recovery` | 6 | Lunch delay → shift, compress and backup; owner and space cascade; a backup above contingency is rejected; cancellation options; nothing that already happened moves; applying gives a new version, diff and notices |
@@ -839,7 +871,7 @@ Typical latencies:
 flowchart LR
     subgraph Browser["Browser (Chrome, Edge, phone)"]
         UI["Next.js pages<br/>landing · /plan · /how-it-works"]
-        SIM["/simulator · /insights · /live · /suite · /lab<br/>lib/engine · analytics · recovery · intel · datasci<br/>run in the browser, no AI"]
+        SIM["/simulator · /insights · /live · /suite · /ops · /lab<br/>lib/engine · analytics · recovery · intel · ops · datasci<br/>run in the browser, no AI"]
         LS[("localStorage<br/>checklist ticks<br/>language · a11y settings")]
         WSA["Web Speech API<br/>voice in · read aloud"]
     end
@@ -930,7 +962,7 @@ A heartbeat line ("Still working…") is sent after 10 seconds of silence so the
 
 ## 9. Screenshots
 
-All screenshots are from the production build (`npm run build && npm run start`) at 1440 × 900, except the phone view (375 × 812) and the Data Lab, which was captured on the dev server. The Agent Room and What-if shots replay a recorded real run, labelled "Replay of a recorded run" on screen, so no model quota was spent taking them.
+All screenshots are from the production build (`npm run build && npm run start`) at 1440 × 900, except the phone view (375 × 812) and the Data Lab and Ops Desk, which were captured on the dev server. The Agent Room and What-if shots replay a recorded real run, labelled "Replay of a recorded run" on screen, so no model quota was spent taking them.
 
 ### Landing page
 
@@ -970,6 +1002,10 @@ The Intelligence Suite: readiness 60 of 100 ("Needs attention"), broken down int
 
 The Data Lab: 32 models in six groups, all computed in the browser. Here attendance prediction gives 489 expected guests (likely 464–513) from 575 registrations, and the queue model gives a 1.1-minute average wait with 5 counters. Inputs a plan does not contain are marked "Sample input".
 
+![Operations Desk on the sample plan: feasibility findings, data quality 92/100 and the ranked reminders](docs/screenshots/ops.webp)
+
+The Operations Desk on the sample fest: the feasibility validator flags setup ending 10 minutes before the inauguration and crew hours outside the event; data quality is 92 of 100 because venue capacity is not confirmed; the reminders put the principal's approval first because 13 tasks wait on it.
+
 ### On a phone, in Telugu, and accessible
 
 | Telugu at 375 px | Accessibility panel |
@@ -991,9 +1027,10 @@ The whole interface in Telugu on a phone, with the bottom tab bar (Input · Agen
 | **Insights** | [/insights](https://trivega-sutra.vercel.app/insights) | Monte Carlo budget risk, sensitivity, concentration, workload, critical path, risks, agent analytics |
 | **Live recovery** | [/live](https://trivega-sutra.vercel.app/live) | Event live mode, incident report, impact graph, validated recovery options, approval and messages for each owner |
 | **Intelligence Suite** | [/suite](https://trivega-sutra.vercel.app/suite) | 24 partial event-intelligence tools: readiness, AutoPilot, Event Twin, crowd and queue, vendors, concierge, sentiment, report and more |
+| **Ops Desk** | [/ops](https://trivega-sutra.vercel.app/ops) | 13 tools for the team: feasibility, data quality, assumptions, contingency, reminders, briefings, change impact, contracts, meeting actions, message conflicts, sponsors, decision log, handover |
 | **Data Lab** | [/lab](https://trivega-sutra.vercel.app/lab) | 32 data-science models for attendance, crowds and queues, budget, vendors, engagement and risk |
 
-Insights, Live, Suite and Data Lab open on the labelled **sample plan**. After you run a plan in the same tab, **Use my plan** switches to it; **Plan a real event** goes to `/plan`.
+Insights, Live, Suite, Ops Desk and Data Lab open on the labelled **sample plan**. After you run a plan in the same tab, **Use my plan** switches to it; **Plan a real event** goes to `/plan`.
 
 On a phone, `/plan` has a bottom tab bar: Input · Agents · Plan.
 
@@ -1075,7 +1112,7 @@ On every push to `main`, [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 
 | The voice button is missing | The browser has no Web Speech API (for example Firefox). Use Chrome or Edge, or type instead |
 | No weather risk in the plan | Weather is checked only for outdoor or mixed venues with a city, and only when the date is inside Open-Meteo's 16-day forecast range |
 | The plan says "Infeasible" | The budget cannot cover the playbook minimums for that many guests. Use one of the offered options, or check the minimum budget in `/simulator` first |
-| Insights, Live, Suite or Data Lab shows "Sample" | That is the default. Run a plan, then open the page in the same tab and press "Use my plan". Plans are not saved between page loads |
+| Insights, Live, Suite, Ops Desk or Data Lab shows "Sample" | That is the default. Run a plan, then open the page in the same tab and press "Use my plan". Plans are not saved between page loads |
 | "Use my plan" is missing | No plan has been run in this tab yet. Press "Plan a real event" |
 | `git push` is rejected by the hook | The pre-push hook allows only `main` and blocks a tracked size above 8 MB or anything that looks like a key |
 
@@ -1109,7 +1146,8 @@ The objections you see depend on the model's actual first draft. If a draft is c
 8. Open [/insights](https://trivega-sutra.vercel.app/insights) and read the overspend probability and the tornado chart on the sample plan; after a plan, press "Use my plan" to see your own.
 9. Open [/suite](https://trivega-sutra.vercel.app/suite), tick a few tasks in AutoPilot and watch the readiness score move.
 10. Open [/lab](https://trivega-sutra.vercel.app/lab) and change the number of check-in counters in the queue model to see the waiting time change.
-11. Open the accessibility panel and turn on simple view, high contrast and the easy-read font.
+11. Open [/ops](https://trivega-sutra.vercel.app/ops), move "Battle of the bands" to 12:00 in Change impact and see the clash and who to tell; then press "Add to the decision log" under the meeting notes and find the decisions in the handover report.
+12. Open the accessibility panel and turn on simple view, high contrast and the easy-read font.
 
 ---
 
@@ -1227,6 +1265,7 @@ How the parallel work stayed safe:
 | 12:55 | Quality | Security headers, stricter TypeScript, CI workflow, SECURITY.md and CONTRIBUTING.md |
 | 13:01–13:35 | Polish | Guided tour; Insights, Live and Suite open on sample data; screenshots from the production build; the Data Lab (`lib/datasci`, `/lab`) |
 | 13:38 | Polish | Project favicon: three agent-coloured arcs around one centre |
+| 15:27–15:28 | Extra | Session C: the Operations Desk (`lib/ops`, `/ops`), 13 tools for the team, 25 tests |
 
 Times are commit times on `main`.
 
@@ -1335,8 +1374,9 @@ Agent prompt files: `guard.md`, `mastermind.md`, `workhorse-schedule.md`, `workh
 - **The LLM review can miss things.** The rule checks are exhaustive for what they cover. The review of safety, permissions and missing items is a model's judgement, and should be read as a second opinion.
 - **The evaluation is small.** 14 golden cases written by the builder show that the pipeline behaves as designed; they are not a measure of plan quality on real events.
 - **Translations are machine-made.** Hindi and Telugu plan content is translated by a model, and the interface strings were written with AI help; neither has been reviewed by a native-speaker editor. In the simulator and Insights, some secondary labels and the Methods paragraphs are in English.
-- **Data Lab models use labelled assumptions.** They are not trained on past events. Priors such as no-show and walk-in rates are exported constants shown on each card, and inputs a plan does not contain start as labelled sample values. The Suite and the Data Lab are in English only.
+- **Data Lab models use labelled assumptions.** They are not trained on past events. Priors such as no-show and walk-in rates are exported constants shown on each card, and inputs a plan does not contain start as labelled sample values. The Suite, the Ops Desk and the Data Lab are in English only.
 - **CSP allows inline scripts.** The accessibility boot script and Next.js's own payload are inline, and there is no nonce middleware yet, so `script-src` includes `'unsafe-inline'`.
+- **Ops Desk reading is rule-based.** Contract, meeting-note and message reading use patterns, not a language model, so unusual wording can be missed; the contract check is a review aid, not legal advice.
 - **Permissions are reminders, not legal advice.** When the plan says a police or fire permission may be needed, check with the local authority.
 - **No accounts and no saved plans.**
   - A plan lives in the open tab; export it (PDF, CSV, `.ics`) to keep it.
@@ -1374,7 +1414,7 @@ trivega-sutra/                               one branch: main
 ├── app/
 │   ├── layout.tsx, globals.css              fonts, tokens, shell
 │   ├── icon.svg, favicon.ico, apple-icon.png  the favicon
-│   ├── (site)/                              landing story · /plan · /how-it-works · /simulator · /insights · /live · /suite · /lab
+│   ├── (site)/                              landing story · /plan · /how-it-works · /simulator · /insights · /live · /suite · /ops · /lab
 │   └── api/                                 health · plan · replan · parse · translate · check · recover
 ├── components/
 │   ├── plan/                                Agent Room, plan tabs, what-if, exports
@@ -1383,6 +1423,7 @@ trivega-sutra/                               one branch: main
 │   ├── insights/                            Insights dashboard + en/hi/te strings
 │   ├── live/                                event live mode and recovery + en/hi/te strings
 │   ├── suite/                               Event Intelligence Suite (24 partial tools)
+│   ├── ops/                                 Operations Desk (13 tools)
 │   ├── lab/                                 Data Lab (32 models)
 │   ├── tour/                                guided tour
 │   └── ui/                                  shadcn/ui
@@ -1393,6 +1434,7 @@ trivega-sutra/                               one branch: main
 │   ├── analytics/                           seeded Monte Carlo, sensitivity, plan and run statistics
 │   ├── recovery/                            incident impact, recovery options, validation, apply
 │   ├── intel/                               readiness, autopilot, queueing, vendors, concierge, sentiment, report…
+│   ├── ops/                                 Ops Desk: feasibility, reminders, briefings, contracts, handover (pure TS)
 │   ├── datasci/                             the 32 Data Lab models (pure TS, seeded)
 │   ├── tools/                               Open-Meteo weather, fetch with timeout and retry
 │   ├── agents/
