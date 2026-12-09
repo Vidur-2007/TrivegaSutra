@@ -79,7 +79,7 @@ export function AgentRoom() {
   return (
     <section aria-labelledby="room-title" className="dark flex flex-col gap-4" data-read-aloud>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 id="room-title" className="font-serif text-3xl text-ivory">
+        <h2 id="room-title" tabIndex={-1} className="font-serif text-3xl text-ivory outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]">
           {t("room.title")}
         </h2>
         {(s.source === "mock" || s.source === "fallback") && (
@@ -113,8 +113,10 @@ export function AgentRoom() {
       ) : (
         <>
           <div className="glass overflow-hidden rounded-2xl">
-            <AgentGraph labels={labels} states={states} sendingBack={s.sendingBack} showBackEdge={s.reviews.length > 0 && (s.sendingBack || s.reviews.length > 1)} />
-            <p className="sr-only">
+            <div className="simple-hide">
+              <AgentGraph labels={labels} states={states} sendingBack={s.sendingBack} showBackEdge={s.reviews.length > 0 && (s.sendingBack || s.reviews.length > 1)} />
+            </div>
+            <p className="sr-only simple-visible">
               {t("room.graph")}: {t("room.graph.summary", { m: stateText(states.mastermind), w: stateText(states.workhorse), d: stateText(states.devil) })}
             </p>
           </div>
@@ -154,9 +156,6 @@ export function AgentRoom() {
         </>
       )}
 
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {s.narration ? t(s.narration.key, s.narration.params) : ""}
-      </div>
     </section>
   );
 }

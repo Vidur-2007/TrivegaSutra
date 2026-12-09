@@ -346,3 +346,38 @@ html[data-motion="reduced"] .story-scrub,
 html[data-view="simple"] .story-scrub { display: none; }
 html[data-motion="reduced"] .story-static,
 html[data-view="simple"] .story-static { display: block; }
+
+/* simple view: one column, no sticky panes, text instead of charts and graphs */
+html[data-view="simple"] .simple-1col { grid-template-columns: minmax(0, 1fr) !important; }
+html[data-view="simple"] .simple-static { position: static !important; }
+html[data-view="simple"] .simple-hide { display: none !important; }
+html[data-view="simple"] .simple-visible {
+  position: static; width: auto; height: auto; margin: 0; padding: 0.75rem 1rem;
+  overflow: visible; clip: auto; clip-path: none; white-space: normal;
+}
+
+/* high contrast, completed: ivory and ink both become white, so every ivory or ink fill is remapped */
+html[data-contrast="high"] .bg-ivory,
+html[data-contrast="high"] [class*="bg-ivory/"],
+html[data-contrast="high"] [class*="bg-paper"],
+html[data-contrast="high"] [class*="bg-white/"],
+html[data-contrast="high"] .paper-card { background-color: #000 !important; border-color: #fff !important; }
+html[data-contrast="high"] .bg-ink,
+html[data-contrast="high"] .bg-workhorse,
+html[data-contrast="high"] [role="tab"][data-state="active"],
+html[data-contrast="high"] label:has(> input[type="radio"]:checked),
+html[data-contrast="high"] [role="radio"][aria-checked="true"],
+html[data-contrast="high"] button[aria-pressed="true"] { background-color: #ffd400 !important; color: #000 !important; border-color: #ffd400 !important; }
+html[data-contrast="high"] .bg-ink *,
+html[data-contrast="high"] .bg-workhorse *,
+html[data-contrast="high"] [role="tab"][data-state="active"] *,
+html[data-contrast="high"] label:has(> input[type="radio"]:checked) *,
+html[data-contrast="high"] [role="radio"][aria-checked="true"] *,
+html[data-contrast="high"] button[aria-pressed="true"] * { color: #000 !important; }
+html[data-contrast="high"] [class*="bg-devil/"],
+html[data-contrast="high"] [class*="bg-approved/"],
+html[data-contrast="high"] [class*="bg-workhorse/"],
+html[data-contrast="high"] [class*="bg-mastermind/"] { background-color: #000 !important; border: 1px solid #fff; }
+html[data-contrast="high"] .hatched { background-image: none !important; }
+html[data-contrast="high"] canvas.fx { display: none !important; }
+html[data-contrast="high"] *:focus-visible { outline: 3px solid #ffd400 !important; outline-offset: 2px; }

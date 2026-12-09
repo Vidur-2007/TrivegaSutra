@@ -13,6 +13,7 @@ import { AgentRoom } from "./room/AgentRoom";
 import { PlanView } from "./view/PlanView";
 import { WhatIf } from "./view/WhatIf";
 import { PrintPlan } from "./view/PrintPlan";
+import { RunAnnouncer } from "./room/RunAnnouncer";
 
 type MobileTab = "input" | "agents" | "plan";
 
@@ -32,6 +33,8 @@ export function PlanApp() {
     setInput(i);
     setTab("agents");
     window.scrollTo({ top: 0 });
+    // Keyboard and screen-reader users land on the Agent Room, which now shows the run.
+    requestAnimationFrame(() => document.getElementById("room-title")?.focus({ preventScroll: true }));
     void startPlanRun(i, { onFallback: () => toast.info(t("room.apiFallback")) });
   };
 
@@ -45,7 +48,7 @@ export function PlanApp() {
   return (
     <div className="mx-auto w-full max-w-7xl px-3 pb-28 pt-6 sm:px-4 lg:pb-12">
       <h1 className="sr-only">{t("nav.plan")}</h1>
-      <div className="no-print grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
+      <div className="no-print simple-1col grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
         <div className="flex flex-col gap-6">
           <div className={`${mobile("input")} lg:block`}>
             <EventForm running={status === "running"} onSubmit={submit} />
@@ -54,7 +57,7 @@ export function PlanApp() {
             <AgentRoom />
           </div>
         </div>
-        <div className={`${mobile("plan")} lg:sticky lg:top-20 lg:block`}>
+        <div className={`${mobile("plan")} simple-static lg:sticky lg:top-20 lg:block`}>
           <PlanView input={input}>
             <WhatIf />
           </PlanView>
@@ -79,6 +82,7 @@ export function PlanApp() {
         </ul>
       </nav>
       {plan && <PrintPlan plan={plan} />}
+      <RunAnnouncer />
     </div>
   );
 }

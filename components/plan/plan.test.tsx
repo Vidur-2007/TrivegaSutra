@@ -129,3 +129,31 @@ describe("language switch after a run", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("keyboard and announcements", () => {
+  it("moves between plan tabs with arrow keys", async () => {
+    const { waitFor } = await import("@testing-library/react");
+    const { plan, input } = makeFixtureRun();
+    act(() => useRunStore.setState({ ...initialRunState, status: "completed", plan }));
+    render(<PlanView input={input} />);
+    const tabs = screen.getByRole("tablist");
+    const first = within(tabs).getByRole("tab", { name: "Schedule" });
+    act(() => first.focus());
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    await waitFor(() => expect(within(tabs).getByRole("tab", { name: "Budget" })).toHaveFocus());
+    fireEvent.keyDown(document.activeElement!, { key: "End" });
+    await waitFor(() => expect(within(tabs).getByRole("tab", { name: "Changes" })).toHaveFocus());
+  });
+
+  it("announces run progress from a page-level live region", async () => {
+    const { RunAnnouncer } = await import("./room/RunAnnouncer");
+    const { events } = makeFixtureRun();
+    act(() => {
+      useRunStore.setState({ ...initialRunState, status: "running", source: "mock", startedAt: Date.now() });
+      for (const e of events) useRunStore.getState().apply(e);
+    });
+    const { container } = render(<RunAnnouncer />);
+    const live = container.querySelector("[aria-live='polite']");
+    expect(live).toHaveTextContent(/Plan approved\. Health 97\./);
+  });
+});
