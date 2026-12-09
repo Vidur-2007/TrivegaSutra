@@ -90,3 +90,22 @@ describe("exports", () => {
     expect(within(bar).getByRole("button", { name: "Checklist (CSV)" })).toBeInTheDocument();
   });
 });
+
+describe("describe it instead", () => {
+  it("parses free text, fills and highlights fields, lists what is missing", async () => {
+    const { vi } = await import("vitest");
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ input: { guests: 120, budget: 60000 }, missing: ["date", "eventType"] }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<EventForm running={false} onSubmit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Describe it instead" }));
+    fireEvent.change(screen.getByRole("textbox", { name: /Describe your event/ }), { target: { value: "Farewell for 120 students, 60k" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Fill the form" }));
+    });
+    expect(fetchMock).toHaveBeenCalledWith("/api/parse", expect.objectContaining({ method: "POST" }));
+    expect(await screen.findByText(/Filled 2 fields/)).toBeInTheDocument();
+    expect(screen.getByText("Date, Event type")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Guests" })).toHaveAttribute("data-filled", "true");
+    vi.unstubAllGlobals();
+  });
+});

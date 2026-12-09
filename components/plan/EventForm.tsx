@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Heart,
   Loader2,
+  MessageSquareText,
   Mic,
   Minus,
   Plus,
@@ -15,10 +16,11 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import { makeSampleInputs, type EventInputDraft, type EventType, type VenueType } from "@/lib/contracts";
+import { makeSampleInputs, type EventInputDraft, type EventType, type ParseResult, type VenueType } from "@/lib/contracts";
 import { useLang, useT } from "@/lib/i18n";
 import type { DictKey } from "@/lib/i18n/en";
-import { EMPTY_FORM, fromEventInput, toEventInput, validateForm, type FormErrors, type FormField, type FormValues } from "@/lib/client/eventForm";
+import { EMPTY_FORM, FIELD_LABEL, fromEventInput, mergeParsed, toEventInput, validateForm, type FormErrors, type FormField, type FormValues } from "@/lib/client/eventForm";
+import { DescribeIt } from "./DescribeIt";
 import { formatINR, groupDigits, todayYmd } from "@/lib/client/format";
 
 const TYPES: { value: EventType; icon: LucideIcon }[] = [
@@ -34,7 +36,7 @@ const VENUES: VenueType[] = ["indoor", "outdoor", "mixed"];
 const SAMPLES = ["college_fest", "workshop", "birthday"] as const;
 
 const inputCls =
-  "tap w-full rounded-xl border border-white/15 bg-white/5 px-3 text-ivory placeholder:text-mist/70 aria-[invalid=true]:border-devil-light [color-scheme:dark]";
+  "tap w-full rounded-xl border border-white/15 bg-white/5 px-3 text-ivory placeholder:text-mist/70 aria-[invalid=true]:border-devil-light data-[filled=true]:border-approved data-[filled=true]:ring-2 data-[filled=true]:ring-approved/50 [color-scheme:dark]";
 
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
@@ -103,14 +105,21 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [more, setMore] = useState(false);
+  const [describe, setDescribe] = useState(false);
+  const [filled, setFilled] = useState<Set<FormField>>(new Set());
+  const [missing, setMissing] = useState<string[] | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const set = <K extends FormField>(k: K, value: FormValues[K]) => {
     const next = { ...v, [k]: value };
     setV(next);
+    if (filled.has(k)) setFilled((prev) => new Set([...prev].filter((x) => x !== k)));
     if (submitted) setErrors(validateForm(next, todayYmd()));
   };
   const err = (f: FormField) => (errors[f] ? t(errors[f] as DictKey) : undefined);
+  const fill = (f: FormField) => ({ "data-filled": filled.has(f) || undefined });
   const aria = (f: FormField, hint = false) => ({
+    ...fill(f),
     "aria-invalid": errors[f] ? true : undefined,
     "aria-describedby": errors[f] ? id(`${f}-error`) : hint ? id(`${f}-hint`) : undefined,
   });
@@ -120,6 +129,23 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
     setV(fromEventInput(sample));
     setErrors({});
     setMore(Boolean(sample.city || sample.preferences));
+    setFilled(new Set());
+    setMissing(null);
+  };
+
+  const onParsed = (r: ParseResult) => {
+    const { values, filled: got } = mergeParsed(v, r.input);
+    setV(values);
+    setFilled(new Set(got));
+    setMissing(r.missing);
+    setErrors({});
+    if (got.includes("city") || got.includes("preferences")) setMore(true);
+    // Move focus to the result so keyboard and screen-reader users hear what happened.
+    requestAnimationFrame(() => resultRef.current?.focus());
+  };
+  const missingLabel = (m: string) => {
+    const key = FIELD_LABEL[m as FormField];
+    return key ? t(key) : m;
   };
 
   const submit = (e: React.FormEvent) => {
@@ -145,7 +171,26 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
         <h2 id={id("title")} className="font-serif text-3xl text-ivory">
           {t("form.title")}
         </h2>
+        <button type="button" aria-expanded={describe} aria-controls={id("describe")} onClick={() => setDescribe((d) => !d)} className="tap inline-flex items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-ivory hover:bg-white/10">
+          <MessageSquareText aria-hidden className="size-4" />
+          {describe ? t("describe.close") : t("describe.toggle")}
+        </button>
       </div>
+
+      <div id={id("describe")} hidden={!describe}>
+        {describe && <DescribeIt onParsed={onParsed} />}
+      </div>
+
+      {missing && (
+        <div ref={resultRef} tabIndex={-1} role="status" className="rounded-2xl border border-approved/50 bg-approved/10 p-4 text-sm text-ivory outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]">
+          <p className="font-semibold">{t("describe.filled", { n: filled.size })}</p>
+          {missing.length > 0 && (
+            <p className="mt-1">
+              {t("describe.missing")} <span className="font-semibold">{missing.map(missingLabel).join(", ")}</span>
+            </p>
+          )}
+        </div>
+      )}
 
       <div>
         <p className="micro mb-2 text-mist">{t("form.samples")}</p>
@@ -158,7 +203,7 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
         </div>
       </div>
 
-      <fieldset aria-describedby={errors.eventType ? id("eventType-error") : undefined}>
+      <fieldset aria-describedby={errors.eventType ? id("eventType-error") : undefined} {...fill("eventType")} className="rounded-2xl data-[filled=true]:ring-2 data-[filled=true]:ring-approved/50 data-[filled=true]:ring-offset-4 data-[filled=true]:ring-offset-transparent">
         <legend className="mb-2 text-sm font-semibold text-ivory">{t("form.eventType")}</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TYPES.map(({ value, icon: Icon }) => {
@@ -187,7 +232,7 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
 
       {v.eventType === "custom" && (
         <Field id={id("customType")} label={t("form.customType")}>
-          <input id={id("customType")} name="customType" value={v.customType} maxLength={80} onChange={(e) => set("customType", e.target.value)} className={inputCls} />
+          <input id={id("customType")} name="customType" {...fill("customType")} value={v.customType} maxLength={80} onChange={(e) => set("customType", e.target.value)} className={inputCls} />
         </Field>
       )}
 
@@ -196,7 +241,7 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
           <input id={id("date")} name="date" type="date" min={todayYmd()} value={v.date} onChange={(e) => set("date", e.target.value)} className={inputCls} {...aria("date")} />
         </Field>
         <Field id={id("days")} label={t("form.days")}>
-          <select id={id("days")} name="days" value={v.days} onChange={(e) => set("days", Number(e.target.value))} className={inputCls}>
+          <select id={id("days")} name="days" {...fill("days")} value={v.days} onChange={(e) => set("days", Number(e.target.value))} className={inputCls}>
             {[1, 2, 3].map((d) => (
               <option key={d} value={d} className="bg-navy">
                 {d}
@@ -229,7 +274,7 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
 
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-ivory">{t("form.venueType")}</legend>
-        <div role="radiogroup" aria-label={t("form.venueType")} className="grid grid-cols-3 gap-1 rounded-2xl border border-white/12 p-1">
+        <div role="radiogroup" aria-label={t("form.venueType")} {...fill("venueType")} className="data-[filled=true]:border-approved data-[filled=true]:ring-2 data-[filled=true]:ring-approved/50 grid grid-cols-3 gap-1 rounded-2xl border border-white/12 p-1">
           {VENUES.map((x) => (
             <button key={x} type="button" role="radio" aria-checked={v.venueType === x} onClick={() => set("venueType", x)} className={`tap rounded-xl text-sm font-medium transition-colors ${v.venueType === x ? "bg-ivory text-ink" : "text-ivory/85 hover:bg-white/8"}`}>
               {t(`venue.${x}`)}
@@ -245,7 +290,7 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
         </button>
         <div id={id("more")} hidden={!more} className="mt-3 grid gap-4">
           <Field id={id("city")} label={t("form.city")} hint={t("form.city.hint")}>
-            <input id={id("city")} name="city" value={v.city} maxLength={80} autoComplete="address-level2" onChange={(e) => set("city", e.target.value)} className={inputCls} aria-describedby={id("city-hint")} />
+            <input id={id("city")} name="city" {...fill("city")} value={v.city} maxLength={80} autoComplete="address-level2" onChange={(e) => set("city", e.target.value)} className={inputCls} aria-describedby={id("city-hint")} />
           </Field>
           <Field id={id("preferences")} label={t("form.preferences")} error={err("preferences")} hint={t("form.preferences.hint")}>
             <textarea id={id("preferences")} name="preferences" rows={3} value={v.preferences} onChange={(e) => set("preferences", e.target.value)} className={`${inputCls} py-2`} {...aria("preferences", true)} />
@@ -253,7 +298,7 @@ export function EventForm({ running, onSubmit }: { running: boolean; onSubmit: (
         </div>
       </div>
 
-      <fieldset className="rounded-2xl border border-white/12 p-4">
+      <fieldset className="rounded-2xl border border-white/12 p-4 data-[filled=true]:border-approved" data-filled={["wheelchairUsers", "hearingSupport", "visualSupport", "quietRoom", "a11yNotes"].some((x) => filled.has(x as FormField)) || undefined}>
         <legend className="px-1 text-sm font-semibold text-ivory">{t("form.a11y")}</legend>
         <p className="mb-3 text-xs text-mist">{t("form.a11y.desc")}</p>
         <div className="flex flex-col gap-1">

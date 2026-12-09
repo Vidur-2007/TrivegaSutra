@@ -36,3 +36,19 @@ describe("event form validation", () => {
     expect(toEventInput(v, "en").budget).toBe(200000);
   });
 });
+
+describe("mergeParsed", () => {
+  it("takes valid parsed values, reports which fields changed, and ignores junk", async () => {
+    const { mergeParsed, EMPTY_FORM: E } = await import("./eventForm");
+    const { values, filled } = mergeParsed(E, {
+      eventType: "college_fest",
+      guests: 120,
+      budget: 60000.4,
+      date: "2026-12-20",
+      days: 9,
+      accessibility: { wheelchairUsers: 2, hearingSupport: false, visualSupport: false, quietRoom: false },
+    });
+    expect(values).toMatchObject({ eventType: "college_fest", guests: "120", budget: "60000", date: "2026-12-20", days: 1, wheelchairUsers: 2 });
+    expect(filled.sort()).toEqual(["budget", "date", "eventType", "guests", "wheelchairUsers"]);
+  });
+});

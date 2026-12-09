@@ -120,3 +120,69 @@ export function fromEventInput(i: EventInput | EventInputDraft): FormValues {
     a11yNotes: a?.notes ?? "",
   };
 }
+
+/** Form fields an `EventInput` key fills, for highlighting what parse filled and naming what's missing. */
+const INPUT_TO_FIELD: Record<string, FormField> = {
+  eventType: "eventType",
+  customType: "customType",
+  title: "title",
+  date: "date",
+  startTime: "startTime",
+  endTime: "endTime",
+  days: "days",
+  budget: "budget",
+  guests: "guests",
+  city: "city",
+  venueType: "venueType",
+  preferences: "preferences",
+};
+
+/** Label key for a field name the parser reports as missing (unknown names fall back to the raw name). */
+export const FIELD_LABEL: Partial<Record<FormField, DictKey>> = {
+  eventType: "form.eventType",
+  customType: "form.customType",
+  date: "form.date",
+  startTime: "form.startTime",
+  endTime: "form.endTime",
+  days: "form.days",
+  budget: "form.budget",
+  guests: "form.guests",
+  city: "form.city",
+  venueType: "form.venueType",
+  preferences: "form.preferences",
+};
+
+/**
+ * Merges a partial input from /api/parse into the current form values.
+ * Only valid-looking values are taken; returns the fields that changed.
+ */
+export function mergeParsed(v: FormValues, p: Partial<EventInput>): { values: FormValues; filled: FormField[] } {
+  const next: FormValues = { ...v };
+  const filled: FormField[] = [];
+  const put = <K extends FormField>(k: K, val: FormValues[K]) => {
+    if (next[k] !== val) {
+      next[k] = val;
+      filled.push(k);
+    }
+  };
+  for (const [key, raw] of Object.entries(p)) {
+    const f = INPUT_TO_FIELD[key];
+    if (!f || raw === undefined || raw === null || raw === "") continue;
+    if (f === "budget" || f === "guests") {
+      if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) put(f, String(Math.round(raw)));
+    } else if (f === "days") {
+      if (typeof raw === "number" && raw >= 1 && raw <= 3) put(f, Math.round(raw));
+    } else if (typeof raw === "string") {
+      put(f, raw as FormValues[typeof f]);
+    }
+  }
+  const a = p.accessibility;
+  if (a) {
+    if (typeof a.wheelchairUsers === "number" && a.wheelchairUsers > 0) put("wheelchairUsers", a.wheelchairUsers);
+    if (a.hearingSupport) put("hearingSupport", true);
+    if (a.visualSupport) put("visualSupport", true);
+    if (a.quietRoom) put("quietRoom", true);
+    if (a.notes) put("a11yNotes", a.notes);
+  }
+  return { values: next, filled };
+}

@@ -20,6 +20,7 @@ Owner: session A. Paths: `app/layout.tsx`, `app/globals.css`, `app/(site)/**`, `
 
 ## API mismatches seen (phase 2, real API, handled in the UI)
 - **/api/replan ignores the change (10:22).** Request: `POST /api/replan` with `{ plan: <fixture plan v2, guests 500>, change: { kind: "guests", value: 650 } }`. Response: 200, 60 valid NDJSON events, `run.started.data = { runId: "run_fixture_college_fest", mode: "replan" }`, `run.completed.data.plan.input.guests = 500`, `plan.version = 2`. Expected `guests = 650` and `version = 3`. `/api/health` says `mode: "live"` at the same time, so the replan looks like it is replaying the fixture. The UI shows whatever the stream returns, so the plan and diff render, just not for the new value. For session C.
+- **/api/parse extracts very little (10:28).** Request: `POST /api/parse` `{ text: "Farewell party for 120 students in our college auditorium on 20 December 2026, budget around 60 thousand rupees, evening 5 to 9, two wheelchair users", language: "en" }`. Response: 200 in 2.9 s, `{ input: { guests: 120 }, missing: ["eventType","date","startTime","endTime","budget","venueType"] }`. Expected at least date 2026-12-20, budget 60000, 17:00–21:00, indoor, wheelchairUsers 2. The shape is correct, so the UI fills what it gets, outlines it in green and lists the rest as "Still needed". For session C.
 
 ## Blocked
 - none
