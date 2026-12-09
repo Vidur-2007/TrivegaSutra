@@ -1,6 +1,6 @@
 # lib/engine + app/api — STATUS (session B)
 
-Updated 10:28 IST, phase 2. `npx vitest run lib/engine lib/tools app/api` → 93 tests pass.
+Updated 10:28 IST, phase 2. `npx vitest run lib/engine lib/tools app/api` → 99 tests pass.
 
 ## Done (real)
 
