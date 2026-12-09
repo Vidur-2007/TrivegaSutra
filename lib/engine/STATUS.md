@@ -1,6 +1,31 @@
 # lib/engine + app/api — STATUS (session B)
 
-Updated 10:28 IST, phase 2. `npx vitest run lib/engine lib/tools app/api` → 99 tests pass.
+Updated 10:50 IST, phase 3a (feature freeze). Session B is **done**. Algorithms: [README.md](README.md).
+
+## Definition of done (master §12 + spec 02 §5)
+
+- [x] `npm run typecheck` passes; `npm run test` passes (22 files, 206 tests at 10:47, all sessions)
+- [x] Every P0 item B owns works against the other parts' real code: live `/api/plan` runs C's LangGraph graph end to end (college fest 56 s, workshop 38 s, birthday 50 s; all < 90 s locally)
+- [x] All 24 checks of spec 02 §2.5 implemented, each with a passing and a failing test (`checks.test.ts`)
+- [x] Replay mode works with no keys (`ENGINE_MODE=replay`, keys blanked): health `replay`, pages 200, `/api/plan` streams the recording tagged `mode: "replay"`, the Agent Room shows "Replay of a recorded run" (`replay.test.ts` + a `next start` check on :3100)
+- [x] STATUS.md current
+- [x] `git log --name-only` for B's commits shows only `app/api/**`, `lib/engine/**`, `lib/tools/**`
+- [x] `scripts/check-branches.sh`, `scripts/check-size.sh`, `scripts/check-secrets.sh` pass
+- [ ] Hero input within 90 s **on Vercel**: not measured by B (needs the participant's deploy)
+
+## Phase 3a checks (10:37–10:50)
+
+Five requests back to back against the dev server (live keys, one IP):
+
+| Request | Result | Time | Plan |
+|---|---|---|---|
+| college fest sample | run.completed | 56 s | approved_with_caveats, health 90 |
+| workshop sample | run.completed | 38 s | approved, health 97 |
+| birthday sample | run.completed | 50 s | approved_with_caveats, health 90 |
+| E1: 500 guests, ₹20,000 | run.completed | 49 s | **infeasible**, options "Reduce guests to 90 to fit ₹20,000", "Raise the budget to ₹1,11,000 for 500 guests" (no drop option: dropping every non-essential line still cannot cover the shortfall) |
+| replan, guests → 700 | run.completed | 21 s | **still the fixture** (guests 500): `runReplan` in lib/agents is the stub — for session C |
+
+Scanned all five responses and every new server log line for `AIza…`, `gsk_…`, `sk-…`, `api key`, `Bearer`, `Unauthorized`, `PERMISSION_DENIED`, `invalid_api_key`: **none**. The only provider text in the log is C's one-line fallback notice, e.g. `[llm] Checklist: groq → gemini (failed: RateLimitQuotaExhaustedError 429 rate_limit_exceeded)` (21 lines over the 4 runs: the Groq free-tier quota was exhausted, so the runs fell back to Gemini).
 
 ## Done (real)
 
