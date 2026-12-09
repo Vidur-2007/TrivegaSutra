@@ -16,6 +16,7 @@ export type AgentCtx = {
   maxRounds: number;
 };
 
+/** Reads the run context from a node's LangGraph config; throws if a field is missing. */
 export function ctxOf(config: LangGraphRunnableConfig | undefined): AgentCtx {
   const c = config?.configurable as Partial<AgentCtx> | undefined;
   if (!c?.emit || !c.signal || !c.metrics || !c.today || !c.maxRounds) {
@@ -24,6 +25,7 @@ export function ctxOf(config: LangGraphRunnableConfig | undefined): AgentCtx {
   return c as AgentCtx;
 }
 
+/** Throws an AbortError when the run's signal has fired (called between model calls). */
 export function throwIfAborted(ctx: AgentCtx): void {
   if (ctx.signal.aborted) throw ctx.signal.reason ?? new Error("aborted");
 }
@@ -38,6 +40,7 @@ export function say(ctx: AgentCtx, agent: Agent, text: string): void {
   ctx.emit({ type: "agent.message", agent, data: { text: t.length > MAX_MESSAGE_CHARS ? `${t.slice(0, MAX_MESSAGE_CHARS - 3)}…` : t } });
 }
 
+/** Emits agent.started with the task the agent is working on. */
 export function started(ctx: AgentCtx, agent: Agent, task: string): void {
   ctx.emit({ type: "agent.started", agent, data: { task } });
 }

@@ -56,6 +56,7 @@ export function clearStructuredCache(): void {
   cooldownUntil.clear();
 }
 
+/** Calls the role's models in order until one returns output that passes the schema and validator; typed result or a thrown StructuredError. */
 export async function structured<T>(
   role: Role,
   schema: ZodType<T>,
@@ -153,6 +154,7 @@ async function attemptWithRepair<T>(
   throw new LlmError("llm_schema", "The AI answer did not match the expected format.", true, issues.join("; ").slice(0, 300));
 }
 
+/** The follow-up message asking the model to fix the listed problems. */
 export function repairPrompt(issues: string[]): string {
   return [
     "Your previous answer did not match the required JSON schema. Problems:",
@@ -260,6 +262,7 @@ function statusOf(e: unknown): number | undefined {
   return m ? Number(m[1]) : undefined;
 }
 
+/** True for errors worth retrying (429 or 5xx), except an exhausted daily quota. */
 export function isRetryable(e: unknown): boolean {
   const s = statusOf(e);
   if (isQuotaExhausted(e)) return false; // a daily quota does not come back in two seconds

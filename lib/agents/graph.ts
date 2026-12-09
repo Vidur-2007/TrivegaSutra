@@ -28,6 +28,7 @@ import { todayIST } from "./util";
 
 export const MAX_ROUNDS = 3;
 
+/** Builds and compiles the StateGraph: guard → mastermind (or replan) → workhorse ⇄ devil's advocate → finalize → translator (non-English only). */
 export function buildGraph() {
   return new StateGraph(PlanState)
     .addNode("guard", guardNode)

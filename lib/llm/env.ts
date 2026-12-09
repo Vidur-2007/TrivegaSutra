@@ -39,10 +39,12 @@ export const ROUTES: Record<Role, readonly ModelRef[]> = {
   guard: [GEMINI_FAST, GROQ_FAST],
 };
 
+/** The API key for a provider from the environment, or "" (never logged). */
 export function apiKey(provider: Provider): string {
   return (provider === "gemini" ? process.env.GEMINI_API_KEY : process.env.GROQ_API_KEY)?.trim() ?? "";
 }
 
+/** The model id configured for a slot. */
 export function modelId(slot: ModelSlot): string {
   return process.env[slot]?.trim() ?? "";
 }

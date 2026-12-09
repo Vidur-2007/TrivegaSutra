@@ -7,8 +7,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+/** Normalises Windows line endings to \n. */
 export const normalizeText = (s: string): string => s.replace(/\r\n/g, "\n");
 
+/** Reads `dir/name.md` from disk when present, else from the build-time bundle; throws when neither has it. */
 export function readBundledText(dir: string, name: string, bundle: Record<string, string>): string {
   try {
     return normalizeText(readFileSync(join(process.cwd(), dir, `${name}.md`), "utf8"));

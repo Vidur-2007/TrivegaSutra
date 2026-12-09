@@ -136,6 +136,7 @@ export function reconcile(prev: Objection[], current: Objection[], round: number
   return { current: withIds, all };
 }
 
+/** Graph node: runs the engine checks plus the model review and returns the round's objections. */
 export async function devilsAdvocateNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
   const ctx = ctxOf(config);
   throwIfAborted(ctx);

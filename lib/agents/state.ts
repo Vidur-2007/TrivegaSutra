@@ -65,8 +65,10 @@ export const PlanState = Annotation.Root({
 export type GraphState = typeof PlanState.State;
 export type GraphUpdate = typeof PlanState.Update;
 
+/** An empty draft (no sections written yet). */
 export const emptyDraft = (): Draft => ({ schedule: [], budget: null, checklist: [], risks: [], quantities: null });
 
+/** The graph's starting state for a plan or replan run. */
 export function initialState(runId: string, input: EventInput, mode: "plan" | "replan" = "plan"): GraphState {
   return {
     runId,

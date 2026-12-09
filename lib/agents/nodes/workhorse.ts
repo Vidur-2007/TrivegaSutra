@@ -187,6 +187,7 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState, objections: Objection
   return { draft: next, version, fixes: [...s.fixes, ...fixes], infeasible, criticalPath };
 }
 
+/** Graph node: drafts every section in round 0, otherwise revises only the steps with open objections. */
 export async function workhorseNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
   const ctx = ctxOf(config);
   throwIfAborted(ctx);

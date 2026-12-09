@@ -55,6 +55,7 @@ function messages(prompt: Parameters<typeof renderPrompt>[0], mode: Mode, payloa
 
 // ───────────────────────────── schedule ─────────────────────────────
 
+/** Returns a validator for structured(): lists schedule problems (empty, bad HH:mm, end before start, day out of range). */
 export function scheduleIssues(input: EventInput): (d: ScheduleOut) => string[] {
   return (d: ScheduleOut): string[] => {
     const issues: string[] = [];
@@ -86,6 +87,7 @@ const toScheduleItems = (d: ScheduleOut, input: EventInput): ScheduleItem[] =>
     "s",
   );
 
+/** Asks the model for the schedule (draft or revision); returns items, fixes and a message. */
 export async function writeSchedule(ctx: AgentCtx, s: GraphState, mode: Mode, objections: Objection[]) {
   const pb = s.playbook!;
   const payload = {
@@ -113,6 +115,7 @@ const toRisks = (d: RisksOut): Risk[] =>
     "r",
   );
 
+/** Asks the model for the risk register (draft or revision); returns risks, fixes and a message. */
 export async function writeRisks(ctx: AgentCtx, s: GraphState, mode: Mode, objections: Objection[]) {
   const pb = s.playbook!;
   const payload = {
@@ -151,6 +154,7 @@ function budgetPayload(s: GraphState, schedule: ScheduleItem[]) {
   };
 }
 
+/** Drafts the budget: model amounts, then the LP optimiser fits them to the total. */
 export async function draftBudget(ctx: AgentCtx, s: GraphState, schedule: ScheduleItem[]) {
   const { data } = await structured("workhorse", BudgetDraftOut, messages("workhorse-budget", "draft", budgetPayload(s, schedule)), llmOpts(ctx, "workhorse", "BudgetDraft", {
     check: (d) => (d.lines.length === 0 ? ["lines: the budget needs at least one line"] : []),
@@ -162,6 +166,7 @@ export async function draftBudget(ctx: AgentCtx, s: GraphState, schedule: Schedu
   return { budget: budgetFrom(lines, Math.round(data.contingency), s.input.guests), message: data.message };
 }
 
+/** Revises the budget against its objections and re-runs the optimiser. */
 export async function reviseBudget(ctx: AgentCtx, s: GraphState, objections: Objection[]) {
   const payload = { ...budgetPayload(s, s.draft.schedule), current: s.draft.budget, objections: objections.map(compactObjection) };
   const { data } = await structured("workhorse", BudgetRevisionOut, messages("workhorse-budget", "revision", payload), llmOpts(ctx, "workhorse", "BudgetRevision", {
@@ -240,6 +245,7 @@ function toTasks(d: ChecklistOut): Task[] {
   return tasks.map((t) => ({ ...t, dependsOn: [...new Set(t.dependsOn)].filter((d) => d !== t.id && ids.has(d)) }));
 }
 
+/** Asks the model for checklist tasks; due dates and the critical path come from the engine. */
 export async function writeChecklist(ctx: AgentCtx, s: GraphState, mode: Mode, schedule: ScheduleItem[], categories: string[], objections: Objection[]) {
   const pb = s.playbook!;
   const payload = {

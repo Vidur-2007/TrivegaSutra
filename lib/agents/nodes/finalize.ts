@@ -52,6 +52,7 @@ export function mergeDiff(engineDiff: Diff, fixes: { objectionId: string; change
   return { fromVersion: from, toVersion: to, changes };
 }
 
+/** Graph node: assembles the final Plan from the draft, fixes and objections and emits plan.final. */
 export async function finalizeNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
   const ctx = ctxOf(config);
   throwIfAborted(ctx);

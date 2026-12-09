@@ -18,15 +18,19 @@ const SingleResponse = z.object({ embedding: Values });
 
 export type EmbedTask = "RETRIEVAL_QUERY" | "RETRIEVAL_DOCUMENT";
 
+/** The configured embedding model id, or "" when unset. */
 export const embedModelId = (): string => process.env.MODEL_GEMINI_EMBED?.trim() ?? "";
+/** True when both the Gemini key and the embedding model are configured. */
 export const embeddingsConfigured = (): boolean => apiKey("gemini") !== "" && embedModelId() !== "";
 
+/** Truncates a vector to `dims` and scales it to unit length (a zero vector stays zero). */
 export function normalize(v: number[], dims = EMBED_DIMS): number[] {
   const cut = v.slice(0, dims);
   const norm = Math.hypot(...cut) || 1;
   return cut.map((x) => x / norm);
 }
 
+/** Dot product of two unit vectors (their cosine similarity). */
 export const cosine = (a: number[], b: number[]): number => a.reduce((s, x, i) => s + x * (b[i] ?? 0), 0);
 
 async function post(path: string, body: unknown, signal?: AbortSignal): Promise<unknown> {

@@ -59,6 +59,7 @@ export function readBudget(raw: string): number | null {
   return null;
 }
 
+/** Reads a guest count from free text ("500 guests", "300-400 people", non-ASCII digits); null when there is none. */
 export function readGuests(raw: string): number | null {
   const text = asciiDigits(raw);
   const m = text.match(new RegExp(String.raw`(\d+(?:,\d{2,3})*)\s*(?:-|–|to)?\s*(\d+(?:,\d{2,3})*)?\s*${GUEST_WORDS}`, "iu"));
@@ -143,10 +144,12 @@ export function mergeParsed(model: Partial_, code: Partial_): Partial_ {
   return out;
 }
 
+/** Required EventInput fields still missing from a partial parse. */
 export const missingFields = (input: Partial_): string[] => REQUIRED_FIELDS.filter((k) => input[k] === undefined);
 
 export type ParseOptions = { today?: string; signal?: AbortSignal };
 
+/** Parses free text into a partial EventInput: model extraction plus rule-based fallbacks. */
 export async function parseEventText(text: string, language: Language, opts: ParseOptions = {}): Promise<ParseResult> {
   const clean = text.trim().slice(0, 1000);
   if (INJECTION_PATTERNS.some((re) => re.test(clean))) {

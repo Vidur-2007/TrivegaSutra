@@ -55,6 +55,7 @@ export function setModelFactory(f?: ModelFactory): void {
   factory = f ?? defaultFactory;
 }
 
+/** The LangChain chat model and model id for a provider/slot reference. */
 export function getModel(ref: ModelRef): { model: ChatModelLike; id: string } {
   const id = modelId(ref.slot);
   return { model: factory(ref, id), id };

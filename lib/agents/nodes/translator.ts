@@ -4,6 +4,7 @@ import { ctxOf, llmOpts, say, started, throwIfAborted } from "../context";
 import type { GraphState, GraphUpdate } from "../state";
 import { translatableFields, translateFields } from "../translate";
 
+/** Graph node: translates the final plan's user-facing text into Hindi or Telugu; no-op for English. */
 export async function translatorNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
   const ctx = ctxOf(config);
   throwIfAborted(ctx);

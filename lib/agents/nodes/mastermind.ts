@@ -29,6 +29,7 @@ const DEFAULT_GOAL: Record<StepKind, string> = {
 };
 const ORDER: StepKind[] = ["schedule", "budget", "checklist", "risks"];
 
+/** Builds the knowledge-retrieval query for an event (type, setting, size, accessibility). */
 export function retrievalQuery(input: EventInput): string {
   const a = input.accessibility;
   return [
@@ -60,6 +61,7 @@ export function codeConstraints(input: EventInput): string[] {
   return out;
 }
 
+/** Turns the model's brief into a MastermindBrief, filling gaps from the playbook. */
 export function normalizeBrief(out: MastermindOut, input: EventInput, pb: Playbook): MastermindBrief {
   const steps: BriefStep[] = ORDER.map((kind) => {
     const m = out.steps.find((s) => s.kind === kind);
@@ -83,6 +85,7 @@ export function normalizeBrief(out: MastermindOut, input: EventInput, pb: Playbo
   };
 }
 
+/** Graph node: picks the playbook, retrieves knowledge and writes the brief and step assignments. */
 export async function mastermindNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
   const ctx = ctxOf(config);
   throwIfAborted(ctx);

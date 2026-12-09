@@ -113,6 +113,7 @@ async function modelCheck(ctx: AgentCtx, input: EventInput) {
   }
 }
 
+/** Graph node: rule checks (plus a model check when needed) stop invalid or injected input before planning starts. */
 export async function guardNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
   const ctx = ctxOf(config);
   throwIfAborted(ctx);

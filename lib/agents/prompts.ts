@@ -21,6 +21,7 @@ export type PromptName = (typeof PROMPT_NAMES)[number];
 
 export type PromptFile = { name: string; version: number; role: string; output: string; body: string };
 
+/** Parses a prompt file: a header block (version, role, output), a blank line, then the body; throws when the header is incomplete. */
 export function parsePrompt(name: string, text: string): PromptFile {
   const [head, ...rest] = text.split(/\n\s*\n/);
   const meta: Record<string, string> = {};
@@ -35,6 +36,7 @@ export function parsePrompt(name: string, text: string): PromptFile {
   return { name, version, role: meta.role, output: meta.output, body: rest.join("\n\n").trim() };
 }
 
+/** Loads a bundled prompt by name. */
 export function loadPrompt(name: PromptName): PromptFile {
   return parsePrompt(name, readBundledText("lib/agents/prompts", name, PROMPT_FILES));
 }
@@ -53,6 +55,7 @@ export function renderTemplate(template: string, vars: Record<string, string | n
   return out;
 }
 
+/** Renders a prompt, replacing {{var}} placeholders; returns the text and prompt version. */
 export function renderPrompt(name: PromptName, vars: Record<string, string | number> = {}): { text: string; version: number } {
   const p = loadPrompt(name);
   return { text: renderTemplate(p.body, vars), version: p.version };

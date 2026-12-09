@@ -33,6 +33,7 @@ export function getPlaybook(eventType: EventType | "generic"): Playbook {
   return PLAYBOOKS[eventType] ?? PLAYBOOKS.generic;
 }
 
+/** All bundled playbooks, parsed and validated. */
 export function listPlaybooks(): Playbook[] {
   return Object.values(PLAYBOOKS);
 }

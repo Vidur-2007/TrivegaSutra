@@ -70,6 +70,7 @@ export function applyChange(ctx: AgentCtx, input: EventInput, change: ReplanChan
   return { input: next, notes: finding.notes };
 }
 
+/** One-line, organiser-facing description of a change (old value → new value). */
 export function describeChange(change: ReplanChange, before: EventInput, after: EventInput): string {
   switch (change.kind) {
     case "guests":
@@ -151,6 +152,7 @@ function updatedBrief(brief: MastermindBrief, before: EventInput, after: EventIn
 
 const draftOf = (p: Plan): Draft => ({ schedule: p.schedule, budget: p.budget, checklist: p.checklist, risks: p.risks, quantities: p.quantities });
 
+/** Graph node: applies the organiser's change to the input and queues the affected steps for rework. */
 export async function replanNode(state: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> {
   const ctx = ctxOf(config);
   throwIfAborted(ctx);

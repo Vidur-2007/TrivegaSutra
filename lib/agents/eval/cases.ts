@@ -31,6 +31,7 @@ export type GoldenCase = {
 
 export const GOLDEN: GoldenCase[] = (golden as { cases: GoldenCase[] }).cases;
 
+/** Returns the golden case with this id (case-insensitive); throws for an unknown id. */
 export function findCase(id: string): GoldenCase {
   const c = GOLDEN.find((x) => x.id.toLowerCase() === id.toLowerCase());
   if (!c) throw new Error(`Unknown case ${id}; known: ${GOLDEN.map((x) => x.id).join(", ")}`);
@@ -39,6 +40,7 @@ export function findCase(id: string): GoldenCase {
 
 const daysBefore = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 
+/** Builds the EventInput for a golden case: a sample input plus the case's overrides (date "past" → 7 days ago). */
 export function caseInput(c: GoldenCase): EventInput {
   const base = makeSampleInputs()[c.sample ?? "college_fest"];
   const o = { ...(c.overrides ?? {}) };

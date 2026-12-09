@@ -69,6 +69,7 @@ export function keepsNumbers(source: string, translated: string): boolean {
   return numbersIn(source).every((n) => translated.includes(n));
 }
 
+/** Translates field texts in batches (each distinct text once); a failed batch keeps its English text. */
 export async function translateFields(
   fields: Record<string, string>,
   language: Exclude<Language, "en">,
