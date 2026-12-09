@@ -388,7 +388,7 @@ export function pertRisk(plan: Plan, today: string, runs = 1500) {
       const startPre = pre.reduce<[number, string | null]>((m, x) => (end.get(x)! > m[0] ? [end.get(x)!, x] : m), [0, null]);
       end.set(t.id, startPre[0] + d); from.set(t.id, startPre[1]);
     }
-    let last = [...end].reduce<[string | null, number]>((m, [k, v]) => (v > m[1] ? [k, v] : m), [null, 0]);
+    const last = [...end].reduce<[string | null, number]>((m, [k, v]) => (v > m[1] ? [k, v] : m), [null, 0]);
     finish.push(last[1]);
     for (let id = last[0]; id; id = from.get(id) ?? null) crit.set(id, (crit.get(id) ?? 0) + 1);
   }

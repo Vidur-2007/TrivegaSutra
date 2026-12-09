@@ -111,7 +111,7 @@ export function Lab({ playbooks }: { playbooks: Partial<Record<string, Playbook>
   const sd = D.sessionDemand(plan, att.expected, {}, {});
   const walk = D.walkIns(plan.input.eventType, reg, promo, open);
   const q = D.queue(arr, svc, srv, target);
-  const dens = useMemo(() => D.densityGrid(plan, att.expected, Object.fromEntries([...new Set(plan.schedule.map((s) => s.space))].map((z) => [z, cap]))), [plan, att.expected, cap]);
+  const dens = D.densityGrid(plan, att.expected, Object.fromEntries([...new Set(plan.schedule.map((s) => s.space))].map((z) => [z, cap])));
   const mv = D.movement(att.expected, from, 3);
   const gate = D.gateLoad(att.expected + walk.mid, win, gates, gateRate);
   const expenses: D.Expense[] = exp.split("\n").map((l) => l.trim().match(/^(.*?)\s+(\d+)$/)).filter((m): m is RegExpMatchArray => !!m).map((m) => ({ category: m[1], amount: Number(m[2]) }));
@@ -130,7 +130,7 @@ export function Lab({ playbooks }: { playbooks: Partial<Record<string, Playbook>
   ]);
   const dd = D.deliveryDelay(D.parseNums(delays), plan.input.date);
   const inv = D.inventory(plan, att);
-  const fw = useMemo(() => D.foodWaste(plan.quantities.foodPortions, att, perHead, buffer), [plan, att, perHead, buffer]);
+  const fw = D.foodWaste(plan.quantities.foodPortions, att, perHead, buffer);
   const volunteers: D.Volunteer[] = vols.split("\n").map((l) => l.match(/^(.*?):\s*(.*?)\s+(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$/)).filter((m): m is RegExpMatchArray => !!m).map((m) => ({ name: m[1], skills: m[2].split(",").map((s) => s.trim()), from: m[3].padStart(5, "0"), to: m[4].padStart(5, "0") }));
   const al = D.allocate(plan, volunteers);
   const eng = D.engagement([
@@ -173,7 +173,7 @@ export function Lab({ playbooks }: { playbooks: Partial<Record<string, Playbook>
     3: (
       <F id={3} title="No-show risk by segment" model="logistic regression (aggregate only)">
         <Table head={["Segment", "Registered", "P(no-show)", "Expected"]} rows={ns.rows.map((r) => [r.label, r.registered, pct(r.p), r.expectedNoShows])} />
-        <p>About <b>{ns.noShows}</b> no-shows: offer <b>{ns.waitlistOffers}</b> waitlist places and cater for <b>{ns.cateringFor}</b>. Send reminders to the "no reminder" group first.</p>
+        <p>About <b>{ns.noShows}</b> no-shows: offer <b>{ns.waitlistOffers}</b> waitlist places and cater for <b>{ns.cateringFor}</b>. Send reminders to the &ldquo;no reminder&rdquo; group first.</p>
         <Note>Used only for totals; no individual attendee is scored or excluded. Coefficients are assumptions.</Note>
       </F>
     ),
