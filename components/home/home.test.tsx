@@ -40,3 +40,21 @@ describe("landing story", () => {
     expect(screen.getAllByRole("figure", { name: /lock screen/ }).length).toBeGreaterThan(0);
   });
 });
+
+describe("how it works", () => {
+  it("lists exactly the engine's rule checks with the same severities", async () => {
+    const { CHECK_DEFS } = await import("@/lib/engine/checks");
+    const { CHECK_IDS, SEVERITY } = await import("./HowItWorks");
+    expect([...CHECK_IDS].sort()).toEqual(Object.keys(CHECK_DEFS).sort());
+    for (const [id, def] of Object.entries(CHECK_DEFS)) expect(SEVERITY[id]).toBe(def.severity);
+  });
+
+  it("renders agents, checks, models and a pause control for the demo loop", async () => {
+    const { HowItWorks } = await import("./HowItWorks");
+    render(<HowItWorks />);
+    expect(screen.getByRole("heading", { level: 1, name: "How it works" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /The rule checks/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Code on GitHub/ })).toHaveAttribute("rel", "noreferrer");
+  });
+});
