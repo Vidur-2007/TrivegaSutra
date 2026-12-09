@@ -108,3 +108,24 @@ describe("formatting", () => {
     expect(daysBetween("2026-12-09", "2026-12-30")).toBe(21);
   });
 });
+
+describe("startReplanRun", () => {
+  it("restores the previous plan when the replan stream ends in run.failed", async () => {
+    const { vi } = await import("vitest");
+    const { makeFixtureRun } = await import("@/lib/contracts");
+    const { useRunStore, initialRunState } = await import("./runStore");
+    const { startReplanRun } = await import("./run");
+    const { plan } = makeFixtureRun();
+    useRunStore.setState({ ...initialRunState, status: "completed", plan });
+    const lines = [
+      { seq: 0, ts: 1, agent: "system", type: "run.started", data: { runId: "r", mode: "replan" } },
+      { seq: 1, ts: 2, agent: "system", type: "run.failed", data: { code: "llm_failed", message: "Models busy.", recoverable: true } },
+    ].map((e) => JSON.stringify(e) + "\n").join("");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(lines, { status: 200, headers: { "content-type": "application/x-ndjson" } })));
+    const r = await startReplanRun(plan, { kind: "guests", value: 650 });
+    expect(r).toEqual({ outcome: "error", message: "Models busy." });
+    expect(useRunStore.getState().plan).toBe(plan);
+    expect(useRunStore.getState().status).toBe("completed");
+    vi.unstubAllGlobals();
+  });
+});

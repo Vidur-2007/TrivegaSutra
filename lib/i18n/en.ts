@@ -280,7 +280,7 @@ export const en = {
   "changes.reason": "Reason",
   "plan.replanWith": "Replan: {label}",
   "replan.unavailable": "Re-planning isn't available right now. Your current plan is unchanged.",
-  "replan.failed": "Re-plan failed: {msg}",
+  "replan.failed": "Re-plan failed: {msg} Your current plan is unchanged.",
   "replan.done": "Re-planned. The Changes tab shows what moved and why.",
   "whatif.title": "What if…?",
   "whatif.desc": "Change one thing and the agents re-plan. You'll see what moved and why.",

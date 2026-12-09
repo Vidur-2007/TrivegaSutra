@@ -49,12 +49,13 @@ export async function startPlanRun(input: EventInputDraft, opts: { onFallback?: 
   }
 }
 
-export type ReplanOutcome = "ok" | "unavailable" | "error" | "aborted";
+export type ReplanOutcome = { outcome: "ok" | "unavailable" | "error" | "aborted"; message?: string };
 
 /**
  * Re-runs the agents on an existing plan with one change (what-if or an infeasible-plan option).
- * There is no honest offline fallback for a replan (the recorded run is a different event), so if
- * /api/replan is unreachable the previous plan is restored and "unavailable" is returned.
+ * There is no honest offline fallback for a replan (the recorded run is a different event).
+ * Anything short of a finished plan (unreachable, failed, cancelled, cut off) restores the
+ * previous plan, so the user never loses the plan they had; the caller shows the message.
  */
 export async function startReplanRun(plan: Plan, change: ReplanChange): Promise<ReplanOutcome> {
   controller?.abort();
@@ -62,27 +63,24 @@ export async function startReplanRun(plan: Plan, change: ReplanChange): Promise<
   controller = ctrl;
   const before = useRunStore.getState();
   const snapshot = { ...before };
+  const restore = () => useRunStore.setState(snapshot);
   before.start(mocksEnabled() ? "mock" : "live");
   const apply = (e: Parameters<typeof before.apply>[0]) => useRunStore.getState().apply(e);
   try {
     await streamReplan({ plan, change }, apply, ctrl.signal);
   } catch (err) {
-    if (ctrl.signal.aborted || isAbort(err)) return "aborted";
-    if (err instanceof ApiUnavailableError) {
-      useRunStore.setState(snapshot);
-      return "unavailable";
-    }
-    const message = err instanceof ApiError ? err.message : "Network error";
-    useRunStore.getState().fail({ code: err instanceof ApiError ? err.code : "network", message, recoverable: true });
-    return "error";
+    restore();
+    if (ctrl.signal.aborted || isAbort(err)) return { outcome: "aborted" };
+    if (err instanceof ApiUnavailableError) return { outcome: "unavailable" };
+    return { outcome: "error", message: err instanceof ApiError ? err.message : "Network error" };
   } finally {
     if (controller === ctrl) controller = null;
   }
-  if (useRunStore.getState().status === "running") {
-    useRunStore.getState().fail({ code: "stream_ended", message: "The connection closed before the plan finished.", recoverable: true });
-    return "error";
-  }
-  return "ok";
+  const end = useRunStore.getState();
+  if (end.status === "completed" && end.plan) return { outcome: "ok" };
+  const message = end.status === "running" ? "The connection closed before the plan finished." : end.error?.message;
+  restore();
+  return { outcome: end.status === "cancelled" ? "aborted" : "error", message };
 }
 
 export function cancelRun() {
