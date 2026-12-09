@@ -28,11 +28,14 @@ export function throwIfAborted(ctx: AgentCtx): void {
   if (ctx.signal.aborted) throw ctx.signal.reason ?? new Error("aborted");
 }
 
+/** Longest agent.message text; longer lines are cut with an ellipsis (fits one chat bubble line, spec 04 UI). */
+const MAX_MESSAGE_CHARS = 180;
+
 /** One short user-facing line (no hidden reasoning). */
 export function say(ctx: AgentCtx, agent: Agent, text: string): void {
   const t = text.replace(/\s+/g, " ").trim();
   if (!t) return;
-  ctx.emit({ type: "agent.message", agent, data: { text: t.length > 180 ? `${t.slice(0, 177)}…` : t } });
+  ctx.emit({ type: "agent.message", agent, data: { text: t.length > MAX_MESSAGE_CHARS ? `${t.slice(0, MAX_MESSAGE_CHARS - 3)}…` : t } });
 }
 
 export function started(ctx: AgentCtx, agent: Agent, task: string): void {

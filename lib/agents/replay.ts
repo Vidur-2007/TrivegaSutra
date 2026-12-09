@@ -41,6 +41,9 @@ export const RECORDINGS: Record<"hero" | "workshop", Recording> = {
   workshop: parseRecording(workshop),
 };
 export const MAX_GAP_MS = 1500;
+/** Fixture replay pauses 150–500 ms between events, so the demo feels live without real gaps. */
+const FIXTURE_MIN_GAP_MS = 150;
+const FIXTURE_GAP_SPREAD_MS = 351;
 
 const sleep = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -83,7 +86,7 @@ export async function replayFixture(ctx: RunContext, mode: "plan" | "replan" | "
   const { events, plan } = makeFixtureRun();
   for (const e of events) {
     if (e.type === "run.completed" || e.type === "run.failed") continue; // route-owned
-    await sleep(150 + Math.floor(Math.random() * 351), ctx.signal);
+    await sleep(FIXTURE_MIN_GAP_MS + Math.floor(Math.random() * FIXTURE_GAP_SPREAD_MS), ctx.signal);
     ctx.emit(withMode(toEmitted(e), mode));
   }
   return plan;

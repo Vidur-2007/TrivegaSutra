@@ -5,11 +5,7 @@
  * calculator (engine) repair the model's revised items. Due dates always come from the engine.
  */
 import type { LangGraphRunnableConfig } from "@langchain/langgraph";
-import type {
-  Objection,
-  Playbook,
-  ScheduleRules,
-  StepKind } from "@/lib/contracts";
+import type { EmittedEvent, Objection, Playbook, ScheduleRules, StepKind } from "@/lib/contracts";
 import { placeSchedule } from "@/lib/engine";
 import { ctxOf, runTool, say, started, throwIfAborted, type AgentCtx } from "../context";
 import type { Draft, FixRecord, GraphState, GraphUpdate, Infeasible } from "../state";
@@ -20,14 +16,25 @@ import { draftBudget, redateChecklist, reviseBudget, writeChecklist, writeRisks,
 export { changeFor } from "./workhorse-changes";
 export { dueDates, scheduleIssues } from "./workhorse-steps";
 
+type SectionData = Extract<EmittedEvent, { type: "draft.section" }>["data"];
+
 const STEP_ORDER: readonly StepKind[] = ["schedule", "budget", "checklist", "risks"];
+
+/** A meal break at least every 4 hours (spec 03 §3.3, schedule rules). */
+const MEAL_EVERY_HOURS = 4;
 
 const scheduleRules = (pb: Playbook): ScheduleRules => ({
   setupMinutes: pb.setupMinutes,
   teardownMinutes: pb.teardownMinutes,
   bufferMinutes: pb.bufferMinutes,
-  mealEveryHours: 4,
+  mealEveryHours: MEAL_EVERY_HOURS,
 });
+
+/** Emits one revised draft section and the workhorse's note about it. */
+function publish(ctx: AgentCtx, data: SectionData, message: string): void {
+  ctx.emit({ type: "draft.section", agent: "workhorse", data });
+  say(ctx, "workhorse", message);
+}
 
 // ───────────────────────────── node ─────────────────────────────
 
@@ -35,18 +42,14 @@ async function draftAll(ctx: AgentCtx, s: GraphState): Promise<GraphUpdate> {
   const version = s.version + 1;
   started(ctx, "workhorse", "Drafting the schedule, budget, checklist and risks");
   const [sch, rk] = await Promise.all([writeSchedule(ctx, s, "draft", []), writeRisks(ctx, s, "draft", [])]);
-  ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "schedule", version, value: sch.items } });
-  say(ctx, "workhorse", sch.message);
-  ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "risks", version, value: rk.risks } });
-  say(ctx, "workhorse", rk.message);
+  publish(ctx, { section: "schedule", version, value: sch.items }, sch.message);
+  publish(ctx, { section: "risks", version, value: rk.risks }, rk.message);
   throwIfAborted(ctx);
 
   const categories = s.playbook!.budgetCategories.map((c) => c.category);
   const [bud, chk] = await Promise.all([draftBudget(ctx, s, sch.items), writeChecklist(ctx, s, "draft", sch.items, categories, [])]);
-  ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "budget", version, value: bud.budget } });
-  say(ctx, "workhorse", bud.message);
-  ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "checklist", version, value: chk.tasks } });
-  say(ctx, "workhorse", chk.message);
+  publish(ctx, { section: "budget", version, value: bud.budget }, bud.message);
+  publish(ctx, { section: "checklist", version, value: chk.tasks }, chk.message);
 
   const draft: Draft = { ...s.draft, schedule: sch.items, risks: rk.risks, budget: bud.budget, checklist: chk.tasks };
   return { draft, firstDraft: draft, version, criticalPath: chk.criticalPath };
@@ -59,6 +62,45 @@ const isChangeItem = (o: Objection) => o.id.startsWith("change-");
 export function droppedCategories(before: Draft, after: Draft["budget"]): string[] {
   const kept = new Set((after?.lines ?? []).filter((l) => l.amount > 0).map((l) => l.category.toLowerCase()));
   return (before.budget?.lines ?? []).filter((l) => l.amount > 0 && !kept.has(l.category.toLowerCase())).map((l) => l.category);
+}
+
+/** The rule item that asks the checklist to follow dropped budget categories (spec 03 §3). */
+function droppedCategoriesItem(dropped: string[]): Objection {
+  return {
+    id: "change-checklist",
+    round: 1,
+    checkId: "change.budget",
+    severity: "major",
+    step: "checklist",
+    title: "Budget categories dropped",
+    evidence: `The new budget no longer covers: ${dropped.join(", ")}.`,
+    affectedIds: [],
+    suggestedFix: `Remove or replace the tasks for ${dropped.join(", ")}.`,
+    source: "rule",
+    status: "open",
+  };
+}
+
+/** Links each answered objection to the item that changed and emits fix.applied for it. */
+function linkFixes(
+  ctx: AgentCtx,
+  s: GraphState,
+  objections: Objection[],
+  next: Draft,
+  modelFixes: Fixes,
+  modelChanged: Set<string>,
+): FixRecord[] {
+  const fixes: FixRecord[] = [];
+  const claimed = new Set<string>();
+  for (const o of objections) {
+    if (isChangeItem(o)) continue;
+    const reason = modelFixes.find((f) => f.objectionId === o.id)?.what?.trim() || o.suggestedFix;
+    const change = changeFor(o, s.draft, next, reason, modelChanged, claimed);
+    if (!change) continue;
+    fixes.push({ objectionId: o.id, change });
+    ctx.emit({ type: "fix.applied", agent: "workhorse", data: { objectionId: o.id, change } });
+  }
+  return fixes;
 }
 
 async function reviseFailing(ctx: AgentCtx, s: GraphState, objections: Objection[]): Promise<GraphUpdate> {
@@ -97,15 +139,13 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState, objections: Objection
       (r) => `${r.length} slots placed without overlaps, with setup, teardown and buffers`,
     );
     modelFixes.push(...sch.fixes);
-    ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "schedule", version, value: next.schedule } });
-    say(ctx, "workhorse", sch.message);
+    publish(ctx, { section: "schedule", version, value: next.schedule }, sch.message);
   }
   if (rk) {
     noteEdits(s.draft.risks, rk.risks);
     next.risks = rk.risks;
     modelFixes.push(...rk.fixes);
-    ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "risks", version, value: next.risks } });
-    say(ctx, "workhorse", rk.message);
+    publish(ctx, { section: "risks", version, value: next.risks }, rk.message);
   }
   throwIfAborted(ctx);
 
@@ -124,47 +164,24 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState, objections: Objection
   // replan, budget change: when budget categories drop, the checklist follows (spec 03 §3)
   const dropped = bud && !chk && s.mode === "replan" ? droppedCategories(s.draft, bud.budget) : [];
   if (dropped.length > 0) {
-    const item: Objection = {
-      id: "change-checklist",
-      round: 1,
-      checkId: "change.budget",
-      severity: "major",
-      step: "checklist",
-      title: "Budget categories dropped",
-      evidence: `The new budget no longer covers: ${dropped.join(", ")}.`,
-      affectedIds: [],
-      suggestedFix: `Remove or replace the tasks for ${dropped.join(", ")}.`,
-      source: "rule",
-      status: "open",
-    };
+    const item = droppedCategoriesItem(dropped);
     chk = await writeChecklist(ctx, { ...s, draft: { ...next, budget: bud!.budget } }, "revision", next.schedule, bud!.budget.lines.map((l) => l.category), [item]);
   }
   if (bud) {
     next.budget = bud.budget;
     infeasible = bud.infeasible;
     modelFixes.push(...bud.fixes);
-    ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "budget", version, value: bud.budget } });
-    say(ctx, "workhorse", bud.message);
+    publish(ctx, { section: "budget", version, value: bud.budget }, bud.message);
   }
   if (chk) {
     noteEdits(s.draft.checklist, chk.tasks, (t) => omit(t, "dueDate"));
     next.checklist = chk.tasks;
     criticalPath = chk.criticalPath;
     modelFixes.push(...chk.fixes);
-    ctx.emit({ type: "draft.section", agent: "workhorse", data: { section: "checklist", version, value: chk.tasks } });
-    say(ctx, "workhorse", chk.message);
+    publish(ctx, { section: "checklist", version, value: chk.tasks }, chk.message);
   }
 
-  const fixes: FixRecord[] = [];
-  const claimed = new Set<string>();
-  for (const o of objections) {
-    if (isChangeItem(o)) continue;
-    const reason = modelFixes.find((f) => f.objectionId === o.id)?.what?.trim() || o.suggestedFix;
-    const change = changeFor(o, s.draft, next, reason, modelChanged, claimed);
-    if (!change) continue;
-    fixes.push({ objectionId: o.id, change });
-    ctx.emit({ type: "fix.applied", agent: "workhorse", data: { objectionId: o.id, change } });
-  }
+  const fixes = linkFixes(ctx, s, objections, next, modelFixes, modelChanged);
   if (infeasible) say(ctx, "workhorse", `Even the minimum costs exceed the budget by ${inr(infeasible.shortfall)}.`);
 
   return { draft: next, version, fixes: [...s.fixes, ...fixes], infeasible, criticalPath };

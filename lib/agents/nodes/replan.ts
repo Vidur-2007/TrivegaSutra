@@ -19,6 +19,8 @@ import { checkInput, INJECTION_PATTERNS } from "./guard";
 import { codeConstraints, retrievalQuery, STEP_IDS } from "./mastermind";
 import { inr } from "../util";
 
+/** Organiser free-text quoted in a change note is cut to this many characters (keeps the note one line). */
+const MAX_CHANGE_NOTE_CHARS = 160;
 const ALL_STEPS: StepKind[] = ["schedule", "budget", "checklist", "risks"];
 
 /** spec 03 §3: which steps each kind of change reruns. `custom` is decided by the model. */
@@ -218,7 +220,7 @@ export async function replanNode(state: GraphState, config: LangGraphRunnableCon
     change.kind === "vendor_cancel"
       ? `The ${String(change.value)} vendor cancelled; a replacement must be found and booked`
       : change.kind === "custom"
-        ? `Organiser change: ${String(change.value).slice(0, 160)}`
+        ? `Organiser change: ${String(change.value).slice(0, MAX_CHANGE_NOTE_CHARS)}`
         : null;
   const brief = updatedBrief(prev.brief, before, input, summary, extra);
   for (const step of brief.steps.filter((s) => steps.includes(s.kind))) {
