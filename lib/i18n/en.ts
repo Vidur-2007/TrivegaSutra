@@ -293,6 +293,11 @@ export const en = {
   "whatif.run": "Re-plan",
   "whatif.running": "Re-planning…",
   "whatif.needPlan": "Finish a plan first, then try a what-if.",
+  "whatif.now": "now {v}",
+  "whatif.invalid.guests": "Enter a whole number of guests, 1 to 20,000.",
+  "whatif.invalid.budget": "Enter a budget in rupees, up to ₹10 crore.",
+  "whatif.invalid.date": "Pick a date that is today or later.",
+  "whatif.invalid.vendor_cancel": "Pick the vendor category that cancelled.",
 } as const;
 
 export type DictKey = keyof typeof en;

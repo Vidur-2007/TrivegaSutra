@@ -282,4 +282,9 @@ export const te = {
   "whatif.run": "మళ్లీ ప్రణాళిక వేయండి",
   "whatif.running": "మళ్లీ ప్రణాళిక వేస్తోంది…",
   "whatif.needPlan": "ముందు ఒక ప్రణాళిక పూర్తి చేయండి, తర్వాత ‘ఒకవేళ’ ప్రయత్నించండి.",
+  "whatif.now": "ప్రస్తుతం {v}",
+  "whatif.invalid.guests": "అతిథుల పూర్తి సంఖ్య ఇవ్వండి, 1 నుంచి 20,000 వరకు.",
+  "whatif.invalid.budget": "రూపాయల్లో బడ్జెట్ ఇవ్వండి, ₹10 కోట్ల వరకు.",
+  "whatif.invalid.date": "ఈ రోజు లేదా తర్వాతి తేదీ ఎంచుకోండి.",
+  "whatif.invalid.vendor_cancel": "రద్దు చేసిన విక్రేత విభాగం ఎంచుకోండి.",
 } satisfies Dictionary;

@@ -18,6 +18,9 @@ Owner: session A. Paths: `app/layout.tsx`, `app/globals.css`, `app/(site)/**`, `
 - Landing story (5 chapters, particle canvas); full How it works page.
 - Infeasible options are listed as text; turning them into replan buttons needs `/api/replan`.
 
+## API mismatches seen (phase 2, real API, handled in the UI)
+- **/api/replan ignores the change (10:22).** Request: `POST /api/replan` with `{ plan: <fixture plan v2, guests 500>, change: { kind: "guests", value: 650 } }`. Response: 200, 60 valid NDJSON events, `run.started.data = { runId: "run_fixture_college_fest", mode: "replan" }`, `run.completed.data.plan.input.guests = 500`, `plan.version = 2`. Expected `guests = 650` and `version = 3`. `/api/health` says `mode: "live"` at the same time, so the replan looks like it is replaying the fixture. The UI shows whatever the stream returns, so the plan and diff render, just not for the new value. For session C.
+
 ## Blocked
 - none
 

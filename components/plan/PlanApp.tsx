@@ -11,6 +11,7 @@ import { health } from "@/lib/client/api";
 import { EventForm } from "./EventForm";
 import { AgentRoom } from "./room/AgentRoom";
 import { PlanView } from "./view/PlanView";
+import { WhatIf } from "./view/WhatIf";
 
 type MobileTab = "input" | "agents" | "plan";
 
@@ -52,7 +53,9 @@ export function PlanApp() {
           </div>
         </div>
         <div className={`${mobile("plan")} lg:sticky lg:top-20 lg:block`}>
-          <PlanView input={input} />
+          <PlanView input={input}>
+            <WhatIf />
+          </PlanView>
         </div>
       </div>
 

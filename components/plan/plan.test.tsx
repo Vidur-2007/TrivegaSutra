@@ -59,3 +59,18 @@ describe("event form", () => {
     expect(submitted).toMatchObject({ eventType: "college_fest", guests: 500, budget: 200000, venueType: "outdoor", accessibility: { wheelchairUsers: 4, hearingSupport: true } });
   });
 });
+
+describe("what-if panel", () => {
+  it("validates the new value before calling replan", async () => {
+    const { WhatIf } = await import("./view/WhatIf");
+    const { plan } = makeFixtureRun();
+    act(() => useRunStore.setState({ ...initialRunState, status: "completed", plan }));
+    render(<WhatIf />);
+    expect(screen.getByRole("heading", { name: /What if/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: /Guest count/ }), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Re-plan" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("whole number of guests");
+    fireEvent.click(screen.getByRole("radio", { name: "A vendor cancels" }));
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+  });
+});

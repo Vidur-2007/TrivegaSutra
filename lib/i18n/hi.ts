@@ -282,4 +282,9 @@ export const hi = {
   "whatif.run": "दोबारा योजना बनाएँ",
   "whatif.running": "दोबारा योजना बन रही है…",
   "whatif.needPlan": "पहले एक योजना पूरी करें, फिर ‘अगर ऐसा हो तो’ आज़माएँ।",
+  "whatif.now": "अभी {v}",
+  "whatif.invalid.guests": "मेहमानों की पूरी संख्या लिखें, 1 से 20,000 तक।",
+  "whatif.invalid.budget": "रुपयों में बजट लिखें, ₹10 करोड़ तक।",
+  "whatif.invalid.date": "आज या उसके बाद की तारीख़ चुनें।",
+  "whatif.invalid.vendor_cancel": "जिस श्रेणी के विक्रेता ने मना किया, वह चुनें।",
 } satisfies Dictionary;
