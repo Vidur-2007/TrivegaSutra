@@ -34,8 +34,15 @@ describe("Agent Room and plan view (fixture run)", () => {
     render(<PlanView input={input} />);
     expect(screen.getByText(/Approved ·/)).toBeInTheDocument();
     const tabs = screen.getByRole("tablist");
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Schedule", "Budget", "Checklist"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Schedule", "Budget", "Checklist", "Risks", "Quantities", "Accessibility", "Changes"]);
     expect(screen.getAllByText("Prize distribution").length).toBeGreaterThan(0);
+
+    // Radix tabs activate on mousedown; check the Risks matrix and the Changes diff render.
+    fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "Risks" }), { button: 0 });
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "Changes" }), { button: 0 });
+    const plan = useRunStore.getState().plan!;
+    if (plan.diff && plan.diff.changes.length > 0) expect(screen.queryByText("No changes between versions.")).toBeNull();
   });
 });
 

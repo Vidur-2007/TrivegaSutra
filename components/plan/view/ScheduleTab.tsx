@@ -8,6 +8,7 @@ import { useLang, useT } from "@/lib/i18n";
 import { useA11yStore } from "@/lib/a11y/store";
 import { planText } from "@/lib/client/planText";
 import { toMinutes } from "@/lib/client/format";
+import { Why } from "./Why";
 
 export const KIND: Record<ScheduleItemKind, { icon: LucideIcon; cls: string }> = {
   setup: { icon: Wrench, cls: "slot hatched bg-[#ECE7DB] border-[#BDB4A0]" },
@@ -133,10 +134,7 @@ function ListView({ items, plan }: { items: ScheduleItem[]; plan: Plan | null })
             <p className="mt-1 text-sm text-muted-ink">
               {t("schedule.space")}: {it.space} · {t("schedule.owner")}: {planText(plan, lang, `schedule.${it.id}.ownerRole`, it.ownerRole)}
             </p>
-            <details className="mt-1 text-sm">
-              <summary className="tap inline-flex cursor-pointer items-center font-semibold text-mastermind-ink">{t("plan.why")}</summary>
-              <p className="text-ink">{planText(plan, lang, `schedule.${it.id}.rationale`, it.rationale)}</p>
-            </details>
+            <div className="mt-1"><Why text={planText(plan, lang, `schedule.${it.id}.rationale`, it.rationale)} label={it.title} /></div>
           </li>
         );
       })}

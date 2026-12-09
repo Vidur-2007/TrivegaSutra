@@ -9,6 +9,7 @@ import type { DictKey } from "@/lib/i18n/en";
 import { daysBetween, formatDate } from "@/lib/client/format";
 import { planText } from "@/lib/client/planText";
 import { useChecklistTicks } from "@/lib/client/checklistStorage";
+import { Why } from "./Why";
 
 type Group = { key: DictKey; tasks: Task[] };
 
@@ -83,10 +84,7 @@ export function ChecklistTab({ tasks, plan, eventDate }: { tasks: Task[]; plan: 
                       {task.dueDate && <span className="font-mono">{t("checklist.due", { date: formatDate(task.dueDate, lang, { day: "numeric", month: "short" }) })}</span>}
                       {task.dependsOn.length > 0 && <span>{t("checklist.after", { list: task.dependsOn.map((d) => titleOf.get(d) ?? d).join(", ") })}</span>}
                     </p>
-                    <details className="mt-1 text-xs">
-                      <summary className="cursor-pointer font-semibold text-mastermind-ink">{t("plan.why")}</summary>
-                      <p className="text-ink">{planText(plan, lang, `checklist.${task.id}.rationale`, task.rationale)}</p>
-                    </details>
+                    <div className="mt-1"><Why text={planText(plan, lang, `checklist.${task.id}.rationale`, task.rationale)} label={task.title} /></div>
                   </div>
                 </li>
               );

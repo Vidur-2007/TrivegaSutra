@@ -1,18 +1,28 @@
 "use client";
 
-import { useState } from "react";
-import { OctagonAlert, ShieldCheck, TriangleAlert } from "lucide-react";
-import type { EventInputDraft, Plan } from "@/lib/contracts";
+import { useMemo, useState } from "react";
+import { OctagonAlert, RefreshCw, ShieldCheck, TriangleAlert } from "lucide-react";
+import type { EventInputDraft, Objection, Plan } from "@/lib/contracts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLang, useT } from "@/lib/i18n";
-import { missingTranslation } from "@/lib/client/planText";
+import { missingTranslation, planText } from "@/lib/client/planText";
 import { useRunStore } from "@/lib/client/runStore";
 import { ScheduleTab } from "./ScheduleTab";
 import { BudgetTab } from "./BudgetTab";
 import { ChecklistTab } from "./ChecklistTab";
+import { RisksTab } from "./RisksTab";
+import { QuantitiesTab } from "./QuantitiesTab";
+import { AccessibilityTab } from "./AccessibilityTab";
+import { ChangesTab } from "./ChangesTab";
+import { useReplan } from "./useReplan";
 
-function StatusBanner({ plan }: { plan: Plan }) {
+const TABS = ["schedule", "budget", "checklist", "risks", "quantities", "accessibility", "changes"] as const;
+export type PlanTab = (typeof TABS)[number];
+
+function StatusBanner({ plan, onReplanned }: { plan: Plan; onReplanned: () => void }) {
   const t = useT();
+  const [lang] = useLang();
+  const { busy, run } = useReplan(onReplanned);
   const s = plan.status;
   const cfg =
     s === "approved"
@@ -22,7 +32,7 @@ function StatusBanner({ plan }: { plan: Plan }) {
         : { icon: OctagonAlert, cls: "border-devil bg-devil/10 text-devil-ink" };
   const Icon = cfg.icon;
   return (
-    <div role="status" className={`flex gap-3 rounded-2xl border-l-4 border p-4 ${cfg.cls}`}>
+    <div role="status" className={`flex gap-3 rounded-2xl border border-l-4 p-4 ${cfg.cls}`}>
       <Icon aria-hidden className="mt-0.5 size-6 shrink-0" />
       <div className="min-w-0 text-ink">
         <p className="font-semibold">
@@ -32,10 +42,27 @@ function StatusBanner({ plan }: { plan: Plan }) {
         {plan.options && plan.options.length > 0 && (
           <div className="mt-2">
             <p className="text-sm font-semibold">{t("plan.options")}</p>
-            <ul className="mt-1 list-disc pl-5 text-sm">
-              {plan.options.map((o) => (
-                <li key={o.label}>{o.label}</li>
-              ))}
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {plan.options.map((o, i) => {
+                const label = planText(plan, lang, `options.${i}.label`, o.label);
+                return (
+                  <li key={`${i}-${o.label}`}>
+                    {o.change ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => o.change && void run(plan, o.change)}
+                        className="tap pill inline-flex items-center gap-2 border border-ink/30 bg-ivory px-4 text-left text-sm font-medium text-ink hover:bg-ink hover:text-ivory disabled:opacity-60"
+                      >
+                        <RefreshCw aria-hidden className={`size-4 shrink-0 ${busy ? "animate-spin" : ""}`} />
+                        {t("plan.replanWith", { label })}
+                      </button>
+                    ) : (
+                      <span className="inline-block rounded-full border border-ink/20 px-3 py-2 text-sm">{label}</span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -44,21 +71,37 @@ function StatusBanner({ plan }: { plan: Plan }) {
   );
 }
 
-export function PlanView({ input }: { input: EventInputDraft | null }) {
+/** Every objection raised across review rounds, latest version of each id. */
+function allObjections(plan: Plan | null, live: Objection[]): Objection[] {
+  const map = new Map<string, Objection>();
+  for (const r of plan?.reviews ?? []) for (const o of r.objections) map.set(o.id, o);
+  for (const o of live) if (!map.has(o.id)) map.set(o.id, o);
+  return [...map.values()];
+}
+
+export function PlanView({ input, children }: { input: EventInputDraft | null; children?: React.ReactNode }) {
   const t = useT();
   const [lang] = useLang();
   const plan = useRunStore((s) => s.plan);
   const draft = useRunStore((s) => s.draft);
   const status = useRunStore((s) => s.status);
-  const [tab, setTab] = useState("schedule");
+  const tracked = useRunStore((s) => s.objections);
+  const [tab, setTab] = useState<PlanTab>("schedule");
 
   const schedule = plan?.schedule ?? draft.schedule;
   const budget = plan?.budget ?? draft.budget;
   const checklist = plan?.checklist ?? draft.checklist;
+  const risks = plan?.risks ?? draft.risks;
+  const quantities = plan?.quantities ?? draft.quantities;
   const eventDate = plan?.input.date ?? input?.date;
   const limit = plan?.input.budget ?? input?.budget;
   const guests = plan?.input.guests ?? input?.guests;
+  const needs = plan?.input.accessibility ?? input?.accessibility;
   const hasAny = Boolean(schedule || budget || checklist);
+  const objections = useMemo(() => allObjections(plan, tracked), [plan, tracked]);
+
+  const empty = <p className="text-muted-ink">{t("plan.empty")}</p>;
+  const panel = (k: PlanTab) => ({ value: k, "data-read-aloud": true, "data-active": tab === k });
 
   return (
     <section aria-labelledby="plan-title" className="flex flex-col gap-4 rounded-[var(--radius-sheet)] bg-ivory p-4 text-ink sm:p-6">
@@ -74,30 +117,35 @@ export function PlanView({ input }: { input: EventInputDraft | null }) {
         )}
       </div>
 
-      {plan && <StatusBanner plan={plan} />}
+      {plan && <StatusBanner plan={plan} onReplanned={() => setTab("changes")} />}
 
       {!hasAny ? (
         <p className="rounded-2xl border border-dashed border-paper-border p-6 text-muted-ink">{t("plan.empty")}</p>
       ) : (
-        <Tabs value={tab} onValueChange={setTab} className="gap-4">
-          <TabsList className="h-12 w-full justify-start gap-1 rounded-full bg-paper-border/60 p-1">
-            {(["schedule", "budget", "checklist"] as const).map((k) => (
-              <TabsTrigger key={k} value={k} className="h-full flex-none rounded-full px-4 text-sm data-[state=active]:bg-ink data-[state=active]:text-ivory">
-                {t(`tab.${k}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <TabsContent value="schedule" data-read-aloud data-active={tab === "schedule"}>
-            {schedule ? <ScheduleTab items={schedule} plan={plan} /> : <p className="text-muted-ink">{t("plan.empty")}</p>}
+        <Tabs value={tab} onValueChange={(v) => setTab(v as PlanTab)} className="gap-4">
+          <div className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+            <TabsList className="h-12 w-max min-w-full justify-start gap-1 rounded-full bg-paper-border/60 p-1">
+              {TABS.map((k) => (
+                <TabsTrigger key={k} value={k} className="h-full flex-none rounded-full px-4 text-sm data-[state=active]:bg-ink data-[state=active]:text-ivory">
+                  {t(`tab.${k}`)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          <TabsContent {...panel("schedule")}>{schedule ? <ScheduleTab items={schedule} plan={plan} /> : empty}</TabsContent>
+          <TabsContent {...panel("budget")}>{budget ? <BudgetTab budget={budget} plan={plan} limit={limit} guests={guests} /> : empty}</TabsContent>
+          <TabsContent {...panel("checklist")}>{checklist ? <ChecklistTab tasks={checklist} plan={plan} eventDate={eventDate} /> : empty}</TabsContent>
+          <TabsContent {...panel("risks")}>{risks ? <RisksTab risks={risks} plan={plan} /> : empty}</TabsContent>
+          <TabsContent {...panel("quantities")}>{quantities ? <QuantitiesTab q={quantities} plan={plan} /> : empty}</TabsContent>
+          <TabsContent {...panel("accessibility")}>
+            <AccessibilityTab needs={needs} quantities={quantities ?? undefined} tasks={checklist ?? []} budget={budget ?? undefined} plan={plan} />
           </TabsContent>
-          <TabsContent value="budget" data-read-aloud data-active={tab === "budget"}>
-            {budget ? <BudgetTab budget={budget} plan={plan} limit={limit} guests={guests} /> : <p className="text-muted-ink">{t("plan.empty")}</p>}
-          </TabsContent>
-          <TabsContent value="checklist" data-read-aloud data-active={tab === "checklist"}>
-            {checklist ? <ChecklistTab tasks={checklist} plan={plan} eventDate={eventDate} /> : <p className="text-muted-ink">{t("plan.empty")}</p>}
+          <TabsContent {...panel("changes")}>
+            <ChangesTab diff={plan?.diff} plan={plan} objections={objections} />
           </TabsContent>
         </Tabs>
       )}
+      {children}
     </section>
   );
 }

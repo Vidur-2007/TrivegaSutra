@@ -7,6 +7,7 @@ import { useLang, useT } from "@/lib/i18n";
 import { formatINR } from "@/lib/client/format";
 import { planText } from "@/lib/client/planText";
 import { chartPalette } from "@/lib/client/tokens";
+import { Why } from "./Why";
 
 const BudgetDonut = dynamic(() => import("./BudgetDonut"), {
   ssr: false,
@@ -22,7 +23,7 @@ export function BudgetTab({ budget, plan, limit, guests }: { budget: Budget; pla
   const over = limit !== undefined && budget.total > limit;
 
   const data = [
-    ...lines.map((l, i) => ({ name: planText(plan, lang, `budget.${l.id}.category`, l.category), value: l.amount, fill: chartPalette[i % chartPalette.length] })),
+    ...lines.map((l, i) => ({ name: planText(plan, lang, `budget.lines.${l.id}.category`, l.category), value: l.amount, fill: chartPalette[i % chartPalette.length] })),
     { name: t("budget.contingency"), value: budget.contingency, fill: "#7C8597" },
   ];
 
@@ -66,11 +67,8 @@ export function BudgetTab({ budget, plan, limit, guests }: { budget: Budget; pla
             {lines.map((l) => (
               <tr key={l.id} className="border-b border-paper-border align-top last:border-0">
                 <th scope="row" className="px-3 py-2 font-medium">
-                  {planText(plan, lang, `budget.${l.id}.category`, l.category)}
-                  <details className="mt-0.5 font-normal">
-                    <summary className="cursor-pointer text-xs font-semibold text-mastermind-ink">{t("plan.why")}</summary>
-                    <p className="max-w-md text-xs text-muted-ink">{planText(plan, lang, `budget.${l.id}.rationale`, l.rationale)}</p>
-                  </details>
+                  {planText(plan, lang, `budget.lines.${l.id}.category`, l.category)}
+                  <div className="mt-0.5 font-normal"><Why text={planText(plan, lang, `budget.lines.${l.id}.rationale`, l.rationale)} label={l.category} /></div>
                 </th>
                 <td className="px-3 py-2 text-right font-mono">{formatINR(l.amount)}</td>
                 <td className="px-3 py-2 text-right font-mono">{pct(l.amount)}</td>
