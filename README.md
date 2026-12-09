@@ -16,7 +16,13 @@ Built solo on 9 December 2026 for PromptWars x Syntax Squad (Hack2skill), "The A
 
 | What-if diff | Telugu on a phone | Accessibility panel |
 |---|---|---|
-| ![What-if replan diff](docs/screenshots/what-if.webp) | ![Plan in Telugu at 375 px](docs/screenshots/mobile-telugu.webp) | ![Accessibility options](docs/screenshots/accessibility.webp) |
+| ![What-if replan diff](docs/screenshots/what-if.webp) | ![Plan page in Telugu at 375 px](docs/screenshots/mobile-telugu.webp) | ![Accessibility options](docs/screenshots/accessibility.webp) |
+
+| Insights | Live event recovery | Event Intelligence Suite |
+|---|---|---|
+| ![Insights dashboard on sample data](docs/screenshots/insights.webp) | ![Live mode: incident report and recovery](docs/screenshots/live.webp) | ![Event Intelligence Suite on sample data](docs/screenshots/suite.webp) |
+
+Screenshots are from the production build. The Agent Room and What-if shots replay a recorded real run (labelled "Replay" on screen). Insights, Live and Suite open on sample data, with a switch to your own plan.
 
 ## The problem
 
