@@ -6,7 +6,6 @@ import { addDays, format, parseISO } from "date-fns";
 import type {
   AllocateBudget,
   ComputeDueDates,
-  ComputeQuantities,
   DiffPlans,
   PlaceSchedule,
   ToCsv,
@@ -15,25 +14,6 @@ import type {
 
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const hoursBetween = (start: string, end: string) => Math.max(0, (toMin(end) - toMin(start)) / 60);
-
-export const computeQuantities: ComputeQuantities = (input, playbook) => {
-  const hours = hoursBetween(input.startTime, input.endTime) * input.days;
-  const meals =
-    [...playbook.mealsByDuration].sort((a, b) => b.minHours - a.minHours).find((m) => hours >= m.minHours)?.meals ?? 1;
-  const accessibleSeats = input.accessibility.wheelchairUsers + Math.ceil(input.guests * 0.01);
-  const chairs = Math.ceil(input.guests * playbook.seatedRatio) + accessibleSeats;
-  return {
-    foodPortions: Math.ceil(input.guests * meals * (1 + playbook.wastageBuffer)),
-    waterLitres: Math.max(Math.ceil(input.guests * playbook.waterLitresPerPersonPerHour * hours), input.guests * input.days),
-    chairs,
-    tables: Math.ceil(chairs / playbook.seatsPerTable),
-    volunteers: Math.max(2, Math.ceil(input.guests / playbook.guestsPerVolunteer)),
-    firstAidKits: Math.max(1, Math.ceil(input.guests / 250)),
-    dustbins: Math.ceil(input.guests / 50),
-    accessibleSeats,
-    notes: ["Stub engine: planning estimates only."],
-  };
-};
 
 /** Naive: contingency 5 %, the rest split in proportion to proposed amounts (or priority). */
 export const allocateBudget: AllocateBudget = (input, proposal, playbook) => {
