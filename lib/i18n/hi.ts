@@ -63,6 +63,9 @@ export const hi = {
   "home.fact.checks": "नियम-जाँचें हर ड्राफ़्ट पर",
   "home.fact.rounds": "समीक्षा के अधिकतम दौर",
   "home.fact.languages": "भाषाएँ",
+  "home.fact.models": "डेटा लैब में डेटा मॉडल",
+  "home.inside.title": "इसमें सब कुछ",
+  "home.inside.plan": "अपना आयोजन बताइए; तीन एजेंट योजना बनाते, जाँचते और सुधारते हैं",
 
   "form.title": "आपका आयोजन",
   "form.samples": "कोई नमूना आज़माएँ",

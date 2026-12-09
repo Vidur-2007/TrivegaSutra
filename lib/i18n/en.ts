@@ -65,6 +65,9 @@ export const en = {
   "home.fact.checks": "rule checks on every draft",
   "home.fact.rounds": "rounds of review at most",
   "home.fact.languages": "languages",
+  "home.fact.models": "data models in the Data Lab",
+  "home.inside.title": "Everything inside",
+  "home.inside.plan": "Describe your event; three agents plan it, check it and fix it",
 
   // form
   "form.title": "Your event",

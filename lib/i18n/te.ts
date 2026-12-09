@@ -63,6 +63,9 @@ export const te = {
   "home.fact.checks": "ప్రతి డ్రాఫ్ట్‌పై నియమ తనిఖీలు",
   "home.fact.rounds": "గరిష్ఠ సమీక్ష రౌండ్లు",
   "home.fact.languages": "భాషలు",
+  "home.fact.models": "డేటా ల్యాబ్‌లో డేటా మోడల్స్",
+  "home.inside.title": "ఇందులో ఉన్నవన్నీ",
+  "home.inside.plan": "మీ ఈవెంట్‌ను వివరించండి; మూడు ఏజెంట్లు ప్లాన్ చేసి, తనిఖీ చేసి, సరిదిద్దుతాయి",
 
   "form.title": "మీ వేడుక",
   "form.samples": "ఒక నమూనా ప్రయత్నించండి",

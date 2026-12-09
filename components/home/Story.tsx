@@ -7,6 +7,15 @@ import { TourButton } from "@/components/tour/Tour";
 import { StoryScrub } from "./story/StoryScrub";
 import { StoryStatic } from "./story/StoryStatic";
 
+const INSIDE = [
+  ["/plan", "nav.plan", "home.inside.plan"],
+  ["/simulator", "nav.simulator", "plan.explore.whatif"],
+  ["/insights", "nav.insights", "plan.explore.insights"],
+  ["/live", "nav.live", "plan.explore.live"],
+  ["/suite", "nav.suite", "plan.explore.suite"],
+  ["/lab", "nav.lab", "plan.explore.lab"],
+] as const;
+
 /** Final landing section with the faint TRIVEGA watermark; "Skip intro" lands here. */
 function Outro() {
   const t = useT();
@@ -15,7 +24,7 @@ function Outro() {
       <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[-0.18em] -z-10 text-center font-serif text-[22vw] leading-none text-ivory opacity-5 select-none">
         TRIVEGA
       </p>
-      <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:py-28">
+      <div className="mx-auto max-w-4xl px-4 pt-20 pb-36 text-center sm:pt-28 sm:pb-[min(22vw,18rem)]">
         <h2 id="story-end-title" className="font-serif text-4xl leading-[1.05] text-ivory sm:text-6xl">
           {t("story.outro.lead")} <em className="text-workhorse">{t("story.outro.accent")}</em>
         </h2>
@@ -29,11 +38,12 @@ function Outro() {
           </Link>
           <TourButton />
         </div>
-        <dl className="mx-auto mt-14 grid max-w-lg grid-cols-3 gap-3">
+        <dl className="mx-auto mt-14 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             ["24", t("home.fact.checks")],
             ["3", t("home.fact.rounds")],
             ["3", t("home.fact.languages")],
+            ["32", t("home.fact.models")],
           ].map(([n, label]) => (
             <div key={label} className="glass rounded-[var(--radius-card)] p-4 text-left">
               <dt className="sr-only">{label}</dt>
@@ -42,6 +52,19 @@ function Outro() {
             </div>
           ))}
         </dl>
+        <h3 className="mt-16 micro text-mist">{t("home.inside.title")}</h3>
+        <ul className="mt-5 grid grid-cols-1 gap-3 text-left sm:grid-cols-2 lg:grid-cols-3">
+          {INSIDE.map(([href, label, desc]) => (
+            <li key={href}>
+              <Link href={href} className="glass group flex h-full min-h-11 flex-col rounded-[var(--radius-card)] p-4 transition-colors hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-workhorse">
+                <span className="inline-flex items-center gap-1.5 font-medium text-ivory">
+                  {t(label)} <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span className="mt-1 text-sm text-mist">{t(desc)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

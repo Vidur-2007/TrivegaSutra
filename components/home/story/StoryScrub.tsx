@@ -13,6 +13,7 @@ import { useReducedMotion } from "@/components/site/Providers";
 import { AGENT_ICON } from "@/components/plan/room/AgentAvatars";
 import { RANGES, chapterAt, fadeFrames } from "./chapters";
 import { Phone } from "./Phone";
+import { AgentOrbit } from "../AgentOrbit";
 
 const ParticleCanvas = dynamic(() => import("./ParticleCanvas"), { ssr: false });
 
@@ -108,6 +109,7 @@ export function StoryScrub() {
               <Headline as="h1" lead={t("app.tagline.lead")} accent={t("app.tagline.accent")} />
             </div>
             <p className="mt-4 font-mono text-sm tracking-[0.12em] text-mist uppercase">{t("app.subline")}</p>
+            <p className="mt-5 hidden max-w-lg text-base text-ivory/85 sm:block sm:text-lg">{t("home.lede")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/plan" className="pill bg-workhorse text-ink shadow-[0_10px_30px_-10px_rgba(242,163,58,0.7)]">
                 {t("home.cta.plan")} <ArrowRight aria-hidden className="size-4" />
@@ -116,6 +118,11 @@ export function StoryScrub() {
                 {t("home.cta.how")}
               </Link>
               <TourButton />
+            </div>
+          </div>
+          <div className={`${BOX} hidden items-center justify-center min-[900px]:flex`}>
+            <div className="w-full max-w-[26rem]">
+              <AgentOrbit label={t("home.illustration")} names={[t("agent.mastermind"), t("agent.workhorse"), t("agent.devils_advocate")]} />
             </div>
           </div>
         </Layer>
