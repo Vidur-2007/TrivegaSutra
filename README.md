@@ -16,7 +16,7 @@
 ![Models](https://img.shields.io/badge/Models-Gemini_%2B_Groq-6E7BFF)
 ![Engine](https://img.shields.io/badge/Engine-LP_solver_%C2%B7_critical_path-F2A33A)
 ![Analytics](https://img.shields.io/badge/Analytics-Monte_Carlo_%C2%B7_sensitivity-B07CF2)
-![Tests](https://img.shields.io/badge/Tests-265_passing-2FB67C)
+![Tests](https://img.shields.io/badge/Tests-275_passing-2FB67C)
 ![Languages](https://img.shields.io/badge/Languages-English_%C2%B7_Hindi_%C2%B7_Telugu-2FB67C)
 ![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.2_AA_target-E5484D)
 ![Hosting](https://img.shields.io/badge/Hosting-Vercel-000000?logo=vercel&logoColor=white)
@@ -41,7 +41,8 @@ Workhorse fixes it and Devil's Advocate checks again, for up to three rounds. Wh
 Around the agents there are two pages that need no AI at all:
 
 - an **instant what-if simulator** that answers as you drag a slider;
-- an **Insights** dashboard with Monte Carlo budget risk, sensitivity, workload and critical-path analysis.
+- an **Insights** dashboard with Monte Carlo budget risk, sensitivity, workload and critical-path analysis;
+- a **live event recovery** page for the event day: report "catering is 45 minutes late", see what it knocks on, compare validated recovery options, approve one, and tell the people affected.
 
 The whole app works in English, हिन्दी and తెలుగు.
 
@@ -86,7 +87,7 @@ The whole app works in English, हिन्दी and తెలుగు.
 | 4 | **Devil's Advocate checks for mistakes and risks** | 24 rule checks in code, an LLM review on a different model family, a real weather check, and a health score | Agent Room | `lib/engine/checks.ts`, `lib/agents/graph.ts` → `devils_advocate` |
 | 5 | **Sends work back to be fixed** | Blocker and major objections go back to Workhorse with evidence; only the failing steps rerun; at most 3 rounds. Each fix is linked to the objection it resolves | Agent Room (red cards turn green) | conditional edge in `lib/agents/graph.ts` |
 | 6 | **Schedule, budget split and checklist** | Plan tabs: Schedule, Budget, Checklist, plus Risks, Quantities, Accessibility and Changes | `/plan` | `components/plan` |
-| 7 | **Practical, checked, ready to use** | A tickable checklist saved in the browser; PDF, CSV and calendar `.ics` exports; what-if replanning; the instant simulator; the Insights dashboard | `/plan`, `/simulator`, `/insights` | `lib/engine/export.ts`, `lib/analytics` |
+| 7 | **Practical, checked, ready to use** | A tickable checklist saved in the browser; PDF, CSV and calendar `.ics` exports; what-if replanning; the instant simulator; the Insights dashboard; live recovery on the event day | `/plan`, `/simulator`, `/insights`, `/live` | `lib/engine/export.ts`, `lib/analytics`, `lib/recovery` |
 | 8 | **Built and deployed** | One Next.js app on one Vercel project | [trivega-sutra.vercel.app](https://trivega-sutra.vercel.app/) | — |
 
 ### Event constraints we built to
@@ -107,7 +108,7 @@ The whole app works in English, हिन्दी and తెలుగు.
 | **LinkedIn post** | ✅ [Posted](https://www.linkedin.com/posts/vidur-bandaru_promptwars-syntaxsquad-hack2skill-ugcPost-7536301533492084736-p97H/) |
 | **Prompts and process** | ✅ [specs/](specs/), [prompts/](prompts/), [docs/PROMPT_LOG.md](docs/PROMPT_LOG.md), agent prompts in [lib/agents/prompts/](lib/agents/prompts/) with a [CHANGELOG](lib/agents/prompts/CHANGELOG.md) |
 | **Free tiers only** | ✅ ₹0 to run: Gemini and Groq free keys, Open-Meteo, Vercel Hobby |
-| **Tested** | ✅ 265 automated tests in 30 files, plus a golden-set evaluation of the agents with real models ([results](#6-measured-results)) |
+| **Tested** | ✅ 275 automated tests in 33 files, plus a golden-set evaluation of the agents with real models ([results](#6-measured-results)) |
 
 ### Real-world uses
 
@@ -117,6 +118,7 @@ The whole app works in English, हिन्दी and తెలుగు.
 | **Workshop and conference organisers** | Get a timed agenda with breaks, setup and teardown, catering sized to the guest count, and a task list with due dates worked back from the event day |
 | **Families planning a birthday or a wedding function** | Describe the event in Hindi or Telugu by voice, and get the plan in the same language |
 | **Anyone with a fixed budget** | See in the simulator whether a guest count fits before planning; the app says "infeasible" and offers options instead of inventing a plan that cannot work |
+| **The organising team on the day** | When the caterer is late or a speaker cancels, see which programme items, tasks and people are affected, pick a recovery that passes every check, and send each owner their new times |
 | **Treasurers and faculty advisors** | Read the Insights page: the chance the event goes over budget, which category drives the uncertainty, and how concentrated the spending is |
 | **Organisers of inclusive events** | State wheelchair users, hearing or visual support and a quiet room; the plan adds seats, tasks and budget lines, and four rule checks fail if a need is missed |
 
@@ -130,7 +132,7 @@ The whole app works in English, हिन्दी and తెలుగు.
 |---|---|---|
 | **0** | Foundation and documentation | scaffold, `package.json`, configs, `lib/contracts`, `scripts/`, `README.md`, `docs/` |
 | **A** | Experience (web) | `app/layout.tsx`, `app/globals.css`, `app/(site)/**`, `components/**`, `lib/i18n/**`, `lib/client/**`, `lib/a11y/**`, `public/**` |
-| **B** | Platform (API, engine, tools, simulator, analytics) | `app/api/**`, `lib/engine/**`, `lib/tools/**`, and later `app/(site)/simulator/**`, `components/simulator/**`, `app/(site)/insights/**`, `components/insights/**`, `lib/analytics/**` |
+| **B** | Platform (API, engine, tools, simulator, analytics) | `app/api/**`, `lib/engine/**`, `lib/tools/**`, and later `app/(site)/simulator/**`, `components/simulator/**`, `app/(site)/insights/**`, `components/insights/**`, `lib/analytics/**`, `app/(site)/live/**`, `components/live/**`, `lib/recovery/**` |
 | **C** | Intelligence (agents) | `lib/agents/**`, `lib/llm/**`, `lib/knowledge/**` |
 
 Each session built against one shared contract (`lib/contracts`) with working stubs and a recorded fixture run, so nobody waited on anybody. See [How it was built](#14-how-it-was-built).
@@ -319,6 +321,28 @@ No model calls. It reads the latest plan, run events and metrics from the run yo
 </details>
 
 <details open>
+<summary><b>Live event impact and recovery (Extra, session B, <code>/live</code>)</b></summary>
+
+_"When one thing goes wrong, the entire plan adapts."_ No model calls: the recovery engine (`lib/recovery`) runs in the browser on the plan you just made, or on a clearly labelled **Sample** plan.
+
+- **Event live mode:** the day's programme with the time now and a status for every item: planned, in progress, done, delayed, blocked or cancelled. Items already done or in progress are never moved.
+- **Report an incident:** pick the item, choose "delayed" (with the minutes) or "cancelled", and add a note ("Catering van stuck in traffic").
+- **Mastermind · impact analysis** traces the incident through the plan and draws it as an impact graph (Incident → Programme → Tasks → People):
+  - items later in the same space that must move, and by how many minutes;
+  - owners now needed in two places at once;
+  - programme items a delayed meal now clashes with ("guests must choose");
+  - event-day tasks for the same owner or vendor, and the tasks that depend on them in the task graph;
+  - whether the day will run past the planned close.
+- **Workhorse · recovery options**, each re-timed by the engine's scheduler:
+  - **Delay:** shift the item and cascade only as far as needed; shorten it (or, for a meal, serve in batches) to hold the afternoon; or bring in a backup vendor, paid from contingency at the playbook minimum per guest (a planning estimate).
+  - **Cancellation:** close the gap and pull later items forward; keep the slot as free time; or bring in a backup.
+- **Devil's Advocate · validation:** every option goes through the same 24 rule checks, plus hard limits (a backup must fit the contingency; the day may not run an hour past close). New blocker or hard limit → rejected; new major → passes with caveats. A comparison table shows extra cost, how much later the day ends, items moved, guest clash, health before → after and the verdict, and recommends the best passing option.
+- **Approve:** the plan becomes a new version, with a list of what changed, and a ready-to-send message for each affected owner role (copy, or share on WhatsApp).
+- Example on the sample fest: lunch 45 minutes late at 12:30 → "Serve Lunch in batches over 30 min" is recommended (no cost, nothing else moves, 30 min of overlap with the stage instead of 90); a backup caterer would cost ₹60,000 from a ₹10,000 contingency and is rejected.
+
+</details>
+
+<details open>
 <summary><b>Platform and API (session B)</b></summary>
 
 | Route | What it does | Limits |
@@ -329,6 +353,7 @@ No model calls. It reads the latest plan, run events and metrics from the run yo
 | `POST /api/parse` | Free text (EN/HI/TE) → a partial event form and the missing fields | 8 KB body; 20 per minute per IP, shared with translate and check |
 | `POST /api/translate` | Translates a finished plan's text fields into Hindi or Telugu (cached per language) | 20 per minute per IP |
 | `POST /api/check` | Re-runs the 24 rule checks and the health score on an edited plan, with no model calls | 512 KB body; 20 per minute per IP |
+| `POST /api/recover` | Event-day incident (delay or cancellation) → impact and validated recovery options, with no model calls | 512 KB body; 20 per minute per IP |
 
 - **Streaming:** every streamed line has a sequence number and a timestamp. A heartbeat is sent after 10 s of silence. A run ends in route-owned `run.completed` or `run.failed`, and the run stops if the browser disconnects.
 - **Errors:** every error uses one envelope: `{ error: { code, message } }`, with a safe message and never a raw provider error.
@@ -578,6 +603,21 @@ suggestSavings              = up to 5, largest first:
                               contingency above max(8 %, playbook share) → save down to it
 ```
 
+### Live recovery (`lib/recovery`)
+
+```text
+impact          same-space followers: new start = max(start, previous end + buffer)   (cascade stops at the first that fits)
+                owner clash: the owner's other items that overlap the moved item
+                guest clash: programme items in other spaces that a delayed meal or break now overlaps
+                tasks: event-day tasks with the same owner or vendor category, then their dependents (graph walk)
+options         shift  = item pinned at +delay, rest re-timed by placeSchedule (no new breaks inserted)
+                compress = start late, keep max(half the slot, slot − delay)
+                backup = playbook min per guest × guests (× share of the day for non-meal items), from contingency
+                cancel  → close the gap (followers move up to slot + buffer earlier) or keep as free time
+validation      runChecks before and after; new blocker or hard limit → rejected; new major → caveats
+recommendation  passing option with the lowest: new issues, extra cost, end delay × 50, guest clash × 20, items moved × 10
+```
+
 ### Insights analytics (`lib/analytics`)
 
 ```text
@@ -687,18 +727,19 @@ Typical latencies:
 
 ### Tests
 
-**265 tests in 30 files, all passing** (`npm run test`, Vitest; models mocked, no network):
+**275 tests in 33 files, all passing** (`npm run test`, Vitest; models mocked, no network):
 
 | Area | Tests | Covers |
 |---|---:|---|
 | `lib/engine` | 104 | Every rule check with a failing and a passing case; LP allocation sums exactly and respects bounds; infeasible options; scheduler keeps fixed items fixed and removes overlaps; due dates, cycles, clamping; diff; CSV and `.ics` (BOM, formula guard, 75-octet folding); simulator; performance |
 | `lib/agents` | 55 | The graph routes back to Workhorse on a failed review and stops at round 3; guard; replan; translator keeps every number and ID; replay |
-| `app/api` | 23 | Every route: validation, body caps, the error envelope, rate limits, NDJSON streaming, heartbeat, abort, replay mode, `/api/check` health score |
+| `app/api` | 25 | Every route: validation, body caps, the error envelope, rate limits, NDJSON streaming, heartbeat, abort, replay mode, `/api/check` health score, `/api/recover` options |
 | `lib/client` | 20 | NDJSON stream reader, run store, event form |
 | `lib/knowledge` | 11 | Playbook schema, retrieval, reciprocal rank fusion |
 | `lib/llm` | 10 | Structured output with retry, fallback, cooldown, cache |
-| `components` | 13 | Plan tabs, landing, Insights render (empty state → Sample) |
+| `components` | 14 | Plan tabs, landing, Insights render (empty state → Sample), live recovery flow (sample → incident → approve) |
 | `lib/contracts` | 8 | Schemas and fixtures |
+| `lib/recovery` | 6 | Lunch delay → shift, compress and backup; owner and space cascade; a backup above contingency is rejected; cancellation options; nothing that already happened moves; applying gives a new version, diff and notices |
 | `lib/analytics` | 7 | PRNG reproducibility, triangular sampling, Monte Carlo ordering and bins, sensitivity, plan and run statistics |
 | `lib/tools` | 7 | Weather thresholds, forecast range, cache, never throws |
 | `lib/i18n`, `lib/a11y` | 7 | Identical keys in English, Hindi and Telugu; accessibility settings |
@@ -716,13 +757,13 @@ Typical latencies:
 flowchart LR
     subgraph Browser["Browser (Chrome, Edge, phone)"]
         UI["Next.js pages<br/>landing · /plan · /how-it-works"]
-        SIM["/simulator · /insights<br/>lib/engine + lib/analytics<br/>run in the browser, no AI"]
+        SIM["/simulator · /insights · /live<br/>lib/engine + lib/analytics + lib/recovery<br/>run in the browser, no AI"]
         LS[("localStorage<br/>checklist ticks<br/>language · a11y settings")]
         WSA["Web Speech API<br/>voice in · read aloud"]
     end
 
     subgraph Vercel["One Vercel project · Node runtime"]
-        API["Route handlers<br/>/api/plan · /api/replan (NDJSON)<br/>/api/parse · /api/translate<br/>/api/check · /api/health"]
+        API["Route handlers<br/>/api/plan · /api/replan (NDJSON)<br/>/api/parse · /api/translate<br/>/api/check · /api/recover · /api/health"]
         G["LangGraph.js graph<br/>guard → Mastermind → Workhorse<br/>→ Devil's Advocate → finalize → translator"]
         E["Rules engine (pure TS)<br/>checks · quantities · LP budget<br/>scheduler · due dates · diff · export"]
         K[("Knowledge<br/>7 playbooks · 12 guides<br/>MiniSearch + embeddings JSON")]
@@ -812,6 +853,7 @@ A heartbeat line ("Still working…") is sent after 10 seconds of silence so the
 | **Plan** | [/plan](https://trivega-sutra.vercel.app/plan) | The event form, the Agent Room as the agents work, then the seven plan tabs, exports and what-if |
 | **How it works** | [/how-it-works](https://trivega-sutra.vercel.app/how-it-works) | The pipeline, the rule checks, the models and the data sources |
 | **What-if simulator** | [/simulator](https://trivega-sutra.vercel.app/simulator) | Sliders and instant results: fits or short by, minimum budget, budget curve, quantities, savings |
+| **Live recovery** | [/live](https://trivega-sutra.vercel.app/live) | Event live mode, incident report, impact graph, validated recovery options, approval and messages for each owner. Press "Try with sample plan" if you have not run a plan in this tab |
 | **Insights** | [/insights](https://trivega-sutra.vercel.app/insights) | Monte Carlo budget risk, sensitivity, concentration, workload, critical path, risks, agent analytics. Press "View with sample plan" if you have not run a plan in this tab |
 
 On a phone, `/plan` has a bottom tab bar: Input · Agents · Plan.
@@ -857,7 +899,7 @@ npm run build        # production build
 npm run start        # serve the production build
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
-npm run test         # Vitest: 265 tests, no network, models mocked
+npm run test         # Vitest: 275 tests, no network, models mocked
 scripts/smoke.sh     # starts the app, posts the sample event to /api/plan, expects run.completed
 ```
 
@@ -920,8 +962,9 @@ The objections you see depend on the model's actual first draft. If a draft is c
 4. Press "Why?" on any budget line.
 5. Mark "A vendor cancels" for catering in the what-if panel and read the diff.
 6. Open [/simulator](https://trivega-sutra.vercel.app/simulator), drag guests from 500 to 1,500 and watch "Fits" turn into "Short by ₹…", the minimum budget climb the curve, and the quantities follow.
-7. After a plan, open [/insights](https://trivega-sutra.vercel.app/insights) in the same tab and read the overspend probability and the tornado chart.
-8. Open the accessibility panel and turn on simple view, high contrast and the easy-read font.
+7. Open [/live](https://trivega-sutra.vercel.app/live), press "Try with sample plan", report "Lunch delayed 45 min" at 12:30, compare the three options, approve the recommended one and read the message for the Hospitality lead.
+8. After a plan, open [/insights](https://trivega-sutra.vercel.app/insights) in the same tab and read the overspend probability and the tornado chart.
+9. Open the accessibility panel and turn on simple view, high contrast and the easy-read font.
 
 ---
 
@@ -986,7 +1029,7 @@ The plans account for disability too:
 | The full interface, landing story, languages and accessibility panel | Live planning by the three agents (Gemini or Groq key) |
 | Replay of a recorded real run, labelled Replay | Free-text and voice parsing; translation of a new plan |
 | Rule checks, quantities, budget optimiser, scheduler, due dates (pure code) | Weather risk (Open-Meteo) |
-| The what-if simulator and the Insights dashboard (pure code, in the browser) | Embedding-based retrieval (keyword search still works) |
+| The what-if simulator, the Insights dashboard and live recovery (pure code, in the browser) | Embedding-based retrieval (keyword search still works) |
 | Checklist ticks, CSV, `.ics` and PDF export | |
 
 ---
@@ -1028,6 +1071,7 @@ How the parallel work stayed safe:
 | 11:00–12:00 | Phase 2 | The rest of P0, then P1 |
 | 11:30–11:55 | Extra | Session B: the instant what-if simulator and `/api/check` |
 | 11:45–12:10 | Extra | Session B: the Insights dashboard and `lib/analytics` |
+| after 12:15 | Extra | Session B: live event impact and recovery (`lib/recovery`, `/api/recover`, `/live`), from a review of the deployed site |
 | 12:00 | — | Feature freeze |
 | 12:00–12:30 | Phase 3a | Fixes, polish, accessibility and language pass, tests, evaluation |
 | 12:30–12:45 | Phase 3b | README, final deploy, LinkedIn post |
@@ -1166,19 +1210,21 @@ trivega-sutra/                               one branch: main
 ├── scripts/                                 check-branches · check-size · check-secrets · smoke
 ├── app/
 │   ├── layout.tsx, globals.css              fonts, tokens, shell
-│   ├── (site)/                              landing story · /plan · /how-it-works · /simulator · /insights
-│   └── api/                                 health · plan · replan · parse · translate · check
+│   ├── (site)/                              landing story · /plan · /how-it-works · /simulator · /insights · /live
+│   └── api/                                 health · plan · replan · parse · translate · check · recover
 ├── components/
 │   ├── plan/                                Agent Room, plan tabs, what-if, exports
 │   ├── home/, site/, a11y/                  landing story, header, accessibility panel
 │   ├── simulator/                           instant what-if simulator + en/hi/te strings
 │   ├── insights/                            Insights dashboard + en/hi/te strings
+│   ├── live/                                event live mode and recovery + en/hi/te strings
 │   └── ui/                                  shadcn/ui
 ├── lib/
 │   ├── contracts/                           zod schemas, types, fixtures (shared by all parts)
 │   ├── engine/                              checks, health, quantities, budget LP, schedule,
 │   │                                        due dates, diff, export, simulate (pure TS, tested)
 │   ├── analytics/                           seeded Monte Carlo, sensitivity, plan and run statistics
+│   ├── recovery/                            incident impact, recovery options, validation, apply
 │   ├── tools/                               Open-Meteo weather, fetch with timeout and retry
 │   ├── agents/
 │   │   ├── graph.ts                         the LangGraph state graph
@@ -1225,7 +1271,8 @@ trivega-sutra/                               one branch: main
 | **Generated documents** | Invitation text, a volunteer briefing and a permission letter drafted from the approved plan |
 | **Vendor quotes** | Replace planning estimates with real quotes the organiser enters, and re-optimise the budget around them |
 | **RSVP and check-in** | Let the guest count update itself from real responses and trigger a replan |
-| **Event-day mode** | A live run sheet that shows what is due now and who owns it |
+| **Live recovery with the agents** | Let Workhorse propose free-form recoveries and Devil's Advocate review them with the LLM layer too, alongside the engine's options (today the recovery runs in code only, so it works without AI quota) |
+| **Push notices** | Send each owner's message by SMS or push instead of copy and WhatsApp share |
 | **Shared plans** | Optional sign-in, so a committee can work on the same plan from several phones |
 
 ### Better planning
