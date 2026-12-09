@@ -49,7 +49,7 @@ export async function startPlanRun(input: EventInputDraft, opts: { onFallback?: 
   }
 }
 
-export type ReplanOutcome = { outcome: "ok" | "unavailable" | "error" | "aborted"; message?: string };
+export type ReplanOutcome = { outcome: "ok" | "unavailable" | "error" | "aborted"; code?: string; message?: string };
 
 /**
  * Re-runs the agents on an existing plan with one change (what-if or an infeasible-plan option).
@@ -72,15 +72,16 @@ export async function startReplanRun(plan: Plan, change: ReplanChange): Promise<
     restore();
     if (ctrl.signal.aborted || isAbort(err)) return { outcome: "aborted" };
     if (err instanceof ApiUnavailableError) return { outcome: "unavailable" };
-    return { outcome: "error", message: err instanceof ApiError ? err.message : "Network error" };
+    return err instanceof ApiError ? { outcome: "error", code: err.code, message: err.message } : { outcome: "error", code: "network", message: "Network error" };
   } finally {
     if (controller === ctrl) controller = null;
   }
   const end = useRunStore.getState();
   if (end.status === "completed" && end.plan) return { outcome: "ok" };
   const message = end.status === "running" ? "The connection closed before the plan finished." : end.error?.message;
+  const code = end.status === "running" ? "stream_ended" : end.error?.code;
   restore();
-  return { outcome: end.status === "cancelled" ? "aborted" : "error", message };
+  return { outcome: end.status === "cancelled" ? "aborted" : "error", code, message };
 }
 
 export function cancelRun() {

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { AnimatePresence } from "motion/react";
 import { History, Square } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { failureText } from "@/lib/i18n/failure";
 import { useRunStore, sortedObjections, type RunState } from "@/lib/client/runStore";
 import { cancelRun } from "@/lib/client/run";
 import { formatElapsed } from "@/lib/client/format";
@@ -144,7 +145,7 @@ export function AgentRoom({ onRetry }: { onRetry?: () => void } = {}) {
           {s.status === "cancelled" && <p className="text-sm text-mist">{t("room.cancelled")}</p>}
           {s.status === "failed" && s.error && (
             <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-devil bg-devil/10 px-4 py-3 text-sm text-ivory">
-              <p className="min-w-0 flex-1">{t("room.failed", { message: s.error.message })}</p>
+              <p className="min-w-0 flex-1">{t("room.failed", { message: failureText(t, s.error.code, s.error.message) })}</p>
               {s.error.recoverable && onRetry && (
                 <button type="button" onClick={onRetry} className="tap pill border border-ivory/40 px-4 text-sm font-semibold text-ivory hover:bg-white/10">
                   {t("room.retry")}

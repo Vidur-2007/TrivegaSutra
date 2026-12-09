@@ -32,3 +32,13 @@ describe("i18n dictionaries", () => {
     expect(translate("hi", "room.round", { n: 2 })).toBe("दौर 2 / 3");
   });
 });
+
+describe("failureText", () => {
+  it("translates known failure codes and keeps the server message otherwise", async () => {
+    const { failureText } = await import("./failure");
+    const { translate } = await import("./index");
+    const t = (k: Parameters<typeof translate>[1]) => translate("te", k);
+    expect(failureText(t, "llm_failed", "The AI models did not return a usable answer.")).toBe(translate("te", "error.llm_failed"));
+    expect(failureText(t, "some_new_code", "Server says no.")).toBe("Server says no.");
+  });
+});

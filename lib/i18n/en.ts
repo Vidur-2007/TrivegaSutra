@@ -435,6 +435,11 @@ export const en = {
   "checks.a11y.quiet": "A quiet room when requested",
   "checks.quantities.match": "Catering covers the food portions",
   "a11y.newTab": "(opens in a new tab)",
+  "error.llm_failed": "The AI models are busy or out of quota. Please try again in a moment.",
+  "error.run_failed": "The planners hit a problem and stopped. Please try again in a moment.",
+  "error.stream_ended": "The connection closed before the plan finished.",
+  "error.rate_limited": "Too many requests in a minute. Please wait and try again.",
+  "error.network": "Could not reach the server. Check your connection and try again.",
 } as const;
 
 export type DictKey = keyof typeof en;

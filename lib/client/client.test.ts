@@ -123,7 +123,7 @@ describe("startReplanRun", () => {
     ].map((e) => JSON.stringify(e) + "\n").join("");
     vi.stubGlobal("fetch", vi.fn(async () => new Response(lines, { status: 200, headers: { "content-type": "application/x-ndjson" } })));
     const r = await startReplanRun(plan, { kind: "guests", value: 650 });
-    expect(r).toEqual({ outcome: "error", message: "Models busy." });
+    expect(r).toEqual({ outcome: "error", code: "llm_failed", message: "Models busy." });
     expect(useRunStore.getState().plan).toBe(plan);
     expect(useRunStore.getState().status).toBe("completed");
     vi.unstubAllGlobals();
