@@ -58,3 +58,21 @@ export function engineMode(): "live" | "replay" {
   if (process.env.ENGINE_MODE === "replay") return "replay";
   return process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY ? "live" : "replay";
 }
+
+/** 429 with Retry-After, or null when the request may go ahead. */
+export function rateLimited(result: { ok: true } | { ok: false; retryAfterSec: number }, what: string): Response | null {
+  if (result.ok) return null;
+  return jsonError(429, "rate_limited", `Too many ${what} in a minute. Please wait and try again.`, undefined, {
+    "Retry-After": String(result.retryAfterSec),
+  });
+}
+
+/** Map an agent error to a safe JSON error (never the raw provider message). */
+export function agentError(err: unknown, label: string): Response {
+  console.error(`[${label}] failed:`, err);
+  const e = err as { code?: unknown; safeMessage?: unknown } | null;
+  if (e && typeof e.code === "string" && typeof e.safeMessage === "string" && /^[a-z_.]{2,40}$/.test(e.code)) {
+    return jsonError(422, e.code, e.safeMessage.slice(0, 300));
+  }
+  return jsonError(502, "agent_unavailable", "The language service is busy. Please try again in a moment.");
+}
