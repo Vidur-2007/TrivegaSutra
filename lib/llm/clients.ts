@@ -1,0 +1,56 @@
+/**
+ * Chat model clients (spec 03 §2). Server-only.
+ * `getModel` goes through a replaceable factory so tests can inject mocked models (no network).
+ */
+import "server-only";
+import type { BaseMessage } from "@langchain/core/messages";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { ChatGroq } from "@langchain/groq";
+import type { ZodType } from "zod";
+import { apiKey, modelId, type ModelRef } from "./env";
+
+export type StructuredResult = { raw: unknown; parsed: unknown };
+
+export interface StructuredRunnable {
+  invoke(messages: BaseMessage[], options?: { signal?: AbortSignal }): Promise<StructuredResult>;
+}
+
+/** The one capability `structured()` needs from a chat model. */
+export interface ChatModelLike {
+  withStructuredOutput(schema: ZodType, config: { name: string; includeRaw: true }): StructuredRunnable;
+}
+
+export type ModelFactory = (ref: ModelRef, model: string) => ChatModelLike;
+
+const defaultFactory: ModelFactory = (ref, model) => {
+  if (ref.provider === "gemini") {
+    // Retries are handled in structured() (429/5xx backoff), so the client does not retry.
+    return new ChatGoogleGenerativeAI({
+      model,
+      apiKey: apiKey("gemini"),
+      temperature: 0.3,
+      maxOutputTokens: 8192,
+      maxRetries: 0,
+    }) as unknown as ChatModelLike;
+  }
+  return new ChatGroq({
+    model,
+    apiKey: apiKey("groq"),
+    temperature: 0.3,
+    maxTokens: 8192,
+    maxRetries: 0,
+    timeout: ref.timeoutMs,
+  }) as unknown as ChatModelLike;
+};
+
+let factory: ModelFactory = defaultFactory;
+
+/** Tests only: replace the model factory; call with no argument to restore the real clients. */
+export function setModelFactory(f?: ModelFactory) {
+  factory = f ?? defaultFactory;
+}
+
+export function getModel(ref: ModelRef): { model: ChatModelLike; id: string } {
+  const id = modelId(ref.slot);
+  return { model: factory(ref, id), id };
+}

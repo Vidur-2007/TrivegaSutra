@@ -1,0 +1,280 @@
+/**
+ * structured(): every model call in the agents goes through here (spec 03 §2).
+ *  1. calls the role's primary model with `withStructuredOutput(schema, { includeRaw: true })`
+ *  2. validates with zod (+ optional semantic checks); on failure retries once on the same
+ *     model with the zod issues appended (repair retry)
+ *  3. on a second failure, a provider error or a timeout, falls back to the other provider
+ *  4. 429/5xx are retried with backoff 0.5 s, 2 s before giving up on a model
+ *  5. records model id, latency, tokens, fallbacks and cache hits in the run metrics
+ * Errors thrown to callers carry only a safe message (never provider text, never keys).
+ */
+import "server-only";
+import { AIMessage, HumanMessage, type BaseMessage } from "@langchain/core/messages";
+import type { ZodType } from "zod";
+import { hashKey, LruCache } from "./cache";
+import { getModel, type StructuredResult, type StructuredRunnable } from "./clients";
+import { isConfigured, modelId, ROUTES, type ModelRef, type Provider, type Role } from "./env";
+import type { RunMetricsCollector } from "./metrics";
+
+export type StructuredOptions<T> = {
+  /** schema / tool name; also labels the call in metrics */
+  name: string;
+  signal?: AbortSignal;
+  metrics?: RunMetricsCollector;
+  /** cache the result (parser and translator only) */
+  cache?: boolean;
+  /** semantic checks the JSON schema cannot express; any issue triggers the repair retry */
+  check?: (data: T) => string[];
+  /** told when the call moves to the fallback provider */
+  onFallback?: (info: { from: Provider; to: Provider; reason: "unconfigured" | "failed" }) => void;
+};
+
+export type StructuredOutcome<T> = { data: T; model: string; provider: Provider; fallback: boolean };
+
+/** Safe, user-presentable error (B's route forwards `code` + `safeMessage`). */
+export class LlmError extends Error {
+  readonly safeMessage: string;
+  constructor(
+    readonly code: string,
+    safeMessage: string,
+    readonly recoverable = true,
+    /** short technical detail for server logs: error class and HTTP status only */
+    readonly detail = "",
+  ) {
+    super(safeMessage);
+    this.name = "LlmError";
+    this.safeMessage = safeMessage;
+  }
+}
+
+export const BACKOFF_MS = [500, 2000] as const;
+const cache = new LruCache<StructuredOutcome<unknown>>(100, 20 * 60_000);
+
+/** Tests only. */
+export function clearStructuredCache() {
+  cache.clear();
+}
+
+export async function structured<T>(
+  role: Role,
+  schema: ZodType<T>,
+  messages: BaseMessage[],
+  opts: StructuredOptions<T>,
+): Promise<StructuredOutcome<T>> {
+  const route = ROUTES[role];
+  const candidates = route.filter(isConfigured);
+  if (candidates.length === 0) {
+    throw new LlmError("llm_unavailable", "No AI provider is configured on the server right now.", true, "no provider");
+  }
+
+  const key = opts.cache
+    ? hashKey(role, opts.name, ...candidates.map((c) => modelId(c.slot)), serializeMessages(messages))
+    : "";
+  if (opts.cache) {
+    const hit = cache.get(key);
+    if (hit) {
+      if (opts.metrics) opts.metrics.cacheHits += 1;
+      return hit as StructuredOutcome<T>;
+    }
+  }
+
+  let lastDetail = "";
+  for (const ref of candidates) {
+    const isFallback = ref !== route[0];
+    if (isFallback) {
+      if (opts.metrics) opts.metrics.fallbacks += 1;
+      opts.onFallback?.({
+        from: route[0].provider,
+        to: ref.provider,
+        reason: candidates[0] === ref ? "unconfigured" : "failed",
+      });
+    }
+    try {
+      const { data, model } = await attemptWithRepair(role, ref, schema, messages, opts);
+      const outcome: StructuredOutcome<T> = { data, model, provider: ref.provider, fallback: isFallback };
+      if (opts.cache) cache.set(key, outcome);
+      return outcome;
+    } catch (e) {
+      if (opts.signal?.aborted) throw e;
+      lastDetail = describeError(e);
+    }
+  }
+  throw new LlmError(
+    "llm_failed",
+    "The AI models did not return a usable answer. Please try again in a moment.",
+    true,
+    `${opts.name}: ${lastDetail}`,
+  );
+}
+
+async function attemptWithRepair<T>(
+  role: Role,
+  ref: ModelRef,
+  schema: ZodType<T>,
+  messages: BaseMessage[],
+  opts: StructuredOptions<T>,
+): Promise<{ data: T; model: string }> {
+  const { model, id } = getModel(ref);
+  const runnable = model.withStructuredOutput(schema, { name: opts.name, includeRaw: true });
+  let msgs = messages;
+  let issues: string[] = [];
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const t0 = Date.now();
+    let res: StructuredResult;
+    try {
+      res = await invokeWithRetry(runnable, msgs, ref.timeoutMs, opts.signal);
+    } catch (e) {
+      opts.metrics?.recordCall({ role, name: opts.name, model: id, ms: Date.now() - t0, ok: false, attempt });
+      throw e;
+    }
+    const v = validate(schema, res, opts.check);
+    opts.metrics?.recordCall({
+      role,
+      name: opts.name,
+      model: id,
+      ms: Date.now() - t0,
+      ok: v.ok,
+      attempt,
+      ...usageOf(res.raw),
+    });
+    if (v.ok) return { data: v.data, model: id };
+    issues = v.issues;
+    msgs = [...messages, new AIMessage(v.rawText.slice(0, 6000) || "(empty)"), new HumanMessage(repairPrompt(v.issues))];
+  }
+  throw new LlmError("llm_schema", "The AI answer did not match the expected format.", true, issues.join("; ").slice(0, 300));
+}
+
+export function repairPrompt(issues: string[]): string {
+  return [
+    "Your previous answer did not match the required JSON schema. Problems:",
+    ...issues.map((i) => `- ${i}`),
+    "Return the complete corrected JSON object only, following the schema exactly. Keep every id you used.",
+  ].join("\n");
+}
+
+async function invokeWithRetry(
+  runnable: StructuredRunnable,
+  msgs: BaseMessage[],
+  timeoutMs: number,
+  signal?: AbortSignal,
+): Promise<StructuredResult> {
+  for (let i = 0; ; i++) {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    try {
+      return await runnable.invoke(msgs, { signal: combined });
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      if (i < BACKOFF_MS.length && isRetryable(e)) {
+        await sleep(BACKOFF_MS[i], signal);
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
+type Validation<T> = { ok: true; data: T } | { ok: false; issues: string[]; rawText: string };
+
+function validate<T>(schema: ZodType<T>, res: StructuredResult, check?: (d: T) => string[]): Validation<T> {
+  let candidate: unknown = res?.parsed;
+  let rawText: string;
+  if (candidate === null || candidate === undefined) {
+    const ex = extractJson(res?.raw);
+    candidate = ex.value;
+    rawText = ex.text;
+  } else {
+    rawText = safeStringify(candidate);
+  }
+  if (candidate === undefined) return { ok: false, issues: ["No JSON object was returned."], rawText };
+  const r = schema.safeParse(candidate);
+  if (!r.success) {
+    const issues = r.error.issues.slice(0, 12).map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`);
+    return { ok: false, issues, rawText };
+  }
+  const extra = check?.(r.data) ?? [];
+  if (extra.length > 0) return { ok: false, issues: extra.slice(0, 12), rawText };
+  return { ok: true, data: r.data };
+}
+
+/** Pull a JSON object out of a raw AIMessage: tool-call args first, then the text content. */
+export function extractJson(raw: unknown): { value: unknown; text: string } {
+  const msg = raw as { tool_calls?: { args?: unknown }[]; content?: unknown } | null | undefined;
+  const args = msg?.tool_calls?.[0]?.args;
+  if (args && typeof args === "object") return { value: args, text: safeStringify(args) };
+  const text = contentText(msg?.content);
+  const s = text.replace(/^\s*```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    try {
+      return { value: JSON.parse(s.slice(start, end + 1)), text };
+    } catch {
+      /* fall through */
+    }
+  }
+  return { value: undefined, text };
+}
+
+function contentText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((p) => (typeof p === "string" ? p : typeof p?.text === "string" ? p.text : ""))
+      .join("");
+  }
+  return "";
+}
+
+function usageOf(raw: unknown): { inputTokens?: number; outputTokens?: number } {
+  const u = (raw as { usage_metadata?: { input_tokens?: number; output_tokens?: number } } | null)?.usage_metadata;
+  return u ? { inputTokens: u.input_tokens, outputTokens: u.output_tokens } : {};
+}
+
+function statusOf(e: unknown): number | undefined {
+  const x = e as { status?: unknown; response?: { status?: unknown }; message?: unknown } | null;
+  if (typeof x?.status === "number") return x.status;
+  if (typeof x?.response?.status === "number") return x.response.status;
+  const m = typeof x?.message === "string" ? x.message.match(/\b(429|500|502|503|504)\b/) : null;
+  return m ? Number(m[1]) : undefined;
+}
+
+export function isRetryable(e: unknown): boolean {
+  const s = statusOf(e);
+  return s === 429 || (s !== undefined && s >= 500 && s < 600);
+}
+
+/** Error class and HTTP status only: provider messages can echo request details. */
+function describeError(e: unknown): string {
+  if (e instanceof LlmError) return `${e.code} ${e.detail}`.trim();
+  const name = (e as { name?: unknown } | null)?.name;
+  const status = statusOf(e);
+  return `${typeof name === "string" ? name : "Error"}${status ? ` ${status}` : ""}`;
+}
+
+function serializeMessages(messages: BaseMessage[]): string {
+  return messages.map((m) => `${m.getType()}:${typeof m.content === "string" ? m.content : safeStringify(m.content)}`).join("\n");
+}
+
+function safeStringify(v: unknown): string {
+  try {
+    return JSON.stringify(v) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function sleep(ms: number, signal?: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason ?? new Error("aborted"));
+    const t = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(t);
+      reject(signal?.reason ?? new Error("aborted"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
