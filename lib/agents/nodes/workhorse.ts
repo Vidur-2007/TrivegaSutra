@@ -10,6 +10,7 @@ import type {
   BudgetLine,
   BudgetProposal,
   Change,
+  DueDatesResult,
   EventInput,
   MastermindBrief,
   Objection,
@@ -30,6 +31,7 @@ import { budgetFrom, clampInt, HHMM, inr, omit, toMin, uniqueIds } from "../util
 
 type Mode = "draft" | "revision";
 type Fixes = { objectionId: string; what: string }[];
+const STEP_ORDER: readonly StepKind[] = ["schedule", "budget", "checklist", "risks"];
 
 // ───────────────────────────── shared input ─────────────────────────────
 
@@ -58,7 +60,7 @@ function messages(prompt: Parameters<typeof renderPrompt>[0], mode: Mode, payloa
 
 // ───────────────────────────── schedule ─────────────────────────────
 
-export function scheduleIssues(input: EventInput) {
+export function scheduleIssues(input: EventInput): (d: ScheduleOut) => string[] {
   return (d: ScheduleOut): string[] => {
     const issues: string[] = [];
     if (d.items.length === 0) issues.push("items: the schedule is empty");
@@ -207,7 +209,7 @@ async function reviseBudget(ctx: AgentCtx, s: GraphState, objections: Objection[
  * be due on the event day itself. Passing them as 1 day long puts prep work on the day before at
  * the latest; their own durations and the event date are restored afterwards.
  */
-export function dueDates(input: EventInput, tasks: Task[]) {
+export function dueDates(input: EventInput, tasks: Task[]): DueDatesResult {
   const r = computeDueDates(
     input,
     tasks.map((t) => (t.eventDay ? { ...t, durationDays: Math.max(1, t.durationDays) } : t)),
@@ -280,30 +282,29 @@ function redateChecklist(ctx: AgentCtx, s: GraphState) {
     () => dueDates(s.input, tasks),
     (r) => `Due dates set for ${r.tasks.length} tasks; critical path ${r.criticalPath.length} tasks`,
   );
-  return { tasks: due.tasks, criticalPath: due.criticalPath, fixes: [] as Fixes, message: `Moved every due date to fit the new event date ${s.input.date}.` };
+  const fixes: Fixes = [];
+  return { tasks: due.tasks, criticalPath: due.criticalPath, fixes, message: `Moved every due date to fit the new event date ${s.input.date}.` };
 }
 
 // ───────────────────────────── fixes → changes ─────────────────────────────
 
-type Item = { id: string };
+type Item = ScheduleItem | BudgetLine | Task | Risk;
 const sectionItems = (d: Draft, step: StepKind): Item[] =>
   step === "schedule" ? d.schedule : step === "budget" ? (d.budget?.lines ?? []) : step === "checklist" ? d.checklist : d.risks;
 
-function describe(step: StepKind, it: Item | undefined): string | null {
+/** One-line text of a draft item for a change record: times for slots, amounts for lines, durations for tasks. */
+function describe(it: Item | undefined): string | null {
   if (!it) return null;
-  if (step === "schedule") {
-    const s = it as ScheduleItem;
-    return `${s.title} ${s.start}–${s.end} (${s.space})`;
-  }
-  if (step === "budget") {
-    const l = it as BudgetLine;
-    return `${l.category} ${inr(l.amount)}`;
-  }
-  if (step === "checklist") {
-    const t = it as Task;
-    return `${t.title} (${t.durationDays} d${t.dueDate ? `, due ${t.dueDate}` : ""})`;
-  }
-  return (it as Risk).title;
+  if ("start" in it) return `${it.title} ${it.start}–${it.end} (${it.space})`;
+  if ("amount" in it) return `${it.category} ${inr(it.amount)}`;
+  if ("durationDays" in it) return `${it.title} (${it.durationDays} d${it.dueDate ? `, due ${it.dueDate}` : ""})`;
+  return it.title;
+}
+
+/** Names of the fields whose values differ between two versions of an item. */
+function changedFields(before: Item | undefined, after: Item | undefined): string[] {
+  const value = (x: Item | undefined, k: string): unknown => (x ? Reflect.get(x, k) : undefined);
+  return Object.keys({ ...before, ...after }).filter((k) => JSON.stringify(value(before, k)) !== JSON.stringify(value(after, k)));
 }
 
 /**
@@ -324,12 +325,10 @@ export function changeFor(
   const a = new Map(sectionItems(after, o.step).map((x) => [x.id, x]));
   const differs = (id: string) => JSON.stringify(b.get(id)) !== JSON.stringify(a.get(id));
   const mk = (id: string): Change => {
-    const was = describe(o.step, b.get(id));
-    let now = describe(o.step, a.get(id));
+    const was = describe(b.get(id));
+    let now = describe(a.get(id));
     if (was !== null && was === now) {
-      const bi = b.get(id) as Record<string, unknown>;
-      const ai = a.get(id) as Record<string, unknown>;
-      const fields = Object.keys({ ...bi, ...ai }).filter((k) => JSON.stringify(bi[k]) !== JSON.stringify(ai[k]));
+      const fields = changedFields(b.get(id), a.get(id));
       now = `${now} — changed ${fields.join(", ")}`;
     }
     return { path: `${o.step}.${id}`, before: was, after: now, reason, objectionId: o.id };
@@ -391,7 +390,7 @@ export function droppedCategories(before: Draft, after: Draft["budget"]): string
 async function reviseFailing(ctx: AgentCtx, s: GraphState, objections: Objection[]): Promise<GraphUpdate> {
   const version = s.version + 1;
   const forStep = (k: StepKind) => objections.filter((o) => o.step === k);
-  const steps = (["schedule", "budget", "checklist", "risks"] as StepKind[]).filter((k) => forStep(k).length > 0);
+  const steps = STEP_ORDER.filter((k) => forStep(k).length > 0);
   const real = objections.filter((o) => !isChangeItem(o)).length;
   started(
     ctx,
@@ -402,7 +401,7 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState, objections: Objection
   const next: Draft = { ...s.draft };
   const modelFixes: Fixes = [];
   const modelChanged = new Set<string>();
-  const noteEdits = (before: Item[], after: Item[], strip: (x: Item) => unknown = (x) => x) => {
+  const noteEdits = <T extends Item>(before: T[], after: T[], strip: (x: T) => unknown = (x) => x): void => {
     const prev = new Map(before.map((x) => [x.id, JSON.stringify(strip(x))]));
     for (const x of after) if (prev.get(x.id) !== JSON.stringify(strip(x))) modelChanged.add(x.id);
   };
@@ -474,8 +473,7 @@ async function reviseFailing(ctx: AgentCtx, s: GraphState, objections: Objection
     say(ctx, "workhorse", bud.message);
   }
   if (chk) {
-    const withoutDue = (x: Item) => ({ ...(x as Task), dueDate: undefined });
-    noteEdits(s.draft.checklist, chk.tasks, withoutDue);
+    noteEdits(s.draft.checklist, chk.tasks, (t) => omit(t, "dueDate"));
     next.checklist = chk.tasks;
     criticalPath = chk.criticalPath;
     modelFixes.push(...chk.fixes);

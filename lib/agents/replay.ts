@@ -4,15 +4,41 @@
  * real rhythm, capped at 1.5 s. The Step-0 fixture is the last resort if a recording does not
  * validate. Used only when no provider works or for the demo replay; never mixed into a live run.
  */
-import { makeFixtureRun, PlanSchema, type EmittedEvent, type Plan, type RunContext } from "@/lib/contracts";
+import { z } from "zod";
+import { makeFixtureRun, PlanSchema, StreamEventSchema, type EmittedEvent, type Plan, type RunContext, type StreamEvent } from "@/lib/contracts";
 import hero from "./recordings/hero.json";
 import workshop from "./recordings/workshop.json";
 import { omit } from "./util";
 
 export type Recording = { name: string; recordedAt: string; events: { t: number; event: EmittedEvent }[]; plan: unknown };
+
+const RecordingFileSchema = z.object({
+  name: z.string(),
+  recordedAt: z.string(),
+  events: z.array(z.object({ t: z.number(), event: z.unknown() })),
+  plan: z.unknown(),
+});
+
+/** Drops the route-owned `seq` and `ts` from a validated event. */
+function toEmitted(e: StreamEvent): EmittedEvent {
+  // omit() on a union is not distributive in TypeScript; the event was validated just before
+  return omit(e, "seq", "ts") as EmittedEvent;
+}
+
+/** Validates a recording file; events that do not parse as StreamEvents are dropped. */
+export function parseRecording(raw: unknown): Recording {
+  const file = RecordingFileSchema.safeParse(raw);
+  if (!file.success) return { name: "invalid", recordedAt: "", events: [], plan: null };
+  const events = file.data.events.flatMap(({ t, event }) => {
+    const parsed = StreamEventSchema.safeParse(Object.assign({}, event, { seq: 0, ts: 0 }));
+    return parsed.success ? [{ t, event: toEmitted(parsed.data) }] : [];
+  });
+  return { name: file.data.name, recordedAt: file.data.recordedAt, events, plan: file.data.plan };
+}
+
 export const RECORDINGS: Record<"hero" | "workshop", Recording> = {
-  hero: hero as unknown as Recording,
-  workshop: workshop as unknown as Recording,
+  hero: parseRecording(hero),
+  workshop: parseRecording(workshop),
 };
 export const MAX_GAP_MS = 1500;
 
@@ -58,7 +84,7 @@ export async function replayFixture(ctx: RunContext, mode: "plan" | "replan" | "
   for (const e of events) {
     if (e.type === "run.completed" || e.type === "run.failed") continue; // route-owned
     await sleep(150 + Math.floor(Math.random() * 351), ctx.signal);
-    ctx.emit(withMode(omit(e, "seq", "ts") as EmittedEvent, mode));
+    ctx.emit(withMode(toEmitted(e), mode));
   }
   return plan;
 }

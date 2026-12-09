@@ -24,18 +24,18 @@ export function ctxOf(config: LangGraphRunnableConfig | undefined): AgentCtx {
   return c as AgentCtx;
 }
 
-export function throwIfAborted(ctx: AgentCtx) {
+export function throwIfAborted(ctx: AgentCtx): void {
   if (ctx.signal.aborted) throw ctx.signal.reason ?? new Error("aborted");
 }
 
 /** One short user-facing line (no hidden reasoning). */
-export function say(ctx: AgentCtx, agent: Agent, text: string) {
+export function say(ctx: AgentCtx, agent: Agent, text: string): void {
   const t = text.replace(/\s+/g, " ").trim();
   if (!t) return;
   ctx.emit({ type: "agent.message", agent, data: { text: t.length > 180 ? `${t.slice(0, 177)}…` : t } });
 }
 
-export function started(ctx: AgentCtx, agent: Agent, task: string) {
+export function started(ctx: AgentCtx, agent: Agent, task: string): void {
   ctx.emit({ type: "agent.started", agent, data: { task } });
 }
 

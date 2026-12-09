@@ -51,7 +51,7 @@ export const BACKOFF_MS = [500, 2000] as const;
 const cache = new LruCache<StructuredOutcome<unknown>>(100, 20 * 60_000);
 
 /** Tests only. */
-export function clearStructuredCache() {
+export function clearStructuredCache(): void {
   cache.clear();
   cooldownUntil.clear();
 }
@@ -206,12 +206,17 @@ function validate<T>(schema: ZodType<T>, res: StructuredResult, check?: (d: T) =
   return { ok: true, data: r.data };
 }
 
+/** Reads one property of an unknown value without a cast; undefined when it is not an object. */
+function prop(x: unknown, key: string): unknown {
+  return typeof x === "object" && x !== null ? Reflect.get(x, key) : undefined;
+}
+
 /** Pull a JSON object out of a raw AIMessage: tool-call args first, then the text content. */
 export function extractJson(raw: unknown): { value: unknown; text: string } {
-  const msg = raw as { tool_calls?: { args?: unknown }[]; content?: unknown } | null | undefined;
-  const args = msg?.tool_calls?.[0]?.args;
+  const calls = prop(raw, "tool_calls");
+  const args = Array.isArray(calls) ? prop(calls[0], "args") : undefined;
   if (args && typeof args === "object") return { value: args, text: safeStringify(args) };
-  const text = contentText(msg?.content);
+  const text = contentText(prop(raw, "content"));
   const s = text.replace(/^\s*```(?:json)?\s*/i, "").replace(/```\s*$/, "");
   const start = s.indexOf("{");
   const end = s.lastIndexOf("}");
@@ -229,22 +234,29 @@ function contentText(content: unknown): string {
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
     return content
-      .map((p) => (typeof p === "string" ? p : typeof p?.text === "string" ? p.text : ""))
+      .map((p: unknown) => {
+        const t = typeof p === "string" ? p : prop(p, "text");
+        return typeof t === "string" ? t : "";
+      })
       .join("");
   }
   return "";
 }
 
 function usageOf(raw: unknown): { inputTokens?: number; outputTokens?: number } {
-  const u = (raw as { usage_metadata?: { input_tokens?: number; output_tokens?: number } } | null)?.usage_metadata;
-  return u ? { inputTokens: u.input_tokens, outputTokens: u.output_tokens } : {};
+  const u = prop(raw, "usage_metadata");
+  if (u === undefined) return {};
+  const n = (v: unknown) => (typeof v === "number" ? v : undefined);
+  return { inputTokens: n(prop(u, "input_tokens")), outputTokens: n(prop(u, "output_tokens")) };
 }
 
 function statusOf(e: unknown): number | undefined {
-  const x = e as { status?: unknown; response?: { status?: unknown }; message?: unknown } | null;
-  if (typeof x?.status === "number") return x.status;
-  if (typeof x?.response?.status === "number") return x.response.status;
-  const m = typeof x?.message === "string" ? x.message.match(/\b(429|500|502|503|504)\b/) : null;
+  const status = prop(e, "status");
+  if (typeof status === "number") return status;
+  const responseStatus = prop(prop(e, "response"), "status");
+  if (typeof responseStatus === "number") return responseStatus;
+  const message = prop(e, "message");
+  const m = typeof message === "string" ? message.match(/\b(429|500|502|503|504)\b/) : null;
   return m ? Number(m[1]) : undefined;
 }
 
@@ -260,7 +272,7 @@ export function isRetryable(e: unknown): boolean {
  * per-minute message also says "exceeded your current quota".
  */
 export function isQuotaExhausted(e: unknown): boolean {
-  const msg = String((e as { message?: unknown } | null)?.message ?? "");
+  const msg = String(prop(e, "message") ?? "");
   return statusOf(e) === 429 && /PerDay|per day/i.test(msg);
 }
 
@@ -278,17 +290,12 @@ function noteQuota(ref: ModelRef, e: unknown) {
   cooldownUntil.set(refKey(ref), Date.now() + (isQuotaExhausted(e) ? QUOTA_COOLDOWN_MS : RATE_COOLDOWN_MS));
 }
 
-/** Tests only. */
-export function clearCooldowns() {
-  cooldownUntil.clear();
-}
-
 /** Error class and HTTP status only: provider messages can echo request details. */
 function describeError(e: unknown): string {
   if (e instanceof LlmError) return `${e.code} ${e.detail}`.trim();
-  const name = (e as { name?: unknown } | null)?.name;
+  const name = prop(e, "name");
   const status = statusOf(e);
-  const msg = String((e as { message?: unknown } | null)?.message ?? "");
+  const msg = String(prop(e, "message") ?? "");
   // known provider error codes are identifiers, never request content
   const code = msg.match(/\b(json_validate_failed|tool_use_failed|rate_limit_exceeded|context_length_exceeded|model_decommissioned|TimeoutError|aborted due to timeout)\b/)?.[1];
   return `${typeof name === "string" ? name : "Error"}${status ? ` ${status}` : ""}${code ? ` ${code}` : ""}`;

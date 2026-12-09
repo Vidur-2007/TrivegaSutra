@@ -7,6 +7,7 @@
  */
 import MiniSearch from "minisearch";
 import { createHash } from "node:crypto";
+import { z } from "zod";
 import { PlaybookSchema, type EventType, type Playbook } from "@/lib/contracts";
 import { cosine, embedQuery } from "@/lib/llm/embed";
 import { GUIDE_FILES } from "./guides/bundle.generated";
@@ -126,17 +127,23 @@ export function retrieve(query: string, k = 4): RetrievalHit[] {
 export const RRF_K = 60;
 
 /** Content hash of a document; a stored vector counts only while its document is unchanged. */
-export const docHash = (d: KnowledgeDoc) =>
+export const docHash = (d: KnowledgeDoc): string =>
   createHash("sha256").update(`${d.title}\n${d.text}`.replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
 
-type StoredVector = { id: string; hash: string; vector: number[] };
+/** Shape of embeddings.json, written by scripts/embed.ts. */
+export const EmbeddingsFileSchema = z.object({
+  model: z.string(),
+  dims: z.number(),
+  docs: z.array(z.object({ id: z.string(), hash: z.string(), vector: z.array(z.number()) })),
+});
 let vectors: Map<string, number[]> | null = null;
 
 function storedVectors(): Map<string, number[]> {
   if (!vectors) {
     const { byId: docs } = getIndex();
     vectors = new Map();
-    for (const v of (embeddings as { docs: StoredVector[] }).docs ?? []) {
+    const file = EmbeddingsFileSchema.safeParse(embeddings);
+    for (const v of file.success ? file.data.docs : []) {
       const doc = docs.get(v.id);
       if (doc && docHash(doc) === v.hash) vectors.set(v.id, v.vector);
     }

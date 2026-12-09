@@ -53,7 +53,7 @@ export function renderTemplate(template: string, vars: Record<string, string | n
   return out;
 }
 
-export function renderPrompt(name: PromptName, vars: Record<string, string | number> = {}) {
+export function renderPrompt(name: PromptName, vars: Record<string, string | number> = {}): { text: string; version: number } {
   const p = loadPrompt(name);
   return { text: renderTemplate(p.body, vars), version: p.version };
 }

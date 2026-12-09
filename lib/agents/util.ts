@@ -1,25 +1,25 @@
 import type { Budget, EventInput, Objection, Severity } from "@/lib/contracts";
 
 export const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
-export const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+export const toMin = (t: string): number => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
 /** Today as YYYY-MM-DD in India Standard Time. */
 export function todayIST(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-export const inr = (n: number) =>
+export const inr = (n: number): string =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
 export function eventHours(input: EventInput): number {
   return Math.max(0, (toMin(input.endTime) - toMin(input.startTime)) / 60);
 }
 
-export const clampInt = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number.isFinite(n) ? n : lo)));
+export const clampInt = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, Math.round(Number.isFinite(n) ? n : lo)));
 
 const SEVERITY_RANK: Record<Severity, number> = { blocker: 0, major: 1, minor: 2 };
-export const bySeverity = (a: Objection, b: Objection) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity];
-export const isSentBack = (o: Objection) => o.status === "open" && (o.severity === "blocker" || o.severity === "major");
+export const bySeverity = (a: Objection, b: Objection): number => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity];
+export const isSentBack = (o: Objection): boolean => o.status === "open" && (o.severity === "blocker" || o.severity === "major");
 
 /** Sum computed in code, never by a model. */
 export function budgetFrom(lines: Budget["lines"], contingency: number, guests: number): Budget {
@@ -38,7 +38,7 @@ export function uniqueIds<T extends { id: string }>(items: T[], prefix: string):
   });
 }
 
-export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30) || "issue";
+export const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30) || "issue";
 
 /** A shallow copy of `obj` without `keys` (typed replacement for rest-destructuring unused fields). */
 export function omit<T extends object, K extends keyof T>(obj: T, ...keys: K[]): Omit<T, K> {

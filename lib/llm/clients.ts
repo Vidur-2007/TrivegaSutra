@@ -51,7 +51,7 @@ const defaultFactory: ModelFactory = (ref, model) => {
 let factory: ModelFactory = defaultFactory;
 
 /** Tests only: replace the model factory; call with no argument to restore the real clients. */
-export function setModelFactory(f?: ModelFactory) {
+export function setModelFactory(f?: ModelFactory): void {
   factory = f ?? defaultFactory;
 }
 

@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const normalizeText = (s: string) => s.replace(/\r\n/g, "\n");
+export const normalizeText = (s: string): string => s.replace(/\r\n/g, "\n");
 
 export function readBundledText(dir: string, name: string, bundle: Record<string, string>): string {
   try {

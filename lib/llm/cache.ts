@@ -39,4 +39,4 @@ export class LruCache<V> {
   }
 }
 
-export const hashKey = (...parts: string[]) => createHash("sha256").update(parts.join("\u0000")).digest("hex");
+export const hashKey = (...parts: string[]): string => createHash("sha256").update(parts.join("\u0000")).digest("hex");
