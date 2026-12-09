@@ -61,6 +61,19 @@ Verified with `curl -N`: events arrive one by one, 200–500 ms apart (Step-0 ag
 ## Route log (item 6, dev server on :3000)
 - 10:28: every /api/* response so far is 200, except one deliberate 400 from my own validation test and one client abort. No contract warnings. A live-mode /api/plan run streams 60 events to `run.completed` in 21 s — still C's fixture replay (`modelsUsed: fixture:*`) because `lib/agents/index.ts` has not switched to the real graph yet.
 
+## Extra task (11:30–11:55): instant what-if simulator — done
+- `lib/engine/simulate.ts` (exported from `@/lib/engine`, tests in `simulate.test.ts`):
+  - `simulate(input, playbook)` → `{ quantities, budget, feasible, shortfall, perGuest, minimumBudget }`. The budget is `allocateBudget` run with the playbook's categories and default priorities (3 when a category has none). `minimumBudget` is the smallest multiple of ₹100 that covers Σ playbook per-guest minimums × guests plus contingency.
+  - `budgetCurve(input, playbook, guestSteps)` → sorted, de-duplicated `{ guests, minimumBudget, typicalBudget }[]`.
+  - `suggestSavings(budget, input, playbook)` → up to 5 `{ id, category, amount, reason }`, largest first. It suggests a line above the playbook typical (saving down to typical) and a contingency above max(8 %, playbook share). Uses playbook numbers only (planning estimates).
+- `POST /api/check` with body `{ plan, input }` (a full `Plan` or a `PlanDraft`) → `{ checks, objections, healthScore }`. Uses the playbook for the event type when the plan has none. Same error envelope as the other routes; 512 KB cap; shares the 20 per minute light rate limit. Tests in `app/api/check/route.test.ts`.
+- `/simulator` (`app/(site)/simulator/page.tsx` and `components/simulator/`): the server loads the playbooks, then the browser computes everything with `lib/engine` (no model calls). It has its own en/hi/te strings in `components/simulator/strings.ts`, an aria-live summary sentence, a table behind each chart, status shown with an icon and text, and reduced motion is respected. Checked at 375 px.
+- Tests: 14 files, 134 tests pass across `lib/engine`, `lib/tools` and `app/api`.
+
+### Session A: two things to do
+1. Add a nav link to `/simulator` in the site header (label "What-if" / "क्या होगा अगर" / "ఒకవేళ").
+2. Read the `/plan` query parameters into the event form: `type` (EventType), `guests`, `budget` (whole ₹), `hours` (event length from a 09:00 start, so endTime = 09:00 + hours) and `venue` (indoor/outdoor/mixed). The simulator's "Plan this with the three agents" button links to `/plan?type=…&guests=…&budget=…&hours=…&venue=…`.
+
 ## Notes for session A (UI)
 - Import exports from `@/lib/engine/export` (not `@/lib/engine`) in client components, so the LP solver and graphology stay out of the browser bundle.
 - `/api/translate` returns `{ translations, mode }` where `translations` is the full per-language map; read `translations[lang][key]`.
