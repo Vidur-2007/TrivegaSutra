@@ -104,7 +104,8 @@ describe("structured()", () => {
   });
 
   it("retries a 429 with backoff before succeeding", async () => {
-    const rateLimited = Object.assign(new Error("Too Many Requests"), { status: 429 });
+    // LangChain names every 429 like this; without a per-day quota id it is a per-minute limit
+    const rateLimited = Object.assign(new Error("You exceeded your current quota"), { status: 429, name: "RateLimitQuotaExhaustedError" });
     mockProviders({ groq: [rateLimited, ok({ title: "A", count: 1 })], gemini: [] });
     const metrics = new RunMetricsCollector();
     const out = await structured("workhorse", Schema, msgs, { name: "T", metrics });
@@ -113,7 +114,7 @@ describe("structured()", () => {
   });
 
   it("survives a used-up daily quota: no backoff, a third model answers, and the exhausted model is tried last afterwards", async () => {
-    const quota = Object.assign(new Error("You exceeded your current quota"), { status: 429, name: "RateLimitQuotaExhaustedError" });
+    const quota = Object.assign(new Error("[429 Too Many Requests] You exceeded your current quota (GenerateRequestsPerDayPerProjectPerModel-FreeTier)"), { status: 429, name: "RateLimitQuotaExhaustedError" });
     const tooLarge = Object.assign(new Error("Request too large: rate_limit_exceeded"), { status: 413 });
     const seen = mockProviders({ gemini: [quota, ok({ title: "Fast", count: 2 })], groq: [tooLarge, ok({ title: "Groq", count: 5 })] });
     const metrics = new RunMetricsCollector();

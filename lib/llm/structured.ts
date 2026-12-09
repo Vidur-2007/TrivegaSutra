@@ -254,11 +254,14 @@ export function isRetryable(e: unknown): boolean {
   return s === 429 || (s !== undefined && s >= 500 && s < 600);
 }
 
-/** A daily or project quota is used up (Gemini free tier: requests per day per model). */
+/**
+ * A daily quota is used up (Gemini free tier: "GenerateRequestsPerDayPerProjectPerModel"). Only
+ * the quota id tells it apart: LangChain names every 429 RateLimitQuotaExhaustedError, and the
+ * per-minute message also says "exceeded your current quota".
+ */
 export function isQuotaExhausted(e: unknown): boolean {
-  const name = String((e as { name?: unknown } | null)?.name ?? "");
   const msg = String((e as { message?: unknown } | null)?.message ?? "");
-  return statusOf(e) === 429 && (/QuotaExhausted/.test(name) || /exceeded your current quota|PerDay/i.test(msg));
+  return statusOf(e) === 429 && /PerDay|per day/i.test(msg);
 }
 
 // ───────────────────────────── quota cooldown ─────────────────────────────
