@@ -74,3 +74,19 @@ describe("what-if panel", () => {
     expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
 });
+
+describe("exports", () => {
+  it("builds a plain-text summary and renders the export toolbar", async () => {
+    const { ExportBar, planSummary } = await import("./view/ExportBar");
+    const { translate } = await import("@/lib/i18n");
+    const { plan } = makeFixtureRun();
+    const text = planSummary(plan, "en", (k, p) => translate("en", k, p));
+    expect(text).toContain("500 guests");
+    expect(text).toContain("Approved");
+    expect(text).toContain("Next up:");
+    render(<ExportBar plan={plan} />);
+    const bar = screen.getByRole("toolbar", { name: "Export and share" });
+    expect(within(bar).getByRole("button", { name: "Add to calendar (.ics)" })).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: "Checklist (CSV)" })).toBeInTheDocument();
+  });
+});

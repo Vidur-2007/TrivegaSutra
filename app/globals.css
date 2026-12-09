@@ -318,8 +318,20 @@ html[data-contrast="high"] .fx,
 html[data-contrast="high"] .noise { background-image: none !important; }
 html[data-contrast="high"] [class*="bg-gradient"] { background-image: none !important; }
 
-/* print (PDF export comes in phase 2; keep the plan readable now) */
+/* print: "Save as PDF" prints the print-only plan (all sections), never the app chrome */
+.print-only { display: none; }
 @media print {
-  header, footer, nav, .no-print { display: none !important; }
-  body { background: #fff !important; color: #000 !important; }
+  @page { margin: 14mm; }
+  header, footer, nav, .no-print, .skip-link, [data-sonner-toaster] { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .print-only { display: block !important; }
+  .print-plan { font-family: var(--font-sans), system-ui, sans-serif; font-size: 10.5pt; line-height: 1.4; color: #000; }
+  .print-plan h1 { font-family: var(--font-serif), serif; font-size: 22pt; margin: 0 0 4pt; }
+  .print-plan h2 { font-size: 13pt; margin: 14pt 0 4pt; border-bottom: 1px solid #000; break-after: avoid; }
+  .print-plan table { width: 100%; border-collapse: collapse; }
+  .print-plan th, .print-plan td { text-align: left; padding: 3pt 6pt 3pt 0; border-bottom: 0.5pt solid #999; vertical-align: top; }
+  .print-plan tr, .print-plan li { break-inside: avoid; }
+  .print-plan ul { padding-left: 14pt; }
+  .print-foot { margin-top: 16pt; font-size: 8.5pt; color: #333; }
 }
+

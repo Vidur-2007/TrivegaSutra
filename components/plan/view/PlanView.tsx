@@ -15,6 +15,7 @@ import { QuantitiesTab } from "./QuantitiesTab";
 import { AccessibilityTab } from "./AccessibilityTab";
 import { ChangesTab } from "./ChangesTab";
 import { useReplan } from "./useReplan";
+import { ExportBar } from "./ExportBar";
 
 const TABS = ["schedule", "budget", "checklist", "risks", "quantities", "accessibility", "changes"] as const;
 export type PlanTab = (typeof TABS)[number];
@@ -118,6 +119,7 @@ export function PlanView({ input, children }: { input: EventInputDraft | null; c
       </div>
 
       {plan && <StatusBanner plan={plan} onReplanned={() => setTab("changes")} />}
+      {plan && <ExportBar plan={plan} />}
 
       {!hasAny ? (
         <p className="rounded-2xl border border-dashed border-paper-border p-6 text-muted-ink">{t("plan.empty")}</p>
